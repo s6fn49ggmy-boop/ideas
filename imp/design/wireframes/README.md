@@ -28,7 +28,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
   - Tapping a post in Connects opens it full screen, with a back arrow.
 - **The top bar is kept TikTok-simple:** your avatar on the left, the Connects · FYP · Explore text tabs, and a search icon (no search bar).
 - **Floating glass islands:** the tabs sit in their own frosted pill (avatar and search are small glass circles either side). On the full-screen view, the side buttons are one tall glass pill too. With the dock that makes three islands, and the post shows through all of them.
-- **The full-screen side column has four things:** the poster's profile with +, hype, save and share. There's one line of caption and a thin progress bar.
+- **The full-screen side column has four things:** the poster's profile with +, spark, save and share. There's one line of caption and a thin progress bar.
 - **On the FYP, the poster's profile sits on the side** at the top of the action column. Tap it to visit their profile, or tap + to connect.
 - **The like is called a spark** ("you sparked my post", "1.2k sparks"), shown as a four-point star that fills in white when you've sparked it. It replaces "hype" everywhere: posts, Forum posts and comments.
 - **Hold spark to repost.** Tap = spark; hold about half a second and a ring fills round the button, the phone buzzes, and it reposts to your page (and sparks it). A small toast says "Reposted to your page · Undo".
