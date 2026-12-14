@@ -6,7 +6,8 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
-| `home-scroll-fyp.png` | **Current Home:** the Connects tab is an Instagram-style scroll feed, and tapping a post opens the full-screen TikTok-style view (the same one the FYP tab uses) |
+| `home-islands.png` | **Current Home:** same as below, but the tabs and the side buttons are floating glass islands |
+| `home-scroll-fyp.png` | Home: the Connects tab is an Instagram-style scroll feed, and tapping a post opens the full-screen TikTok-style view (the same one the FYP tab uses) |
 | `forum-flow.png` | The Forum up close: A scroll timeline (For you, Following), B a group's board of thread titles, C the thread page that both open |
 | `group-board-chat.png` | First go at groups (Board, Chat with topics, Afters). Replaced by `group-simple.png` |
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
@@ -23,6 +24,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
   - FYP is full screen like TikTok.
   - Tapping a post in Connects opens it full screen, with a back arrow.
 - **The top bar is kept TikTok-simple:** your avatar on the left, the Connects · FYP · Explore text tabs, and a search icon (no search bar).
+- **Floating glass islands:** the tabs sit in their own frosted pill (avatar and search are small glass circles either side). On the full-screen view, the side buttons are one tall glass pill too. With the dock that makes three islands, and the post shows through all of them.
 - **The full-screen side column has four things:** the poster's profile with +, hype, save and share. There's one line of caption and a thin progress bar.
 - **On the FYP, the poster's profile sits on the side** at the top of the action column. Tap it to visit their profile, or tap + to connect.
 - **Hype instead of likes.** It's an up arrow with a count, and you can hype posts, forum posts and comments.
