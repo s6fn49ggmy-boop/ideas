@@ -32,6 +32,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 
 ## Decisions so far
 
+- **Ember is niche: six worlds.** It's for people building something who want to connect and do business: Internet money (creators, e-com, side hustles), Tech, Finance, Music & art, Extreme sports, Athletes. New users pick 1 to 3 worlds and write one line on what they do. Posts and profiles carry a world tag, and Explore and Threads can filter by world. Profiles have a quiet "Open to collabs · brand deals" line. You still see people from other worlds on purpose. Clickable prototype source: `imp/design/prototype/Main.dc.html`.
 - **Threads can have photos and videos, like Twitter.** A thread can be just text, or carry up to 4 photos or videos (videos up to 2 minutes), shown as one big media card or a 2×2 grid. Videos play muted as you scroll; tap for sound. Replies can have media too. The composer has photo, video, poll and link buttons, plus tags, up to 5,000 characters. Threads lists show the name then @username in grey.
 
 - **Names work like YouTube.** The display name can be anything (up to 50 characters, not unique). The @username is unique (lowercase letters, numbers, dots and underscores, 3 to 24 characters). On a profile it reads like a YouTube channel: name big, then "@username · connects · posts" in one grey line. Posts show just the name and tick. Comments show the @username, like YouTube comments. Edit profile checks usernames live and suggests free ones.
