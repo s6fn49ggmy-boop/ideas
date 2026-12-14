@@ -7,7 +7,8 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
 | `forum-flow.png` | The Forum up close: A scroll timeline (For you, Following), B a group's board of thread titles, C the thread page that both open |
-| `group-board-chat.png` | A group has both a **Board** (forum threads) and a **Chat** (live, split into topics), plus Afters |
+| `group-board-chat.png` | First go at groups (Board, Chat with topics, Afters). Replaced by `group-simple.png` |
+| `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
 
@@ -22,7 +23,10 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
   - Comments show most-hyped first, and you can switch to New.
   - Replies nest one level, and you pull the sheet down to close it.
   - These are separate from forum threads.
-- **Each group has a Board, a Chat and Afters tabs:**
+- **A group has two tabs, Board and Chat, on a toggle under a one-line header** (back, icon, name, member count).
   - Opening a group from the Forum lands on the Board; opening it from Chats lands on the Chat.
-  - You can share a board thread into the chat as a card, or turn a chat message into a thread.
-  - This builds on the spec's "groups with topics": the topics now live in the Chat tab.
+- **Board rows are just a title and one grey line of text** (`@name · 12 replies · 2h`), with no avatars, pills or icons.
+  - Pinned posts fold into one line.
+  - A "next After" card with RSVP sits on top instead of an Afters tab; tap it to see all of them.
+- **Each group has one chat with no topics,** since topics did the same job as board threads.
+  - Share a thread into the chat as a card, or turn a chat message into a thread.
