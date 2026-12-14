@@ -6,6 +6,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
+| `inbox.png` | **Inbox like a texting app:** the chat list, a 1-to-1 chat, and a group chat with its own Board tab |
 | `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
 | `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
@@ -21,6 +22,13 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **The Inbox works like a texting app.** It's one list of people, group chats and Afters.
+  - At the top: an online-now row, then folders (All · People · Groups · Afters). Chats can be pinned, and each shows typing, unread counts (purple) and read ticks.
+  - **In a chat:** hold a message to react, swipe it to reply. You can send photos, videos and voice notes. Read receipts (which can be turned off) and typing dots show.
+  - **Group chats** have Chat and Board tabs. Board threads can be shared into the chat as cards.
+  - **Activity** (sparks, comments, connects, reminders) moves to the bell on Home.
+- **Read stays out of the Inbox.** Read is public and you scroll it to discover things; the Inbox is your private conversations. A group's own threads live on that group's Board, inside the Inbox.
 
 - **Tagging people on a photo:** tap anywhere on the photo and pick a connect, and their name sticks there. The tagged person gets told and can remove the tag. On the post, a "2 tagged" pill shows, and tapping the photo shows the names.
 - **Location tag (Snap-style):** a clean, draggable sticker on the photo, with the place name in spaced capitals and the city under it. Tapping it opens the place page and shows it on the globe. Under-18s can only tag a city, never an exact spot.
