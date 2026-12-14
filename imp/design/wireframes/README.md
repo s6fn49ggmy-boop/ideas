@@ -6,7 +6,8 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
-| `home-more.png` | **Current Home:** as below, but share is now a ⋯ button that opens a sheet (D) |
+| `home-sound.png` | **Current Home:** adds the ♪ sound line under the caption and under the name on feed cards |
+| `home-more.png` | Home: as below, but share is now a ⋯ button that opens a sheet (D) |
 | `home-spark.png` | Home: the like is a **spark** (four-point star), tap to spark, hold to repost |
 | `home-hype-hold.png` | Home: smaller icons, hold to repost (old up-arrow icon) |
 | `like-icons.png` | Icon options looked at for the like button |
@@ -31,6 +32,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 - **Floating glass islands:** the tabs sit in their own frosted pill (avatar and search are small glass circles either side). On the full-screen view, the side buttons are one tall glass pill too. With the dock that makes three islands, and the post shows through all of them.
 - **The full-screen side column has four things:** the poster's profile with +, spark, save and ⋯ (more). There's one line of caption and a thin progress bar.
 - **On the FYP, the poster's profile sits on the side** at the top of the action column. Tap it to visit their profile, or tap + to connect.
+- **Music is a ♪ line, not a button.** It sits under the caption on full screen ("♪ song · artist", scrolling if it's long) and under the name on Connects cards. Tap it to open the sound's page, with every post using it and a "Use this sound" button. Muting is a tap on the video, so there's no extra icon.
 - **Share is a ⋯ (more) button.** It opens a sheet with three groups:
   1. Send to a friend: a row of your connects (DM).
   2. Share it out: Share to… and Copy link.
