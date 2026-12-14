@@ -6,7 +6,6 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
-| `easy-posting.png` | **Making posting easy:** Read's always-there type box, comments you join in one tap, and the + sheet |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
 | `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
 | `home-sound.png` | **Current Home:** adds the ♪ sound line under the caption and under the name on feed cards |
@@ -21,11 +20,6 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
-
-- **Posting should feel as easy as typing in Discord:**
-  - **Read** always has a "Say something…" box at the bottom. Send it and it's posted, with no title needed (the first line becomes the title). You can reply under a post right in the feed, and "dee and 2 others are typing" shows when people are typing.
-  - **Comments** open with the keyboard already up. Swipe a comment to reply to it, double-tap to spark, and tap a quick reply ("How'd you start?", "Need this", "Link?"). The quick replies change to fit the post.
-  - **The + button** opens a sheet with four big choices: Camera, Write (to Read), Ask, and Drop an After. Your groups are ready to pick in one tap, drafts save on their own, and the camera opens straight to recording.
 
 - **Tagging people on a photo:** tap anywhere on the photo and pick a connect, and their name sticks there. The tagged person gets told and can remove the tag. On the post, a "2 tagged" pill shows, and tapping the photo shows the names.
 - **Location tag (Snap-style):** a clean, draggable sticker on the photo, with the place name in spaced capitals and the city under it. Tapping it opens the place page and shows it on the globe. Under-18s can only tag a city, never an exact spot.
