@@ -6,7 +6,9 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
-| `home-hype-hold.png` | **Current Home:** smaller icons, plus hold-the-hype-button to repost |
+| `home-spark.png` | **Current Home:** the like is a **spark** (four-point star), tap to spark, hold to repost |
+| `home-hype-hold.png` | Home: smaller icons, hold to repost (old up-arrow icon) |
+| `like-icons.png` | Icon options looked at for the like button |
 | `home-islands.png` | Home: same as below, but the tabs and the side buttons are floating glass islands |
 | `home-scroll-fyp.png` | Home: the Connects tab is an Instagram-style scroll feed, and tapping a post opens the full-screen TikTok-style view (the same one the FYP tab uses) |
 | `forum-flow.png` | The Forum up close: A scroll timeline (For you, Following), B a group's board of thread titles, C the thread page that both open |
@@ -28,10 +30,10 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 - **Floating glass islands:** the tabs sit in their own frosted pill (avatar and search are small glass circles either side). On the full-screen view, the side buttons are one tall glass pill too. With the dock that makes three islands, and the post shows through all of them.
 - **The full-screen side column has four things:** the poster's profile with +, hype, save and share. There's one line of caption and a thin progress bar.
 - **On the FYP, the poster's profile sits on the side** at the top of the action column. Tap it to visit their profile, or tap + to connect.
-- **Hold hype to repost.** Tap = hype; hold about half a second and a ring fills round the button, the phone buzzes, and it reposts to your page (and hypes it). A small toast says "Reposted to your page · Undo". The button's final name is still being decided.
-- **Hype instead of likes.** It's an up arrow with a count, and you can hype posts, forum posts and comments.
+- **The like is called a spark** ("you sparked my post", "1.2k sparks"), shown as a four-point star that fills in white when you've sparked it. It replaces "hype" everywhere: posts, Forum posts and comments.
+- **Hold spark to repost.** Tap = spark; hold about half a second and a ring fills round the button, the phone buzzes, and it reposts to your page (and sparks it). A small toast says "Reposted to your page · Undo".
 - **FYP comments come from a button in the bottom corner.** Swipe up on it to pull up a sheet over the post, which keeps playing behind it.
-  - Comments show most-hyped first, and you can switch to New.
+  - Comments show most-sparked first, and you can switch to New.
   - Replies nest one level, and you pull the sheet down to close it.
   - These are separate from forum threads.
 - **A group has two tabs, Board and Chat, on a toggle under a one-line header** (back, icon, name, member count).
