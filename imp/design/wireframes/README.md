@@ -7,6 +7,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
 | `inbox.png` | **Inbox like a texting app:** the chat list, a 1-to-1 chat, and a group chat with its own Board tab |
+| `slow-mode.png` | **Slow mode for big group chats:** the cooldown ring on send, the admin Chat speed settings, and what happens when someone sends too fast |
 | `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
 | `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
@@ -22,6 +23,9 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **Big group chats have slow mode.** Admins pick a speed (Off, 5s, 15s, 30s, 1m, 5m). After you send, the send button shows a countdown ring. Auto slow mode turns on when the chat gets busy, and groups over 500 people start with it on. Admins and mods skip it.
+- **Spam controls:** repeat messages are blocked, new members are read-only for 10 minutes, only members of 7+ days can post links, and flooding (5 messages in 10s) can mean a 5-minute mute. Sending too fast gives a soft warning and keeps your text in the box. A "Catch up" pill jumps to the latest messages, and busy chats nudge people to start a Board thread.
 
 - **The Inbox works like a texting app.** It's one list of people, group chats and Afters.
   - At the top: an online-now row, then folders (All · People · Groups · Afters). Chats can be pinned, and each shows typing, unread counts (purple) and read ticks.
