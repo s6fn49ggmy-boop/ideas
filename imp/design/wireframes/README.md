@@ -6,7 +6,6 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
-| `quick-open.png` | **Getting in fast:** shortcuts when you hold the app icon, home-screen widgets, and sharing into Imp from any app |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
 | `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
 | `home-sound.png` | **Current Home:** adds the ♪ sound line under the caption and under the name on feed cards |
@@ -21,13 +20,6 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
-
-- **Getting into the app is fast.** The screens themselves stay as designed.
-  - Imp opens to where you left off.
-  - Holding the app icon gives shortcuts: New post (camera), Write on Read, Open the globe, and Share my location for 1 hour.
-  - Home-screen widgets show Afters near you, a one-tap Post button, and how many sparks your post got today.
-  - The share sheet lets you post to the FYP or Read, or send to a friend, from Photos or any other app.
-  - Notifications open straight to the exact post, comment or chat.
 
 - **Tagging people on a photo:** tap anywhere on the photo and pick a connect, and their name sticks there. The tagged person gets told and can remove the tag. On the post, a "2 tagged" pill shows, and tapping the photo shows the names.
 - **Location tag (Snap-style):** a clean, draggable sticker on the photo, with the place name in spaced capitals and the city under it. Tapping it opens the place page and shows it on the globe. Under-18s can only tag a city, never an exact spot.
