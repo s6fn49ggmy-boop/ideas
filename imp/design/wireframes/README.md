@@ -6,6 +6,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
+| `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
 | `home-sound.png` | **Current Home:** adds the ♪ sound line under the caption and under the name on feed cards |
 | `home-more.png` | Home: as below, but share is now a ⋯ button that opens a sheet (D) |
 | `home-spark.png` | Home: the like is a **spark** (four-point star), tap to spark, hold to repost |
@@ -18,6 +19,14 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **The Forum page is now called Read.** Older pictures still say "Forum"; read it as Read. Profile tabs become Posts · Read · Saved.
+- **Captions on posts:**
+  - Only the name and the verified tick show, with no profile pic, since that's already in the side pill.
+  - The caption shows one line, then "… more"; tapping it opens the whole caption over a darker post.
+  - Captions can be **300 characters at most**, with **up to 5 #tags** typed inline like Instagram and TikTok. Each tag is tappable.
+  - While writing, counters show "3 / 5 tags · 212 / 300", and suggested tags appear underneath.
+  - Close to the limit, a "Got more to say? Open Read" card appears. The long version goes on Read and is linked from the post.
 
 - **The Forum is its own page** from the dock and is mostly text. The FYP stays full-screen photos and videos.
 - **There's one kind of forum post** and it shows up in two places:
