@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { showDialog } from '@/lib/dialog';
 import { CircleButton } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { signOut } from '@/features/auth/api';
 import { useSession } from '@/features/auth/session';
+import { resetDemo } from '@/lib/demo/client';
+import { isDemo } from '@/lib/env';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
 import { colors, radius } from '@/theme';
 import brand from '../../../brand.json';
@@ -17,10 +20,10 @@ export default function SettingsScreen() {
   const update = useUpdateProfile();
 
   const toggleGlobe = (value: boolean) =>
-    update.mutate({ show_on_globe: value }, { onError: (e) => Alert.alert('Couldn’t save', e.message) });
+    update.mutate({ show_on_globe: value }, { onError: (e) => showDialog('Couldn’t save', e.message) });
 
   const confirmSignOut = () =>
-    Alert.alert('Log out?', undefined, [
+    showDialog('Log out?', 'You can sign back in any time.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log out', style: 'destructive', onPress: () => signOut() },
     ]);
@@ -62,6 +65,23 @@ export default function SettingsScreen() {
           <Pressable accessibilityRole="button" onPress={confirmSignOut} style={styles.row}>
             <Text color={colors.danger} weight={600}>Log out</Text>
           </Pressable>
+          {isDemo && (
+            <>
+              <View style={styles.sep} />
+              <Pressable
+                accessibilityRole="button"
+                style={styles.row}
+                onPress={() =>
+                  showDialog('Reset the demo?', 'This removes every account and change made in this browser.', [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Reset', style: 'destructive', onPress: resetDemo },
+                  ])
+                }
+              >
+                <Text color={colors.danger} weight={600}>Reset demo</Text>
+              </Pressable>
+            </>
+          )}
         </View>
 
         <Text variant="meta" muted center style={{ marginTop: 28 }}>{brand.name} · Phase 1</Text>

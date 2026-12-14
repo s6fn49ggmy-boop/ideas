@@ -48,3 +48,6 @@ yarn-error.*
 # local supabase
 supabase/.temp/
 supabase/.branches/
+
+# demo build output
+dist-demo/

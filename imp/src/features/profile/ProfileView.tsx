@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useRef, type ComponentRef } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { showDialog } from '@/lib/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CircleButton, Pill } from '@/components/Button';
@@ -32,7 +33,7 @@ export function ProfileView({ profile: p, isMe }: { profile: ProfileRow; isMe?: 
     scrollX.current = Math.max(0, scrollX.current + dir * (TILE + TILE_GAP) * 2);
     carousel.current?.scrollTo({ x: scrollX.current, animated: true });
   };
-  const soon = (what: string) => Alert.alert(what, 'This arrives in a later update.');
+  const soon = (what: string) => showDialog(what, 'This arrives in a later update.');
 
   return (
     <View style={styles.root}>

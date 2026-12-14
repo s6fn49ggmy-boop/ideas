@@ -47,7 +47,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:db": "supabase test db",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "demo:build": "rm -rf dist-demo && EXPO_PUBLIC_DEMO=1 expo export --platform web --clear --output-dir dist-demo/export && python3 scripts/build-demo-page.py dist-demo/export dist-demo/index.html"
   },
   "private": true,
   "jest": {

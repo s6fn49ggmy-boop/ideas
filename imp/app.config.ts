@@ -32,7 +32,8 @@ const config: ExpoConfig = {
   },
   web: { favicon: './assets/favicon.png', output: 'single' },
   plugins: [
-    'expo-router',
+    // The browser demo is published as one self-contained page, so no lazy route chunks.
+    ['expo-router', process.env.EXPO_PUBLIC_DEMO === '1' ? { asyncRoutes: { web: false } } : {}],
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 120, backgroundColor: '#000000' }],
     'expo-font',
     'expo-image',

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { showDialog } from '@/lib/dialog';
 import { Button, CircleButton } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { Screen } from '@/components/Screen';
@@ -54,7 +55,7 @@ export default function Onboarding() {
       { ...draftToRow(d), avatar_url: avatar },
       {
         onError: (e) => {
-          Alert.alert('Couldn’t create your profile', e.message);
+          showDialog('Couldn’t create your profile', e.message);
           if (/handle/i.test(e.message)) setI(STEPS.findIndex((s) => s.key === 'handle'));
         },
       },

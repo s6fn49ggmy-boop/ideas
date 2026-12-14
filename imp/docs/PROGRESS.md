@@ -77,3 +77,15 @@ Want to run everything locally instead? With Docker running: `npx supabase start
 ## Next: Phase 2 (Posting and feed)
 
 Camera (single), upload, basic edit (trim, filter, text), the posts table policies, the feed with rounded cards, the post view, likes and reactions, comments, saves and follows.
+
+## Browser demo
+
+`npm run demo:build` makes `dist-demo/index.html`: the whole app as one page that runs on sample data in the browser, with no Supabase. It's for showing people the look and flow, not for real accounts.
+
+- Turned on by `EXPO_PUBLIC_DEMO=1`, which swaps the Supabase client for an in-browser stand-in (`src/lib/demo/`) that keeps the same rules (unique handles, own profile only, no trust fields).
+- Has six sample people, a "Look around as a sample account" button, and "Reset demo" in Settings.
+- Data stays in that browser's local storage.
+
+Changes that came with it and help the real app too:
+- An in-app glass dialog (`showDialog`) replaces `Alert`, which does nothing on web.
+- A "People to meet" row on the Globe screen links to other profiles. For now it shows the newest people; Phase 5 swaps in real matching.

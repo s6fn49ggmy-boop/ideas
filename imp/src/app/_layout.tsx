@@ -15,6 +15,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { DialogHost } from '@/components/DialogHost';
 import { Text } from '@/components/Text';
 import { useSessionListener, useSessionStore } from '@/features/auth/session';
 import { useMyProfile } from '@/features/profile/api';
@@ -33,6 +34,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <StatusBar style="light" />
         <Gate />
+        <DialogHost />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

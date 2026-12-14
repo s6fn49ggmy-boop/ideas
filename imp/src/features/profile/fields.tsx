@@ -1,13 +1,15 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { showDialog } from '@/lib/dialog';
 import { Avatar } from '@/components/Avatar';
 import { Pill } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { useUserId } from '@/features/auth/session';
+import { isDemo } from '@/lib/env';
 import type { PersonType } from '@/lib/models';
 import { colors, radius } from '@/theme';
 import { isHandleAvailable, uploadAvatar } from './api';
@@ -140,13 +142,14 @@ export function AvatarPicker({ uri, name, onUploaded, size = 104 }: {
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
+      base64: isDemo,
     });
     if (res.canceled || !res.assets[0] || !uid) return;
     setBusy(true);
     try {
-      onUploaded(await uploadAvatar(uid, res.assets[0].uri, res.assets[0].mimeType));
+      onUploaded(await uploadAvatar(uid, res.assets[0].uri, res.assets[0].mimeType, res.assets[0].base64));
     } catch (e) {
-      Alert.alert('Upload failed', e instanceof Error ? e.message : 'Try again.');
+      showDialog('Upload failed', e instanceof Error ? e.message : 'Try again.');
     } finally {
       setBusy(false);
     }

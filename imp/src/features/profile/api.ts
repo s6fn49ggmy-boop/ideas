@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/session';
+import { isDemo } from '@/lib/env';
 import type { ProfileRow, ProfileStats, ProfileWritable } from '@/lib/models';
 import { supabase } from '@/lib/supabase';
 
@@ -100,8 +101,27 @@ export function useUpdateProfile() {
   });
 }
 
+/** People to meet: newest profiles that aren't you. (Phase 5 replaces this with real matching.) */
+export function useNewPeople() {
+  const uid = useUserId();
+  return useQuery({
+    queryKey: ['profile', 'new', uid],
+    enabled: !!uid,
+    queryFn: async (): Promise<ProfileRow[]> => {
+      const { data, error } = await supabase
+        .from('profiles').select('*').neq('id', uid!).order('created_at', { ascending: false }).limit(12);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 /** Upload a picked image to avatars/<uid>/<time>.<ext> and return its public URL. */
-export async function uploadAvatar(uid: string, uri: string, mimeType?: string | null): Promise<string> {
+export async function uploadAvatar(
+  uid: string, uri: string, mimeType?: string | null, base64?: string | null,
+): Promise<string> {
+  // The demo has no storage: keep the picture in the profile itself.
+  if (isDemo) return base64 ? `data:${mimeType ?? 'image/jpeg'};base64,${base64}` : uri;
   const contentType = mimeType ?? 'image/jpeg';
   const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') ?? 'jpg';
   const body = await (await fetch(uri)).arrayBuffer();

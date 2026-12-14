@@ -1,18 +1,23 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
+import { Avatar } from '@/components/Avatar';
 import { Glass } from '@/components/Glass';
 import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { BigTabs } from '@/components/TopBar';
 import { Wordmark } from '@/components/Wordmark';
-import { useMyProfile } from '@/features/profile/api';
+import { useMyProfile, useNewPeople } from '@/features/profile/api';
+import { PERSON_TYPES } from '@/features/profile/logic';
+import type { ProfileRow } from '@/lib/models';
 import { colors, radius } from '@/theme';
 
 /** Globe (home). The real Mapbox globe lands in Phase 3; this holds its place. */
 export default function GlobeScreen() {
   const { data: me } = useMyProfile();
+  const people = useNewPeople();
   return (
     <Screen edges={['top']}>
       <View style={styles.header}>
@@ -46,7 +51,30 @@ export default function GlobeScreen() {
         ) : null}
         <Text muted variant="meta" center style={styles.soon}>The live 3D globe is coming soon</Text>
       </View>
+
+      {people.data && people.data.length > 0 && (
+        <Glass intensity="sheet" radius={radius.sheet} style={styles.sheet}>
+          <View style={styles.grabber} />
+          <Text variant="screenTitle" style={{ paddingHorizontal: 20 }}>People to meet</Text>
+          <Text muted variant="meta" style={{ paddingHorizontal: 20, marginTop: 2 }}>New on Imp</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
+            {people.data.map((p) => <PersonCard key={p.id} p={p} />)}
+          </ScrollView>
+        </Glass>
+      )}
     </Screen>
+  );
+}
+
+function PersonCard({ p }: { p: ProfileRow }) {
+  const type = PERSON_TYPES.find((t) => t.value === p.type)?.label;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${p.display_name}'s profile`}
+      onPress={() => router.push(`/u/${p.handle}`)} style={({ pressed }) => [styles.person, { opacity: pressed ? 0.7 : 1 }]}>
+      <Avatar uri={p.avatar_url} name={p.display_name} size={56} />
+      <Text weight={700} size={14} numberOfLines={1} style={{ marginTop: 8 }}>{p.display_name.split(' ')[0]}</Text>
+      <Text muted variant="meta" size={12} numberOfLines={1}>{[type, p.city].filter(Boolean).join(' · ')}</Text>
+    </Pressable>
   );
 }
 
@@ -60,7 +88,9 @@ function HeaderIcon({ name, label }: { name: IconName; label: string }) {
 
 /** A quiet wireframe globe so the home screen isn't empty before Phase 3. */
 function GlobeArt() {
-  const r = 130;
+  // Shrink on short screens so the People sheet stays clear of the dock.
+  const { height } = useWindowDimensions();
+  const r = Math.round(Math.max(56, Math.min(105, (height - 560) / 2)));
   return (
     <Svg width={r * 2 + 20} height={r * 2 + 20} viewBox={`${-r - 10} ${-r - 10} ${r * 2 + 20} ${r * 2 + 20}`}>
       <Defs>
@@ -93,7 +123,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill,
   },
   onlineDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.online },
-  globeWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 90 },
+  globeWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  sheet: { marginHorizontal: 8, marginBottom: 88, paddingBottom: 14 },
+  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)', marginTop: 8, marginBottom: 12 },
+  people: { paddingHorizontal: 14, gap: 4, paddingTop: 14 },
+  person: { width: 92, alignItems: 'center', paddingVertical: 4 },
   youPin: { position: 'absolute', top: '30%', paddingHorizontal: 12, paddingVertical: 6 },
   soon: { marginTop: 18 },
 });

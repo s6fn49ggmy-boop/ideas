@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { showDialog } from '@/lib/dialog';
 import { Field } from '@/components/Field';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -35,7 +36,7 @@ function EditProfileForm({ me }: { me: ProfileRow }) {
       { ...draftToRow(d), avatar_url: avatar },
       {
         onSuccess: () => router.back(),
-        onError: (e) => Alert.alert('Couldn’t save', e.message),
+        onError: (e) => showDialog('Couldn’t save', e.message),
       },
     );
   };
