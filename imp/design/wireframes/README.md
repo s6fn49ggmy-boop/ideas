@@ -10,6 +10,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `app-map.png` | **App map:** every screen grouped by Home, Inbox, Post, Events and You, with how you get to each one |
 | `plus-button.png` | **The + button changes with the page:** on the FYP it opens the camera (tap for photo, hold for video); on Read it opens a new thread |
 | `camera-button.png` | **Camera button:** a see-through glass button with a soft gradient that fills with white from the bottom while you record |
+| `threads.png` | **Threads with media, like Twitter:** the feed with text, video and photo-grid posts, an open thread with media replies, and the composer with attachments |
 | `names.png` | **Names, YouTube style:** free display name, unique @username in a grey line under it; posts show the name, comments show the @username; Edit profile |
 | `intersect.png` | **Connecting across niches, through sharing:** the FYP mixes in posts from other worlds, Explore has an Other worlds board, profiles stay simple with a quiet overlap line, and Connect is one tap |
 | `app-look.png` | **What the app looks like:** Connects, FYP, Read, Inbox, Events and You in full detail, with real icons on the glass islands and the + flush in the bar |
@@ -30,6 +31,8 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **Threads can have photos and videos, like Twitter.** A thread can be just text, or carry up to 4 photos or videos (videos up to 2 minutes), shown as one big media card or a 2×2 grid. Videos play muted as you scroll; tap for sound. Replies can have media too. The composer has photo, video, poll and link buttons, plus tags, up to 5,000 characters. Threads lists show the name then @username in grey.
 
 - **Names work like YouTube.** The display name can be anything (up to 50 characters, not unique). The @username is unique (lowercase letters, numbers, dots and underscores, 3 to 24 characters). On a profile it reads like a YouTube channel: name big, then "@username · connects · posts" in one grey line. Posts show just the name and tick. Comments show the @username, like YouTube comments. Edit profile checks usernames live and suggests free ones.
 
