@@ -10,7 +10,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `app-map.png` | **App map:** every screen grouped by Home, Inbox, Post, Events and You, with how you get to each one |
 | `plus-button.png` | **The + button changes with the page:** on the FYP it opens the camera (tap for photo, hold for video); on Read it opens a new thread |
 | `camera-button.png` | **Camera button:** a see-through glass button with a soft gradient that fills with white from the bottom while you record |
-| `names.png` | **Names:** a display name you can set to anything, with your unique @username under it as a tag; how it shows on posts, in lists, and in Edit profile |
+| `names.png` | **Names, YouTube style:** free display name, unique @username in a grey line under it; posts show the name, comments show the @username; Edit profile |
 | `intersect.png` | **Connecting across niches, through sharing:** the FYP mixes in posts from other worlds, Explore has an Other worlds board, profiles stay simple with a quiet overlap line, and Connect is one tap |
 | `app-look.png` | **What the app looks like:** Connects, FYP, Read, Inbox, Events and You in full detail, with real icons on the glass islands and the + flush in the bar |
 | `dock-options.png` | **Dock with Read and Profile:** A = five tabs in a glass island with the + floating beside it (recommended); B = six in one bar |
@@ -31,7 +31,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 
 ## Decisions so far
 
-- **Display name + unique @username.** The display name can be anything (up to 50 characters, doesn't have to be unique) and shows big. The @username is unique (lowercase letters, numbers, dots and underscores, 3 to 24 characters) and sits under the name as a tag on profiles, next to the name on posts, and in grey after the name in lists. Edit profile checks usernames live and suggests free ones. The database already enforces this (`handle` unique, `display_name` free).
+- **Names work like YouTube.** The display name can be anything (up to 50 characters, not unique). The @username is unique (lowercase letters, numbers, dots and underscores, 3 to 24 characters). On a profile it reads like a YouTube channel: name big, then "@username · connects · posts" in one grey line. Posts show just the name and tick. Comments show the @username, like YouTube comments. Edit profile checks usernames live and suggests free ones.
 
 - **Ember connects people across niches through what they share.** Ember is a sharing app, not a jobs board, so there are no "Good at" or "Looking for" fields and no "why are you connecting" form. The FYP mixes in posts from other worlds, with a small "from sport" style tag. Explore has an **Other worlds** board. Profiles keep one line about the person and show overlap quietly (mutual connects, the same After). Connect is one tap, and a note is optional.
 
