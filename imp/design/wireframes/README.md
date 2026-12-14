@@ -9,6 +9,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `inbox.png` | **Inbox like a texting app:** the chat list, a 1-to-1 chat, and a group chat with its own Board tab |
 | `app-map.png` | **App map:** every screen grouped by Home, Inbox, Post, Events and You, with how you get to each one |
 | `plus-button.png` | **The + button changes with the page:** on the FYP it opens the camera (tap for photo, hold for video); on Read it opens a new thread |
+| `camera-button.png` | **Camera button:** a see-through glass button with a soft gradient that fills with white from the bottom while you record |
 | `slow-mode.png` | **Slow mode for big group chats:** the cooldown ring on send, the admin Chat speed settings, and what happens when someone sends too fast |
 | `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
@@ -25,6 +26,8 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **The camera button is see-through glass** with a soft gradient and a light edge. Hold to record and it fills with white from the bottom up; full means the 60-second max and it stops by itself. A tap takes a photo with a quick flash fill and a soft haptic. While recording, the gallery and flip buttons hide and a glass timer shows at the top.
 
 - **The + button does what the page needs.** There are no Photo / Video / Text modes. On the FYP, + opens the camera: tap for a photo, hold for a video, gallery bottom left. On Read, + opens a new thread with a title, long text, photos, links and tags (up to 5,000 characters). Posting to Read is no longer an option in "Post to".
 
