@@ -1,3 +1,6 @@
+-- NOTE: this is the original starting sketch. The real schema is in supabase/migrations/,
+-- which fixes a few things (see docs/PROGRESS.md). Edit migrations, not this file.
+
 -- Imp: starting database schema (Supabase / Postgres)
 -- A starting point. Turn into migrations under supabase/migrations/.
 -- Every table has RLS enabled. Policies below are a first pass; tighten as features land.

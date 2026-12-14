@@ -43,8 +43,30 @@ Imp is a verified social network for young people who are building things: side 
 - Write basic tests for data logic (permissions, under-18 rules, matching). UI tests are optional.
 - When something needs an account, key or decision from the owner (Mapbox token, Supabase project, Apple/Google developer accounts, verification provider), stop and list exactly what's needed.
 
-## Commands (fill in as the project grows)
+## Project layout
+
+- `src/app/`: routes only (expo-router). `(auth)` signed out, `onboarding`, `(app)` signed in, `(app)/(tabs)` has the dock.
+- `src/components/`: shared UI (Glass, Dock, Text, Button, Field, Icon, Wordmark).
+- `src/features/<area>/`: data hooks (`api.ts`), pure logic (`logic.ts`, unit tested) and feature UI.
+- `src/lib/`: Supabase client, env, generated database types (`database.types.ts`) and friendly aliases (`models.ts`).
+- `src/theme/`: reads `design/tokens.json`. Don't hard-code colours elsewhere.
+- `brand.json`: the app's name, wordmark and scheme. The only place the name lives.
+
+## Expo notes
+
+- This is Expo SDK 58. Expo changes a lot between SDKs, so check the docs for this version (`https://docs.expo.dev/versions/v58.0.0/`, or `https://docs.expo.dev/llms.txt`) instead of relying on memory.
+- Add packages with `npx expo install <pkg>` so versions match the SDK.
+- `ios/` and `android/` are generated. Never edit them by hand; configure native settings in `app.config.ts`.
+- Expo Go only has its built-in native modules. Anything else (Mapbox, VisionCamera) needs a development build: `npx eas-cli@latest build --profile development`.
+- TypeScript 6 doesn't load `@types/*` automatically; `tsconfig.json` lists them under `types`.
+
+## Commands
 
 - `npx expo start`: run the app
+- `npm test`: unit tests (Jest)
+- `npm run typecheck` · `npm run lint`
 - `npx supabase start`: local Supabase (Docker)
-- `npx supabase db reset`: apply migrations locally
+- `npx supabase db reset`: re-apply migrations locally
+- `npm run test:db`: database/RLS tests (pgTAP, needs local Supabase running)
+- `npx supabase gen types typescript --local > src/lib/database.types.ts`: regenerate DB types after a migration
+- `npx supabase db push`: apply migrations to the linked cloud project
