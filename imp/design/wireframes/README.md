@@ -6,6 +6,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
+| `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
 | `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
 | `home-sound.png` | **Current Home:** adds the ♪ sound line under the caption and under the name on feed cards |
 | `home-more.png` | Home: as below, but share is now a ⋯ button that opens a sheet (D) |
@@ -19,6 +20,18 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **Tagging people on a photo:** tap anywhere on the photo and pick a connect, and their name sticks there. The tagged person gets told and can remove the tag. On the post, a "2 tagged" pill shows, and tapping the photo shows the names.
+- **Location tag (Snap-style):** a clean, draggable sticker on the photo, with the place name in spaced capitals and the city under it. Tapping it opens the place page and shows it on the globe. Under-18s can only tag a city, never an exact spot.
+- **Globe looks like Apple Maps:** a satellite globe with night lights and an atmosphere glow. Zooming in flattens it into the night map.
+  - You're a blue dot with a heading cone.
+  - Connects appear as avatars ("mara · live", "dee · 3m"), and Afters as white pins.
+  - A People / Afters toggle sits top-left; globe/map and recentre buttons sit top-right.
+- **Live location is opt-in and never public:**
+  - Three choices: Ghost, City only (the default) and Live with…
+  - Live sharing is only with connects you pick, and always for a set time: 1 hour, Until I'm home, or Until I stop.
+  - Under-18s can only share live with other under-18 connects.
+  - A glass pill shows while you're sharing, and you can stop it in one tap.
 
 - **The Forum page is now called Read.** Older pictures still say "Forum"; read it as Read. Profile tabs become Posts · Read · Saved.
 - **Captions on posts:**
