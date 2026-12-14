@@ -8,6 +8,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
 | `inbox.png` | **Inbox like a texting app:** the chat list, a 1-to-1 chat, and a group chat with its own Board tab |
 | `app-map.png` | **App map:** every screen grouped by Home, Inbox, Post, Events and You, with how you get to each one |
+| `plus-button.png` | **The + button changes with the page:** on the FYP it opens the camera (tap for photo, hold for video); on Read it opens a new thread |
 | `slow-mode.png` | **Slow mode for big group chats:** the cooldown ring on send, the admin Chat speed settings, and what happens when someone sends too fast |
 | `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
@@ -24,6 +25,8 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `group-simple.png` | **Current group page:** Board and Chat only, with a simpler header and rows |
 
 ## Decisions so far
+
+- **The + button does what the page needs.** There are no Photo / Video / Text modes. On the FYP, + opens the camera: tap for a photo, hold for a video, gallery bottom left. On Read, + opens a new thread with a title, long text, photos, links and tags (up to 5,000 characters). Posting to Read is no longer an option in "Post to".
 
 - **Chat | Board is a floating glass island** (Apple-style frosted glass with a light edge), and messages scroll behind it. The message box is a glass island too. Slow mode is shown under the group name, not as a banner.
 
