@@ -7,6 +7,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
 | `inbox.png` | **Inbox like a texting app:** the chat list, a 1-to-1 chat, and a group chat with its own Board tab |
+| `app-map.png` | **App map:** every screen grouped by Home, Inbox, Post, Events and You, with how you get to each one |
 | `slow-mode.png` | **Slow mode for big group chats:** the cooldown ring on send, the admin Chat speed settings, and what happens when someone sends too fast |
 | `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
