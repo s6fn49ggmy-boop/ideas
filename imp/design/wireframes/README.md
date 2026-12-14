@@ -24,7 +24,9 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 
 ## Decisions so far
 
-- **Big group chats have slow mode.** Admins pick a speed (Off, 5s, 15s, 30s, 1m, 5m). After you send, the send button shows a countdown ring. Auto slow mode turns on when the chat gets busy, and groups over 500 people start with it on. Admins and mods skip it.
+- **Chat | Board is a floating glass island** (Apple-style frosted glass with a light edge), and messages scroll behind it. The message box is a glass island too. Slow mode is shown under the group name, not as a banner.
+
+- **Big group chats have slow mode.** Admins pick a speed (Off, 5s, 15s, 30s, 1m, 5m). After you send, the send button greys out with a small "18s" timer beside it (no ring). Auto slow mode turns on when the chat gets busy, and groups over 500 people start with it on. Admins and mods skip it.
 - **Spam controls:** repeat messages are blocked, new members are read-only for 10 minutes, only members of 7+ days can post links, and flooding (5 messages in 10s) can mean a 5-minute mute. Sending too fast gives a soft warning and keeps your text in the box. A "Catch up" pill jumps to the latest messages, and busy chats nudge people to start a Board thread.
 
 - **The Inbox works like a texting app.** It's one list of people, group chats and Afters.
