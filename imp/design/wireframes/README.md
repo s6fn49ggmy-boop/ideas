@@ -6,6 +6,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | --- | --- |
 | `skeleton-v1.png` … `skeleton-v4.png` | Earlier rounds (kept for history) |
 | `skeleton-v5.png` | **Current main layout:** full-screen FYP, its swipe-up comments, the Forum page (its own dock button), and the Profile with a Pinterest-style board |
+| `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
 | `tags-location-globe.png` | **Tagging, places and the globe:** tag people on a photo, a Snap-style place sticker, the Apple-style night globe with live dots, and who can see your location |
 | `captions.png` | **Captions:** name + tick only, 1 line then "… more", #tags in the caption, limits, and the "Got more to say? Open Read" card |
 | `home-sound.png` | **Current Home:** adds the ♪ sound line under the caption and under the name on feed cards |
