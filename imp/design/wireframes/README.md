@@ -10,6 +10,7 @@ Still skeletons of the layout, drawn from the owner's sketches. Grey boxes only:
 | `app-map.png` | **App map:** every screen grouped by Home, Inbox, Post, Events and You, with how you get to each one |
 | `plus-button.png` | **The + button changes with the page:** on the FYP it opens the camera (tap for photo, hold for video); on Read it opens a new thread |
 | `camera-button.png` | **Camera button:** a see-through glass button with a soft gradient that fills with white from the bottom while you record |
+| `app-look.png` | **What the app looks like:** Connects, FYP, Read, Inbox, Events and You in full detail, with real icons on the glass islands (bar A) |
 | `dock-options.png` | **Dock with Read and Profile:** A = five tabs in a glass island with the + floating beside it (recommended); B = six in one bar |
 | `slow-mode.png` | **Slow mode for big group chats:** the cooldown ring on send, the admin Chat speed settings, and what happens when someone sends too fast |
 | `skeleton-v6.png` | **From sketch 4:** Home is one full-screen FYP, the Event map has the globe low with photo pins rising off it, and the Inbox holds DMs plus Activity. Dock: Home · Inbox · + · Events |
