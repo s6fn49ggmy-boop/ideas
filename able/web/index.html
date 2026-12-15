@@ -181,6 +181,41 @@ h3{font-size:19px;line-height:1.25;margin:0;font-weight:620}
 .mic svg{width:30px;height:30px}
 @media(max-width:760px){body{display:block;background:var(--bg)}.aside{display:none}#phone{width:100%;height:100%;border-radius:0;box-shadow:none}.sbar,.island{display:none}.pill{top:calc(8px + env(safe-area-inset-top,0px))}}
 .nudge .btn.gl{white-space:nowrap;flex:none}
+/* notifications */
+.banner{left:8px;right:8px;top:54px;z-index:45!important;border-radius:26px;padding:12px 14px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.banner.in{animation:drop .5s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes drop{from{opacity:0;transform:translateY(-120%)}}
+.nt{display:grid;grid-template-columns:38px minmax(0,1fr);gap:11px;align-items:start;text-align:left;width:100%}
+.nt>span{display:block}
+.nt .nic{width:38px;height:38px;border-radius:10px;background:#0b0b1a;display:grid;place-items:center}
+.nt .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.nt .hd b{font-weight:600;letter-spacing:.03em}
+.nt .ti{display:block;font-weight:600;font-size:15px;line-height:1.25;margin-top:1px}
+.nt .bd{display:block;font-size:15px;line-height:1.3}
+.lv{font-size:11px;font-weight:700;letter-spacing:.04em;color:#ff9f0a}
+.nacts{display:grid;gap:1px;margin-top:10px;border-radius:14px;overflow:hidden}
+.nacts button{background:var(--fill);padding:12px;font-weight:550;font-size:15px}
+.nacts button:first-child{color:var(--accent)}
+.lock{inset:0;z-index:35!important;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top,0px)) 10px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(80% 50% at 15% 8%,#4b3cd8,transparent 70%),radial-gradient(70% 50% at 95% 65%,#a8438a,transparent 70%),linear-gradient(#1b1542,#0a0a1c)}
+.lock .ld{font-size:19px;font-weight:600;opacity:.85}
+.lock .lt{font-size:96px;font-weight:600;line-height:1;letter-spacing:-.02em;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+.lock .lst{width:100%;margin-top:auto;display:grid;gap:8px;max-height:58%;overflow-y:auto;scrollbar-width:none}
+.lock .nc{border-radius:24px;padding:12px 14px;background:rgba(30,26,60,.5);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border:.5px solid rgba(255,255,255,.12)}
+.lock .nc.in{animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.lock .nt .hd{color:rgba(255,255,255,.6)}
+.lock .nacts button{background:rgba(255,255,255,.14);color:#fff}
+.lock .unl{margin-top:16px;padding:10px 22px;border-radius:20px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px}
+.other{inset:0;background:light-dark(#fff,#0c0c0e);overflow:hidden;padding-top:calc(54px + env(safe-area-inset-top,0px))}
+.otop{position:relative;z-index:2;background:light-dark(#fff,#0c0c0e);display:flex;justify-content:space-between;align-items:center;padding:6px 16px 12px;font-size:22px;font-weight:700;border-bottom:.5px solid var(--line)}
+.ofeed{animation:scrollfeed 30s linear infinite}
+@keyframes scrollfeed{to{transform:translateY(-50%)}}
+.post{margin-bottom:18px}
+.post .ph{display:flex;gap:8px;align-items:center;padding:10px 14px 8px;font-weight:600;font-size:14px}
+.post .ph i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff7aa8,#ffb36b)}
+.post .im{aspect-ratio:1/1.05}
+.post .cp{padding:8px 14px;font-size:14px;color:var(--sub)}
+.homebar{left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:10px 20px;border-radius:22px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+@media(max-width:760px){.banner{top:calc(8px + env(safe-area-inset-top,0px))}.other{padding-top:calc(8px + env(safe-area-inset-top,0px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 </style>
@@ -191,6 +226,7 @@ h3{font-size:19px;line-height:1.25;margin:0;font-weight:620}
 <p>A personal AI that learns how you live, and only speaks when it has something worth saying.</p>
 <p>Interactive prototype with simulated data for a fictional user. Try this:</p>
 <ol><li>Look at Today, then open Insights and tap Why?</li><li>In Chat, ask “What have you learned about me?”</li><li>Go back to Today and wait a moment</li><li>Tap the nudge, then Start Focus</li><li>Tap the orb, then Talk hands-free</li></ol>
+<p>New: in You › Prototype, lock the phone or open another app to see Able’s notifications. Ask “Remind me to stretch in 10 minutes” to set a reminder.</p>
 <p>More in You › Prototype: other moments of the day, and presence modes.</p>
 </div>
 <div id="phone">
@@ -258,6 +294,7 @@ function today() {
       <h3>${esc(n.title)}</h3><p class="sub" style="margin:6px 0 0">${esc(n.description)}</p>
       <div class="btns"><button class="btn gl" data-a="act" data-j='${esc(JSON.stringify(n.action))}'>Show me what I’ve learned</button></div></div>`;
   }
+  if (S.reminders.length) h += `<div class="sec"><span class="eyebrow">Reminders</span><div class="card rows" style="padding:4px 16px">${S.reminders.map(r => `<div class="r"><span class="t">${esc(r.text)}<small>${esc(cap(r.label))}</small></span><button class="btn gl mini" data-a="firerem" data-k="${r.id}">Send now</button></div>`).join('')}</div><p class="sub" style="font-size:13px;margin:8px 4px">Demo time runs fast: a reminder arrives about 12 seconds after you set it.</p></div>`;
   h += `<div class="sec"><span class="eyebrow">Today’s progress</span><div class="card prog">${s.progress.map(x => `<div><span class="sub" style="font-size:13px">${esc(x.label)}</span><b>${esc(x.value)}</b></div>`).join('')}</div></div>`;
   return h;
 }
@@ -285,7 +322,7 @@ function insights() {
   return h + `<p class="sub" style="font-size:13px;margin:20px 4px">Able learns only from the sources you’ve allowed. You can correct or delete anything in You.</p>`;
 }
 
-const PROMPTS = ['What have you learned about me?', 'When am I most productive?', 'What habits have changed?', 'What have I said I wanted to do but haven’t done?', 'What should I focus on this week?', 'Help me plan tomorrow.'];
+const PROMPTS = ['What have you learned about me?', 'When am I most productive?', 'What habits have changed?', 'What have I said I wanted to do but haven’t done?', 'What should I focus on this week?', 'Help me plan tomorrow.', 'Remind me to message the suppliers at 7pm'];
 function chat() {
   if (!S.chat.length) return `<div style="padding-top:8px">${orb(52)}<h1 style="font-size:32px;margin:16px 0 8px;letter-spacing:-.02em">Ask me about you.</h1><p class="sub" style="font-size:16px;margin:0">I answer from what I’ve learned, and I’ll tell you when I don’t know.</p>
     <div class="prompts">${PROMPTS.map(p => `<button data-a="ask" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`;
@@ -316,12 +353,13 @@ function you() {
     h += `<div class="sec"><span class="eyebrow">Interests</span><div class="chips">${p.preferences.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>`;
   }
   h += `<div class="sec"><span class="eyebrow">Memory</span>${rows(r('What Able remembers', 'See, correct or delete anything.', String(S.memories.length), true, 'data-a="memory"'))}</div>`;
+  h += `<div class="sec"><span class="eyebrow">Notifications and reminders</span>${rows(r('Reminders', S.reminders.length ? `${S.reminders.length} coming up` : 'Say or type “Remind me to … at 7”', '', true, 'data-a="rems"') + r('How Able interrupts', `${S.interrupts} of ${MAX_INTERRUPTS} interruptions used today`, '', true, 'data-a="nset"'))}</div>`;
   h += `<div class="sec"><span class="eyebrow">Hands-free</span>${rows(r('Talk to Able', 'Speak, and Able answers out loud.', '', true, 'data-a="hf"') + r('Add to Control Center', 'In the iPhone app: swipe down, tap +, Add a Control, Able.') + r('Siri', '“Hey Siri, talk to Able” or “Focus with Able”.'))}</div>`;
   h += `<div class="sec"><span class="eyebrow">Privacy</span><div class="card rows" style="padding:4px 16px">
     <div class="r"><span class="t">Pause Able<small>Stops learning and interruptions.</small></span><button class="tog" role="switch" aria-checked="${S.paused}" aria-label="Pause Able" data-a="pause"></button></div>
     ${r('Manage what Able can learn', `${S.sources.filter(s => s.on).length} of ${S.sources.length} sources on`, '', true, 'data-a="sources"')}
     <button class="r red" data-a="delete" ${S.deleted ? 'disabled style="opacity:.4"' : ''}><span class="t">Delete my data</span></button></div></div>`;
-  h += `<div class="sec"><span class="eyebrow">Prototype · simulated</span>${rows(r('Simulated moment', sc().title, '', true, 'data-a="moments"') + r('Presence modes', 'How Able behaves around media', '', true, 'data-a="presence"') + r('Show the nudge now', '', '', false, 'data-a="nudgenow"') + r('Replay intro', '', '', false, 'data-a="intro"'))}
+  h += `<div class="sec"><span class="eyebrow">Prototype · simulated</span>${rows(r('Lock the phone', 'Watch Able’s notifications arrive', '', true, 'data-a="lock"') + r('Open another app', 'See Able interrupt a scrolling session', '', true, 'data-a="other"') + r('Simulated moment', sc().title, '', true, 'data-a="moments"') + r('Presence modes', 'How Able behaves around media', '', true, 'data-a="presence"') + r('Show the nudge now', '', '', false, 'data-a="nudgenow"') + r('Replay intro', '', '', false, 'data-a="intro"'))}
     <p class="sub" style="font-size:13px;margin:10px 4px">Simulated behaviour for a fictional user. This web version mirrors the iPhone app. It doesn’t read anything from your phone.</p></div>`;
   return h;
 }
@@ -331,12 +369,17 @@ function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return `${Math.floor(sec 
 function overlays() {
   let h = '';
   const s = sc();
-  if (S.nudge && s.suggestion && !S.focus && !S.hf) {
+  if (S.other) h += `<div class="other fade"><div class="otop"><span>Feed</span><span class="dashed" style="font-size:10px">SIMULATED APP</span></div><div class="ofeed">${[0, 1].map(() => [['#ffb199', '#ff6a88', 'Sunset run'], ['#8fd3f4', '#84fab0', 'New drop this Friday'], ['#a18cd1', '#fbc2eb', 'Studio day'], ['#f6d365', '#fda085', 'Court at golden hour']].map(([a, b, c], i) => `<div class="post"><div class="ph"><i style="background:linear-gradient(135deg,${b},${a})"></i>account_${i + 1}</div><div class="im" style="background:linear-gradient(160deg,${a},${b})"></div><div class="cp">${c}</div></div>`).join('')).join('')}</div></div>
+    <button class="homebar" data-a="closeother">Back to Able</button>${S.other.quiet ? `<div class="toast fade" style="bottom:80px;max-width:320px;white-space:normal;text-align:left">${orb(14)}${esc(S.other.quiet)}</div>` : ''}`;
+  if (S.lock) h += `<div class="lock fade"><div class="ld">${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</div><div class="lt">${esc(s.time)}</div>
+    <div class="lst">${S.center.length ? S.center.map(n => `<div class="nc${n.fresh ? ' in' : ''}">${ncard(n, S.lockOpen === n.id)}</div>`).join('') : `<p style="text-align:center;opacity:.6;font-size:14px">Able only reaches you here when it matters.</p>`}</div>
+    <button class="unl" data-a="unlock">Tap to unlock</button></div>`;
+  if (S.nudge && s.suggestion && !S.focus && !S.hf && !S.lock && !S.other) {
     const g = s.suggestion;
     h += S.nudge.expanded
       ? `<div class="nudge"><div class="ex"><div style="display:flex;align-items:center;gap:10px">${orb(30, 'insight', true)}<span class="eyebrow">Able</span><button style="margin-left:auto;width:32px;height:32px;color:var(--sub)" data-a="collapse" aria-label="Collapse">⌃</button></div>
         <div class="msg">${esc(g.message)}</div><button class="sub" style="font-size:14px;font-weight:550" data-a="whynow">Why now? ${S.nudge.why ? '▴' : '▾'}</button>${S.nudge.why ? `<p class="sub" style="font-size:14px;margin:8px 0 0">${esc(g.reason)}</p>` : ''}
-        <div style="display:flex;gap:10px;margin-top:16px">${actBtn(g.action)}<button class="btn gl" data-a="notnow">Not Now</button></div></div></div>`
+        <div style="display:flex;gap:10px;margin-top:16px">${actBtn(g.action)}<button class="btn gl" data-a="notnow">Not Now</button></div><button class="sub" style="font-size:14px;font-weight:550;margin-top:12px;width:100%" data-a="nudgelater">Remind me in 30 minutes</button></div></div>`
       : `<div class="nudge c in"><button class="line" data-a="expand">${orb(26, 'nudge', true)}<span>${esc(g.headline)}</span></button></div>`;
   }
   if (S.surface) {
@@ -349,7 +392,7 @@ function overlays() {
     const f = S.focus;
     h += `<div class="dark fade"><span class="eyebrow" style="color:rgba(255,255,255,.55)">Focus</span><h2 style="margin-top:4px">${esc(f.title)}</h2>
       <div class="ringwrap"><svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="122" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle id="ring" cx="125" cy="125" r="122" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="766.5" stroke-dashoffset="766.5" style="transition:stroke-dashoffset 1s linear"/><defs><linearGradient id="g"><stop offset="0" stop-color="#5c8fff"/><stop offset="1" stop-color="#c9b8ff"/></linearGradient></defs></svg>${orb(132, 'active', true)}</div>
-      <div class="timer" id="timer">${fmt(f.minutes * 60)}</div><div class="sub" style="font-size:14px">Able will stay quiet until it’s done</div>
+      <div class="timer" id="timer">${fmt(f.minutes * 60)}</div><div class="sub" style="font-size:14px">${S.held.length ? `${S.held.length} notification${S.held.length === 1 ? '' : 's'} held until you’re done` : 'Able will stay quiet until it’s done'}</div>
       <div style="display:flex;gap:12px;width:100%;margin-top:auto"><button class="btn gl" style="flex:1" data-a="minimize">Minimise</button><button class="btn gl" style="flex:1" data-a="endfocus">End</button></div></div>`;
   }
   if (S.focus && S.focus.min) h += `<button class="pill in" data-a="maximize">${orb(22, 'active', true)}${esc(S.focus.title)}<span id="timer">${fmt(S.focus.left ?? S.focus.minutes * 60)}</span></button>`;
@@ -357,6 +400,7 @@ function overlays() {
   if (S.hf) h += hfView();
   if (S.sheet) h += `<div class="scrim fade" data-a="closesheet"></div><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-a="closesheet" aria-label="Close">✕</button><div class="grab"></div>${sheetBody()}</div>`;
   if (S.dialog) h += `<div class="center fade"><div class="dlg in"><h2>Delete your personal model?</h2><p class="sub" style="margin:0">Able will forget every memory, pattern and insight. This can’t be undone.</p><button class="btn pri" style="background:#ff3b30" data-a="confirmdelete">Delete everything</button><button class="btn gl" style="width:100%" data-a="canceldialog">Cancel</button></div></div>`;
+  if (S.banner) h += `<div class="banner${S.banner.fresh ? ' in' : ''}" role="status">${ncard(S.banner.n, S.banner.open)}</div>`;
   if (S.toast) h += `<div class="toast fade">${orb(14, 'insight')}${esc(S.toast)}</div>`;
   if (S.intro) h += `<div class="intro fade" data-a="skipintro"><div>${orb(88, 'insight')}<div class="t">Able</div><div class="s">A quieter, smarter layer to your life.</div></div></div>`;
   return h;
@@ -387,6 +431,21 @@ function sheetBody() {
       <p class="sub" style="font-size:13px;margin:8px 4px">Today, ${s.rawCount} individual app events stayed on the phone. Able only reasons over summaries like these, never a timeline of what you did.</p></div>
       <div class="sec"><span class="eyebrow">Never</span><div class="card rows sub" style="padding:4px 16px">${['What’s on your screen', 'The contents of your messages', 'Passwords, payments or health records', 'Anything, while Able is paused'].map(t => `<div class="r">${t}</div>`).join('')}</div></div>`;
   }
+  if (k.type === 'rems') return `<h1 style="font-size:28px;margin:4px 0 8px">Reminders</h1><p class="sub">Ask in Chat, hands-free, or type one here. Write it the way you’d say it: “email the suppliers at 7pm”, “stretch in 10 minutes”, “call Grandma tomorrow”.</p>
+    <form id="remform" style="display:flex;gap:8px;margin:16px 0"><input id="remin" placeholder="Remind me to…" autocomplete="off" aria-label="New reminder" style="flex:1;min-height:46px;border-radius:23px;border:.5px solid var(--line);background:var(--card);padding:0 16px;font-size:16px"><button class="btn pri" style="width:auto">Add</button></form>
+    ${S.reminders.length ? `<div class="card rows" style="padding:4px 16px">${S.reminders.map(r => `<div class="r"><span class="t">${esc(r.text)}<small>${esc(cap(r.label))}</small></span><button class="btn gl mini" data-a="firerem" data-k="${r.id}">Send now</button><button class="btn mini red" data-a="cancelrem" data-k="${r.id}" aria-label="Delete reminder">Delete</button></div>`).join('')}</div>` : `<div style="text-align:center;padding:30px 0" class="sub">Nothing coming up.</div>`}
+    <p class="sub" style="font-size:13px;margin:10px 4px">Demo time runs fast, so reminders arrive about 12 seconds after you set them. On iPhone they’re normal notifications, delivered at the real time even when Able is closed.</p>`;
+  if (k.type === 'nset') {
+    const t = (key, title, sub) => `<div class="r"><span class="t">${title}<small>${sub}</small></span><button class="tog" role="switch" aria-checked="${S.nset[key]}" aria-label="${title}" data-a="nsetk" data-k="${key}"></button></div>`;
+    return `<h1 style="font-size:28px;margin:4px 0 8px">How Able interrupts</h1><p class="sub">Able is quiet by default. Every interruption has to be worth it, and there’s a daily limit.</p>
+      <div class="card" style="margin-top:14px"><span class="eyebrow">Today</span><div class="big">${S.interrupts} of ${MAX_INTERRUPTS}</div><p class="sub" style="margin:4px 0 0">interruptions used. After that, Able delivers quietly to Notification Center, with no sound or banner.</p></div>
+      <div class="sec"><span class="eyebrow">Three levels</span><div class="card rows" style="padding:4px 16px">
+        <div class="r"><span class="t">Quiet<small>Shows up in Notification Center only. Weekly summaries, things that can wait.</small></span></div>
+        <div class="r"><span class="t">Banner<small>A normal notification. Nudges tied to this moment, and reminders you set.</small></span></div>
+        <div class="r"><span class="t"><span class="lv">TIME SENSITIVE</span><small>Breaks through a Focus. Only for leaving on time, and only if you allow it.</small></span></div></div></div>
+      <div class="sec"><span class="eyebrow">You decide</span><div class="card rows" style="padding:4px 16px">${t('nudges', 'Nudges', 'Able suggests something when the moment fits.')}${t('sensitive', 'Time-sensitive alerts', 'Getting you out the door on time.')}${t('focusQuiet', 'Hold notifications during focus', 'Delivered together once the session ends.')}</div></div>
+      <p class="sub" style="font-size:13px;margin:10px 4px">On iPhone, apps reach you outside the app through notifications you allow. Able can’t draw over other apps. Noticing long scrolling sessions would use Screen Time limits that you set up and approve.</p>`;
+  }
   if (k.type === 'moments') return `<h1 style="font-size:28px;margin:4px 0 8px">Simulated moment</h1><p class="sub">Each moment produces simulated phone activity. What matters, whether Able speaks, and what it says are worked out by the same logic as the iPhone app.</p>
     <div class="card rows" style="padding:4px 16px">${D.scenarios.map((x, i) => `<button class="r" data-a="moment" data-k="${i}"><span class="t">${esc(x.title)}<small>${esc(x.subtitle)}</small></span>${i === S.sc ? '<span style="color:var(--accent)">✓</span>' : ''}</button>`).join('')}</div>`;
   if (k.type === 'presence') {
@@ -407,7 +466,7 @@ function sheetBody() {
 
 /* ---------- hands-free ---------- */
 const HF = {phase: 'ready', heard: '', said: '', listening: false};
-const EXAMPLES = ['What’s next?', 'Start a 25-minute focus', 'What have you learned about me?', 'Pause Able'];
+const EXAMPLES = ['What’s next?', 'Start a 25-minute focus', 'Remind me to stretch in 10 minutes', 'What have you learned about me?', 'Pause Able'];
 function hfView() {
   const st = {ready: 'Ready', listening: HF.heard ? 'Hearing you' : 'Listening', thinking: 'Thinking', speaking: 'Able'}[HF.phase];
   const os = {ready: 'idle', listening: 'listening', thinking: 'thinking', speaking: 'insight'}[HF.phase];
@@ -447,6 +506,8 @@ function voice(u) {
   if (['stop', "that's all", 'goodbye', 'bye', 'thanks', 'thank you', 'never mind', 'done'].includes(t)) return {text: "Okay. I'll be here.", end: true};
   if (['yes', 'yeah', 'yep', 'sure', 'ok', 'okay', 'do it', 'go ahead', 'yes please', 'sounds good', "let's do it"].includes(t)) return offer ? focus(offer.minutes, offer.title) : {text: "Sorry, yes to what? Try asking me what's next."};
   if (['no', 'nope', 'not now', 'no thanks', 'later', 'maybe later'].includes(t)) return {text: offer ? "No problem. I'll leave it." : 'Okay.'};
+  const rem = parseReminder(u);
+  if (rem) { addReminder(rem); return {text: rem.task === 'Your reminder' ? `Okay. Reminder set ${rem.label}.` : `Okay. I'll remind you ${rem.label} to ${low(rem.task)}.`}; }
   if (has('end focus', 'stop focus', 'end session')) { if (!S.focus) return {text: "You're not in a focus session right now."}; endFocus(); return {text: 'Session ended. Nice work.', end: true}; }
   if (has('focus', 'deep work') && has('start', 'begin', "let's", 'want to', 'give me', 'for') && !/^(what|when|how|why|should)/.test(t)) {
     const n = t.includes('half an hour') ? 30 : t.includes('an hour') ? 60 : (t.match(/\b(\d{1,3})\b/) || [])[1];
@@ -500,6 +561,7 @@ function endFocus() {
   const m = Math.min(f.minutes, Math.max(1, Math.round((Date.now() - f.start) / 60000)));
   S.done = {title: f.title, minutes: m, msg: m >= f.minutes ? 'That’s focus session 9 this week. Training days really are good for you.' : `Shorter than planned, and that’s fine. ${m} focused minute${m === 1 ? '' : 's'} still count.`};
   S.focus = null;
+  releaseHeld();
 }
 function doAction(a) {
   if (!a) return;
@@ -520,7 +582,7 @@ function scheduleNudge(ms) {
   const s = sc();
   if (S.paused || S.deleted || s.presence.level !== 'nudge' || !s.suggestion || S.dismissed.has(s.suggestion.id)) return;
   nudgeTimer = setTimeout(() => {
-    if (S.tab !== 'today' || S.focus || S.surface || S.hf || S.sheet || S.intro || S.nudge) return;
+    if (S.tab !== 'today' || S.focus || S.surface || S.hf || S.sheet || S.intro || S.nudge || S.lock || S.other) return;
     S.nudge = {expanded: false, why: false};
     vt(render);
   }, ms ?? (S.explored ? 1100 : 20000));
@@ -530,6 +592,13 @@ async function ask(q) {
   S.chat.push({role: 'u', text: q}); S.thinking = true; render();
   const sc_ = $('#scr'); sc_.scrollTop = sc_.scrollHeight;
   await new Promise(r => setTimeout(r, 900));
+  const rem = parseReminder(q);
+  if (rem) {
+    addReminder(rem);
+    S.thinking = false;
+    S.chat.push({role: 'a', text: `Done. I’ll remind you ${rem.label}: ${rem.task}.${rem.guessed ? ' You didn’t say when, so I picked an hour from now.' : ''}\n\nDemo time runs fast, so it’ll arrive in about 12 seconds.`, basedOn: ['Your request']});
+    render(); sc_.scrollTop = sc_.scrollHeight; return;
+  }
   const key = classify(q), s = sc();
   const text = S.deleted ? 'I don’t have a personal model for you right now, so I can’t answer that honestly.' : s.answers[key];
   const meta = S.deleted ? {} : s.answerMeta[key];
@@ -548,6 +617,150 @@ async function ask(q) {
 }
 function toast(t) { S.toast = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; paint(); }, 1800); }
 
+/* ---------- notifications, interruptions, reminders ---------- */
+Object.assign(S, {reminders: [], center: [], banner: null, lock: false, lockOpen: null, other: null, held: [], interrupts: 0, nset: {nudges: true, sensitive: true, focusQuiet: true}});
+const MAX_INTERRUPTS = 3, DEMO_DELAY = 12000;
+let bannerTimer = null, otherTimer = null, lockTimers = [], nid = 0;
+const rtimers = {};
+const clockMin = () => { const [h, m] = sc().time.split(':').map(Number); return h * 60 + m; };
+const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+const low = t => t ? t[0].toLowerCase() + t.slice(1) : t;
+const WORDNUM = {a: 1, an: 1, one: 1, two: 2, three: 3, five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'half an': 0.5};
+
+function parseReminder(raw) {
+  const orig = raw.replace(/’/g, "'").replace(/[?!]/g, ' ').trim(), t = orig.toLowerCase();
+  if (!/\bremind me\b|\bset (a |an )?reminder\b|^reminder\b|\bdon't let me forget\b/.test(t)) return null;
+  const now = clockMin();
+  let at = null, label = '', rest = orig, m;
+  const cut = x => { rest = rest.slice(0, x.index) + ' '.repeat(x[0].length) + rest.slice(x.index + x[0].length); };
+  if ((m = t.match(/\bin (\d+|an?|one|two|three|five|ten|fifteen|twenty|thirty|forty|half an) ?(minutes?|mins?|hours?|hrs?)\b/))) {
+    const n = Number(m[1]) || WORDNUM[m[1]];
+    const mins = Math.max(1, Math.round(/^h/.test(m[2]) ? n * 60 : n));
+    at = now + mins; label = mins < 60 ? `in ${mins} minute${mins === 1 ? '' : 's'}` : `at ${hhmm(at)}`;
+    cut(m);
+  } else if ((m = t.match(/\bat (\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/)) || ((m = t.match(/\bfor (\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/)) && (m[2] || m[3]))) {
+    let h = Number(m[1]) % 24; const mm = Number(m[2] || 0);
+    if (m[3] === 'pm' && h < 12) h += 12;
+    if (m[3] === 'am' && h === 12) h = 0;
+    if (!m[3] && h < 12 && h * 60 + mm <= now) h += 12;
+    at = h * 60 + mm; if (at <= now) at += 1440;
+    label = at >= 1440 ? `tomorrow at ${hhmm(at)}` : `at ${hhmm(at)}`;
+    cut(m);
+  }
+  if ((m = t.match(/\btomorrow( morning)?\b/))) {
+    if (at === null) at = 1440 + 8 * 60; else if (at < 1440) at += 1440;
+    label = `tomorrow at ${hhmm(at)}`; cut(m);
+  }
+  if (at === null && (m = t.match(/\btonight\b/))) { at = Math.max(now + 30, 20 * 60); label = `tonight at ${hhmm(at)}`; cut(m); }
+  if (at === null && (m = t.match(/\blater( on)?\b/))) { at = now + 60; label = `at ${hhmm(at)}`; cut(m); }
+  let guessed = false;
+  if (at === null) { at = now + 60; label = `in an hour, at ${hhmm(at)}`; guessed = true; }
+  const task = rest.replace(/^.*?\b(remind me|set (a |an )?reminder|reminder|don't let me forget)\b/i, ' ')
+    .replace(/\b(please|thanks|thank you)\b/gi, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(to|about|that|for|of|:)\s+/i, '').replace(/[.,;:]+$/, '').trim();
+  return {task: cap(task) || 'Your reminder', at, label, guessed};
+}
+function addReminder(r) {
+  const x = {id: ++nid, text: r.task, at: r.at, label: r.label};
+  S.reminders.push(x); S.reminders.sort((a, b) => a.at - b.at);
+  rtimers[x.id] = setTimeout(() => fireReminder(x.id), DEMO_DELAY);
+  return x;
+}
+function fireReminder(id) {
+  const x = S.reminders.find(r => r.id === id); if (!x) return;
+  clearTimeout(rtimers[id]);
+  S.reminders = S.reminders.filter(r => r.id !== id);
+  deliver({kind: 'reminder', title: x.text, body: `Reminder for ${hhmm(x.at)}. You asked me to remind you.`, actions: [{label: 'Done', a: {type: 'ack', toast: 'Nice. Ticked off.'}}, {label: 'Snooze 10 minutes', a: {type: 'later', text: x.text, mins: 10}}]});
+  if (S.tab === 'today' || S.tab === 'you') render();
+}
+function remindLater(text, mins) {
+  const at = clockMin() + mins;
+  addReminder({task: text, at, label: `in ${mins} minutes`});
+  toast(`I’ll remind you at ${hhmm(at)}`);
+}
+
+/* Decides how loudly Able may reach you, then shows it. */
+function deliver(n) {
+  n = {id: ++nid, when: 'now', level: 'active', ...n, fresh: true};
+  if (n.kind === 'nudge' || n.kind === 'interrupt') {
+    if (S.paused || S.deleted || !S.nset.nudges) return false;
+    if (S.interrupts >= MAX_INTERRUPTS) n.level = 'passive'; else S.interrupts++;
+  }
+  if (n.level === 'time-sensitive' && !S.nset.sensitive) n.level = 'active';
+  S.center = [n, ...S.center].slice(0, 12);
+  if (S.focus && S.nset.focusQuiet && n.level !== 'time-sensitive') { S.held.push(n); paint(); return true; }
+  if (n.level === 'passive' || S.lock) { paint(); return true; }
+  showBanner(n);
+  return true;
+}
+function showBanner(n) {
+  S.banner = {n, open: false, fresh: true};
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(hideBanner, 7000);
+  paint();
+}
+function hideBanner() { clearTimeout(bannerTimer); if (S.banner) { S.banner = null; paint(); } }
+function releaseHeld() {
+  const h = S.held; S.held = [];
+  if (!h.length) return;
+  setTimeout(() => {
+    if (h.length === 1) showBanner({...h[0], fresh: true});
+    else showBanner({id: ++nid, kind: 'summary', level: 'active', when: 'now', title: `Able held ${h.length} notifications while you focused`, body: h.map(x => x.title).join(' · '), actions: h[0].actions});
+  }, 1400);
+}
+function ncard(n, open) {
+  const lvl = n.level === 'time-sensitive' ? '<span class="lv">TIME SENSITIVE</span> · ' : n.level === 'passive' ? 'Delivered quietly · ' : '';
+  return `<button class="nt" data-a="nopen" data-k="${n.id}" aria-expanded="${open}"><span class="nic">${orb(26, n.kind === 'reminder' ? 'idle' : 'insight')}</span><span><span class="hd"><b>ABLE</b><span>${lvl}${esc(n.when)}</span></span><span class="ti">${esc(n.title)}</span><span class="bd">${esc(n.body)}</span></span></button>${open && n.actions?.length ? `<div class="nacts">${n.actions.map((x, i) => `<button data-a="naction" data-k="${n.id}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>` : ''}`;
+}
+function notifActs(s) {
+  const pa = s.suggestion?.action || s.primary?.action;
+  const later = pa?.type === 'focus' ? `Work on ${pa.title}` : (s.suggestion?.headline || 'Check in with Able');
+  return [pa ? {label: pa.type === 'focus' ? `Start ${pa.minutes}-minute focus` : pa.label, a: pa} : null, {label: 'Remind me in 15 minutes', a: {type: 'later', text: later, mins: 15}}, {label: 'Not now', a: {type: 'notnow'}}].filter(Boolean);
+}
+function openOther() {
+  S.other = {quiet: null}; S.nudge = null; S.surface = false; S.sheet = null; hideBanner();
+  vt(render);
+  clearTimeout(otherTimer);
+  otherTimer = setTimeout(() => {
+    if (!S.other) return;
+    const s = sc(), nx = s.next, pa = s.primary?.action;
+    if (!s.suggestion || S.paused) { S.other.quiet = S.paused ? 'Able is paused, so it stays out of the way.' : `Able stayed quiet. ${s.presence.reason}`; paint(); return; }
+    const body = (nx && nx.mins < 120 ? `${nx.title} is at ${nx.time}. ` : '') + (pa?.type === 'focus' ? `Still time for ${pa.minutes} minutes on ${pa.title} first.` : s.suggestion.message.replace(/\s*\n+\s*/g, ' '));
+    deliver({kind: 'interrupt', title: 'You’ve been scrolling for 25 minutes', body, sid: s.suggestion.id, actions: notifActs(s)});
+  }, 3800);
+}
+function lockPhone() {
+  lockTimers.forEach(clearTimeout); lockTimers = [];
+  S.lock = true; S.lockOpen = null; S.nudge = null; S.surface = false; S.sheet = null; S.hf = false; S.banner = null;
+  vt(render);
+  const s = sc(), nx = s.next;
+  lockTimers.push(setTimeout(() => { if (S.lock && !S.deleted) deliver({kind: 'summary', level: 'passive', title: 'Your week, in one line', body: 'Most of your focus happened before training. Tap to see why.', actions: [{label: 'Open Insights', a: {type: 'tab', tab: 'insights'}}]}); }, 900));
+  lockTimers.push(setTimeout(() => { if (S.lock && s.suggestion && !S.dismissed.has(s.suggestion.id)) deliver({kind: 'nudge', title: s.suggestion.headline, body: s.suggestion.message.replace(/\s*\n+\s*/g, ' '), sid: s.suggestion.id, actions: notifActs(s)}); }, 2600));
+  if (nx && nx.mins <= 90) {
+    const [h, m] = nx.time.split(':').map(Number), leave = h * 60 + m - 20;
+    lockTimers.push(setTimeout(() => { if (S.lock) deliver({kind: 'leave', level: 'time-sensitive', title: `Time to get ready for ${nx.title}`, body: `${nx.title} starts at ${nx.time}. Leave by ${hhmm(leave)} to be on time.`, actions: [{label: 'On my way', a: {type: 'ack', toast: 'Have a good session'}}, {label: 'Remind me in 10 minutes', a: {type: 'later', text: `Leave for ${nx.title}`, mins: 10}}]}); }, 5200));
+  }
+}
+function nAction(id, i) {
+  const n = S.center.find(x => x.id === id) || (S.banner?.n.id === id ? S.banner.n : null);
+  if (!n) return;
+  const a = n.actions[i].a;
+  S.center = S.center.filter(x => x.id !== id);
+  if (S.banner?.n.id === id) { S.banner = null; clearTimeout(bannerTimer); }
+  if (S.lockOpen === id) S.lockOpen = null;
+  if (n.sid && a.type !== 'later') S.dismissed.add(n.sid);
+  const stays = ['ack', 'notnow', 'later'].includes(a.type);
+  if (!stays) { S.lock = false; S.other = null; clearTimeout(otherTimer); lockTimers.forEach(clearTimeout); }
+  vt(() => {
+    if (a.type === 'ack') { if (a.toast) toast(a.toast); }
+    else if (a.type === 'notnow') toast('Okay. Able won’t bring it up again today.');
+    else if (a.type === 'later') remindLater(a.text, a.mins);
+    else if (a.type === 'tab') go(a.tab);
+    else doAction(a);
+    render();
+  });
+}
+
 /* ---------- render ---------- */
 const TABS = [['today', 'Today'], ['insights', 'Insights'], ['chat', 'Chat'], ['you', 'You']];
 let lastTab = null;
@@ -563,11 +776,12 @@ function render() {
   } else if (S.tab !== 'chat' && comp) comp.remove();
   paint();
 }
-function paint() { $('#ov').innerHTML = overlays(); }
+function paint() { $('#ov').innerHTML = overlays(); if (S.banner) S.banner.fresh = false; S.center.forEach(n => { n.fresh = false; }); if (S.focus) tickFocus(); }
 
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'composer') { const i = $('#q'); const v = i.value.trim(); if (v) { i.value = ''; ask(v); } }
+  if (e.target.id === 'remform') { const i = $('#remin'); let v = i.value.trim(); if (v) { if (!parseReminder(v)) v = 'remind me to ' + v; const r = parseReminder(v); addReminder(r); i.value = ''; toast(`Set for ${hhmm(r.at)}`); paint(); render(); } }
   if (e.target.id === 'hfform') { const i = $('#hfin'); const v = i.value.trim(); if (v) hfSubmit(v); }
 });
 document.addEventListener('click', e => {
@@ -617,11 +831,28 @@ document.addEventListener('click', e => {
     case 'confirmdelete': S.dialog = null; S.deleted = true; S.memories = []; S.insights = []; S.chat = []; S.nudge = null; toast('Your personal model was deleted'); render(); break;
     case 'restore': S.deleted = false; S.memories = D.memories.map((m, i) => ({...m, id: i, fixed: false})); S.insights = D.insights.slice(); render(); break;
     case 'moments': S.sheet = {type: 'moments'}; paint(); break;
-    case 'moment': vt(() => { S.sc = Number(k); S.sheet = null; S.nudge = null; S.dismissed.clear(); S.tab = 'today'; render(); scheduleNudge(600); }); break;
+    case 'moment': vt(() => { S.interrupts = 0; S.sc = Number(k); S.sheet = null; S.nudge = null; S.dismissed.clear(); S.tab = 'today'; render(); scheduleNudge(600); }); break;
     case 'presence': S.presence = 'hidden'; S.sheet = {type: 'presence'}; paint(); break;
     case 'plevel': vt(() => { S.presence = k; paint(); }); break;
     case 'nudgenow': S.dismissed.clear(); vt(() => { go('today'); render(); scheduleNudge(500); }); break;
     case 'intro': S.intro = true; paint(); setTimeout(() => { vt(() => { S.intro = false; paint(); }); }, 2800); break;
+    case 'nopen': {
+      const id = Number(k);
+      if (S.lock) { S.lockOpen = S.lockOpen === id ? null : id; paint(); }
+      else if (S.banner) { S.banner.open = !S.banner.open; clearTimeout(bannerTimer); if (!S.banner.open) bannerTimer = setTimeout(hideBanner, 5000); paint(); }
+      break;
+    }
+    case 'naction': nAction(Number(k), Number(b.dataset.i)); break;
+    case 'nudgelater': { const g = sc().suggestion, pa = g.action; S.dismissed.add(g.id); S.nudge = null; remindLater(pa?.type === 'focus' ? `Work on ${pa.title}` : g.headline, 30); vt(render); break; }
+    case 'firerem': fireReminder(Number(k)); break;
+    case 'rems': S.sheet = {type: 'rems'}; paint(); break;
+    case 'cancelrem': clearTimeout(rtimers[Number(k)]); S.reminders = S.reminders.filter(r => r.id !== Number(k)); paint(); render(); break;
+    case 'nset': S.sheet = {type: 'nset'}; paint(); break;
+    case 'nsetk': S.nset[k] = !S.nset[k]; paint(); break;
+    case 'lock': lockPhone(); break;
+    case 'unlock': lockTimers.forEach(clearTimeout); vt(() => { S.lock = false; S.lockOpen = null; render(); }); break;
+    case 'other': openOther(); break;
+    case 'closeother': clearTimeout(otherTimer); vt(() => { S.other = null; hideBanner(); render(); }); break;
     case 'skipintro': vt(() => { S.intro = false; paint(); }); scheduleNudge(); break;
   }
 });
