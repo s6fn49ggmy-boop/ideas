@@ -65,6 +65,9 @@ struct RootView: View {
                 withAnimation(.ableSurface) { store.handle(response) }
             }
         }
+        .onChange(of: store.briefing) { _, _ in
+            ScreenTimeController.shared.update(store.limitContext)
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background: store.appDidEnterBackground()

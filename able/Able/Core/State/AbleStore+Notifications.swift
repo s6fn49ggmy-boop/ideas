@@ -149,6 +149,33 @@ extension AbleStore {
         }
     }
 
+    // MARK: Screen Time limits
+
+    /// What Able says when a limit on an app like TikTok is reached.
+    struct LimitContext: Equatable, Sendable {
+        var line: String
+        var focusMinutes: Int?
+        var focusTitle: String?
+    }
+
+    var limitContext: LimitContext {
+        var parts: [String] = []
+        if let state, let next = state.nextCommitment, let minutes = state.minutesUntilNextCommitment, minutes < 180 {
+            parts.append("\(next.title) is at \(ReminderParser.clock(minutesOfDay(next.start))).")
+        }
+        var focusMinutes: Int?
+        var focusTitle: String?
+        if case .startFocus(let m, let t)? = briefing?.primary?.action {
+            parts.append("Still time for \(m) minutes on \(t) first.")
+            focusMinutes = m
+            focusTitle = t
+        } else if let hour = state.map({ Calendar.current.component(.hour, from: $0.now) }), hour >= 20 {
+            parts.append("It's getting late. Maybe a good point to stop.")
+        }
+        if parts.isEmpty { parts.append("Is this still what you want to be doing?") }
+        return LimitContext(line: parts.joined(separator: " "), focusMinutes: focusMinutes, focusTitle: focusTitle)
+    }
+
     // MARK: Helpers
 
     static func reminderID(_ id: UUID) -> String { "able.reminder.\(id.uuidString)" }

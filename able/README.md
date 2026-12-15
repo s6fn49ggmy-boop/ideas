@@ -95,10 +95,44 @@ notifications that you allow.
   so you can see them without waiting. Turn it off in You → Reminders and
   interruptions to use real times.
 
-Honest limits: Able can't draw over other apps, and it doesn't know what
-you're doing in other apps. Noticing a long scrolling session would use
-Screen Time thresholds that you set up and approve (the DeviceActivity
-framework); this prototype simulates that moment. Time-sensitive alerts need
+### Stepping in on apps like TikTok (Screen Time)
+
+You → Apps Able watches. Pick the apps where you lose time in Apple's own
+Screen Time picker, choose a limit (10 to 45 minutes) and how Able steps in:
+
+- **Pause the app**: once you've used the apps for your limit, an Able screen
+  covers the app: "You've been on TikTok for 20 minutes. Basketball is at
+  18:30. Still time for 45 minutes on Able first." with **Start 45-minute
+  focus**, **5 more minutes** and **Close app**. Start focus sends a
+  notification that opens Able straight into the session.
+- **Notification**: a banner on top of the app, with the same choices.
+
+How it works, using Apple's Screen Time APIs: `AbleMonitor` (a DeviceActivity
+monitor) is woken when the limit is reached, `AbleShield` draws the Able
+screen over the app, and `AbleShieldAction` handles its buttons. They share
+settings with the app through an App Group. Able only holds opaque tokens
+for the apps you chose: it can't see which apps they are or anything inside
+them, only that your limit was reached.
+
+**This needs a paid Apple Developer account.** Screen Time access needs
+Apple's Family Controls capability, which free accounts can't sign. It's
+off by default, so the app still installs with a free account (the screen
+explains that access isn't available). To turn it on:
+
+1. In Xcode, select the project, then the **Able** target's Build Settings,
+   and set `ABLE_SCREEN_TIME` to `YES`. This signs the app and the three
+   extensions with `Entitlements/ScreenTime.entitlements`: Family Controls,
+   plus an App Group `group.<your bundle id>`.
+2. Make sure your team is set for all five targets, then build to your
+   iPhone. The simulator can't show Screen Time shields.
+3. To publish on the App Store, you also need to request the Family Controls
+   (Distribution) entitlement from Apple.
+
+The web demo shows the same flow with a simulated app.
+
+Honest limits: Able can't draw over other apps (the Screen Time shield is
+Apple's own screen, which Able only fills in), and it doesn't know what
+you're doing in other apps. Time-sensitive alerts need
 the Time Sensitive Notifications capability to break through a Focus; without
 it, iOS delivers them as normal notifications.
 

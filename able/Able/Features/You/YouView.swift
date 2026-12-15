@@ -147,6 +147,18 @@ struct YouView: View {
                 }
                 .buttonStyle(PressableStyle(scale: 0.99))
             }
+            GlassCard(padding: 6) {
+                NavigationLink {
+                    ScreenTimeView()
+                } label: {
+                    ModelRow(symbol: "hourglass", title: "Apps Able watches",
+                             detail: "Able steps in when you've been on apps like TikTok for too long.",
+                             showsChevron: true)
+                        .padding(.horizontal, 14)
+                        .foregroundStyle(.primary)
+                }
+                .buttonStyle(PressableStyle(scale: 0.99))
+            }
         }
     }
 
