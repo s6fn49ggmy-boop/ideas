@@ -883,3 +883,55 @@ h1,.hdr h1,.greet h1,.prof .head h1,.hero h1,.wel h1,.empty h2,.sec h2,
 @media (prefers-reduced-motion:reduce){.sk,.tile,.acard .cv,.lcard .cvr,.ac2 .cvr,.wcard,.grid3 .g,.rtile,.media,.igm,.pcard,.hero{animation:none}}
 
 .ld{animation:none!important;background-image:none!important}
+
+/* ===== smoother navigation ===== */
+.in-r{animation:inR .4s cubic-bezier(.22,1,.36,1)}
+.in-l{animation:inL .4s cubic-bezier(.22,1,.36,1)}
+@keyframes inR{from{transform:translateX(42%);opacity:0}}
+@keyframes inL{from{transform:translateX(-42%);opacity:0}}
+.pg-in{animation:pgin .34s cubic-bezier(.22,1,.36,1)}
+@keyframes pgin{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.pg-push{animation:push .38s cubic-bezier(.22,1,.36,1)}
+@keyframes push{from{opacity:0;transform:translateX(30%)}}
+.pg-back{animation:pgback .36s cubic-bezier(.22,1,.36,1)}
+@keyframes pgback{from{opacity:0;transform:translateX(-30%)}}
+#app.sk-done>.page,#app.sk-done>.fy,#app.sk-done>.chat{animation:skdone .32s ease}
+@keyframes skdone{from{opacity:.35}}
+.skwrap{animation:none}
+@media (prefers-reduced-motion:reduce){.in-r,.in-l,.pg-in,.pg-push,.pg-back,#app.sk-done>*{animation:none!important}}
+
+/* ===== camera: straight-to-viewfinder, BeReal dual shot ===== */
+.full:has(.cam){background:#000}
+.cam{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;color:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.camframe{position:relative;margin:calc(var(--sat) + 58px) 10px 0;flex:1;min-height:0;border-radius:28px;overflow:hidden;background:#0d0d10;transition:transform .35s cubic-bezier(.22,1,.36,1),filter .35s}
+.camframe.flipping{transform:scale(.96);filter:blur(10px) brightness(.6)}
+.camframe video,.camoff img,.camshot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camframe video.mirror{transform:scaleX(-1)}
+.camoff{position:absolute;inset:0;display:none}
+.cam.nocam .camoff{display:block}
+.camoff span{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:999px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap}
+.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.camflash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.caminset{position:absolute;left:14px;top:14px;width:30%;aspect-ratio:3/4;border-radius:18px;background:#111 center/cover;box-shadow:0 0 0 3px #000,0 10px 24px rgba(0,0,0,.5);animation:insetin .35s cubic-bezier(.22,1,.36,1);z-index:2}
+.caminset.on{cursor:pointer;padding:0;border:0}
+.caminset.on:active{transform:scale(.95)}
+@keyframes insetin{from{transform:scale(.6);opacity:0}}
+.camhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:600;text-shadow:0 2px 16px rgba(0,0,0,.6);animation:fade .3s}
+.camtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 8px) 12px 8px;z-index:3}
+.camtop .ib{color:#fff}
+.camlogo{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.cambot{padding:14px 0 calc(var(--sab) + 18px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.cammodes{display:flex;gap:22px;justify-content:center}
+.cammodes button{font-size:15px;font-weight:600;color:rgba(255,255,255,.45);padding:4px 0;position:relative;transition:color .25s}
+.cammodes button.on{color:#fff}
+.cammodes button.on::after{content:"";position:absolute;left:50%;bottom:-6px;width:5px;height:5px;border-radius:50%;background:#fff;transform:translateX(-50%)}
+.cam.review .cammodes{visibility:hidden}
+.camrow{width:100%;display:flex;align-items:center;justify-content:space-around;padding:0 24px;min-height:84px}
+.camrow .btn{min-width:130px;height:48px}
+.camgal{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);cursor:pointer}
+.shutter{width:82px;height:82px;border-radius:50%;box-shadow:inset 0 0 0 5px #fff;display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,.7,.4,1.5)}
+.shutter i{width:66px;height:66px;border-radius:50%;background:transparent;transition:background .2s,transform .2s}
+.shutter:active{transform:scale(.92)}
+.shutter:active i,.cam.shooting .shutter i{background:rgba(255,255,255,.9);transform:scale(.9)}
+.cam[data-mode=story] .shutter{box-shadow:inset 0 0 0 5px #fff,0 0 0 3px rgba(255,95,162,.6)}

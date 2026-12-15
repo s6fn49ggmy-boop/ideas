@@ -80,6 +80,7 @@ const I = {
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4L11.5 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
   copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
   calplus: '<rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M12 12.5v5M9.5 15h5"/>',
+  flip: '<path d="M4 9a8 8 0 0 1 14.3-3.3L20 7.5M20 4v3.5h-3.5M20 15a8 8 0 0 1-14.3 3.3L4 16.5M4 20v-3.5h3.5"/>',
   camera: '<path d="M3.5 8.5A2 2 0 0 1 5.5 6.5h2l1.5-2.5h6l1.5 2.5h2a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>',
   bell: '<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.5 2.6"/><path d="M12 8v8M8 12h8"/>',
@@ -938,12 +939,24 @@ function skeleton(r) {
 const SLOT = '.tile,.acard .cv,.lcard .cvr,.ac2 .cvr,.wcard,.grid3 .g,.rtile,.media,.igm,.pcard,.hero';
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.closest(SLOT)?.classList.add('ld'); }, true);
 const markLoaded = () => $$('#app img').forEach(i => { if (i.complete && i.naturalWidth) i.closest(SLOT)?.classList.add('ld'); });
+const SKELETON_SWITCH_MS = 300;   // shorter skeleton when coming back to a screen you've already opened
+// How long to show a skeleton for this render: every screen change (longer the first time), and pull-to-refresh.
 function wantsSkeleton(r) {
-  if (!SKELETON_MS || !api.me() || !SK_ROUTES.includes(r.p[0])) return false;
-  if (r.p[0] === 'afters' && ui.afterMode === 'globe') return false;
-  const k = r.p.slice(0, 2).join('/');
-  if (ui.loaded.has(k)) return false;
-  ui.loaded.add(k); return true;
+  if (!SKELETON_MS || !api.me() || !SK_ROUTES.includes(r.p[0])) return 0;
+  if (r.p[0] === 'afters' && ui.afterMode === 'globe') return 0;
+  const force = ui.forceSk; ui.forceSk = false;
+  if (!force && r.key.split('?')[0] === ui.lastRoute.split('?')[0]) return 0;
+  const k = r.p.slice(0, 2).join('/'), firstTime = !ui.loaded.has(k);
+  ui.loaded.add(k);
+  return force || firstTime ? SKELETON_MS : SKELETON_SWITCH_MS;
+}
+// Which way the new screen should arrive: tabs slide sideways, pages push in, back slides from the left.
+function navAnim(r) {
+  const prevTab = TABS.indexOf((ui.lastRoute.split('?')[0].split('/')[1]) || ''), nextTab = TABS.indexOf(r.p[0]);
+  let c = '';
+  if (prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab) c = nextTab > prevTab ? 'in-r' : 'in-l';
+  else if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) c = ui.goingBack ? 'pg-back' : ROOT_PAGES.includes(r.p[0]) || !ui.lastRoute ? 'pg-in' : 'pg-push';
+  ui.goingBack = false; return c;
 }
 function render() {
   if (!SIGNUP_ENABLED && !api.me()) autoUser();
@@ -952,12 +965,21 @@ function render() {
   const same = r.key === ui.lastRoute;
   const y = scrollY, ae = document.activeElement, fid = ae?.id && app.contains(ae) ? ae.id : null, sel = fid && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   const mEl = $('#msgs'), atBottom = mEl ? mEl.scrollHeight - mEl.scrollTop - mEl.clientHeight < 80 : true, mTop = mEl?.scrollTop;
-  if (wantsSkeleton(r)) {
+  const skMs = wantsSkeleton(r);
+  if (skMs) {
     if (r.key !== ui.lastRoute) fyLeave();
+    const moved = r.key.split('?')[0] !== ui.lastRoute.split('?')[0], anim = navAnim(r);
     app.innerHTML = `<div class="skwrap">${skeleton(r)}</div>` + nav(r);
-    if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) { $('.nav a.on')?.classList.add('bump'); scrollTo(0, 0); }
+    if (anim) $('.skwrap > .page, .skwrap > .fy')?.classList.add(anim);
+    if (moved) { $('.nav a.on')?.classList.add('bump'); scrollTo(0, 0); }
     ui.lastRoute = r.key; ui.live = true; updateBadges();
-    clearTimeout(ui.skT); ui.skT = setTimeout(() => { if (route().key === r.key) { render(); $('#app')?.classList.add('sk-done'); setTimeout(() => $('#app')?.classList.remove('sk-done'), 400); } }, SKELETON_MS);
+    clearTimeout(ui.skT);
+    const swap = () => {
+      if (route().key !== r.key) return;
+      if (ui.touching) { ui.skT = setTimeout(swap, 80); return; } // never swap the DOM under a finger
+      render(); $('#app')?.classList.add('sk-done'); setTimeout(() => $('#app')?.classList.remove('sk-done'), 450);
+    };
+    ui.skT = setTimeout(swap, skMs);
     return;
   }
   let v;
@@ -984,11 +1006,9 @@ function render() {
       default: v = {html: `<div class="page">${bar('')}${empty('x', 'Page not found', '', '<a class="btn w" href="#/foryou">Home</a>')}</div>`};
     }
   }
-  const prevTab = TABS.indexOf((ui.lastRoute.split('?')[0].split('/')[1]) || ''), nextTab = TABS.indexOf(r.p[0]);
+  const anim = navAnim(r);
   app.innerHTML = v.html + (v.nonav || !api.me() ? '' : nav(r));
-  if (prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab) { const el = swTarget(); el?.classList.add(nextTab > prevTab ? 'in-r' : 'in-l'); }
-  else if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) $('#app > .page, #app > .chat, #app > .fy')?.classList.add(ui.goingBack ? 'pg-back' : 'pg-in');
-  ui.goingBack = false;
+  if (anim) $('#app > .page, #app > .chat, #app > .fy')?.classList.add(anim);
   if (r.p[0] !== (ui.lastRoute.split('?')[0].split('/')[1] || '')) $('.nav a.on')?.classList.add('bump');
   ui.live = !!v.live; ui.chat = !!v.chat;
   if (!v.live) setAmb(v.amb || '');
@@ -1030,8 +1050,11 @@ const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollH
 
 // ---------- swipe between the Home tabs ----------
 const TABS = ['connects', 'foryou', 'explore'];
+addEventListener('touchstart', () => { ui.touching = true; }, {capture: true, passive: true});
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, () => { ui.touching = false; }, {capture: true, passive: true});
+document.addEventListener('touchend', () => { ui.touching = false; }, {capture: true, passive: true});
 let sw = null;
-const swTarget = () => $('#app > .fy') || $('#app > .page');
+const swTarget = () => $('#app > .fy') || $('#app > .page') || $('.skwrap > .fy') || $('.skwrap > .page');
 addEventListener('touchstart', e => {
   sw = null;
   if (e.touches.length > 1 || !TABS.includes(route().p[0]) || $('#layer').children.length || $('.sv')) return;
@@ -1045,15 +1068,19 @@ addEventListener('touchmove', e => {
   if (sw.lock !== 'x') return;
   const i = TABS.indexOf(route().p[0]), edge = (dx > 0 && i === 0) || (dx < 0 && i === TABS.length - 1);
   sw.dx = edge ? dx * .25 : dx;
-  const el = swTarget(); if (el) { el.style.transition = 'none'; el.style.transform = `translateX(${sw.dx * .55}px)`; el.style.opacity = 1 - Math.min(.5, Math.abs(sw.dx) / 600); }
+  const el = swTarget(); if (el) { el.style.transition = 'none'; el.style.transform = `translateX(${sw.dx * .92}px)`; el.style.opacity = 1 - Math.min(.35, Math.abs(sw.dx) / 900); }
 }, {passive: true});
 addEventListener('touchend', () => {
   if (!sw || sw.lock !== 'x') { sw = null; return; }
   const {dx, t} = sw; sw = null;
   const i = TABS.indexOf(route().p[0]), v = Math.abs(dx) / (performance.now() - t), j = i + (dx < 0 ? 1 : -1);
   const el = swTarget();
-  if ((Math.abs(dx) > 70 || (v > .45 && Math.abs(dx) > 25)) && j >= 0 && j < TABS.length) { location.hash = '#/' + TABS[j]; return; }
-  if (el) { el.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s'; el.style.transform = ''; el.style.opacity = ''; }
+  if ((Math.abs(dx) > 70 || (v > .45 && Math.abs(dx) > 25)) && j >= 0 && j < TABS.length) {
+    // carry the finger's momentum: glide the current tab off, then the next one glides in from the other side
+    if (el) { el.style.transition = 'transform .2s cubic-bezier(.4,0,.7,1), opacity .2s'; el.style.transform = `translateX(${dx < 0 ? -42 : 42}%)`; el.style.opacity = '0'; }
+    setTimeout(() => { location.hash = '#/' + TABS[j]; }, 150); return;
+  }
+  if (el) { el.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1.1), opacity .3s'; el.style.transform = ''; el.style.opacity = ''; }
 });
 addEventListener('touchcancel', () => { sw = null; const el = swTarget(); if (el) { el.style.transform = ''; el.style.opacity = ''; } });
 
@@ -1140,7 +1167,7 @@ function pullRefresh() {
   const before = api.unreadTotal() + api.unreadNotifs() + api.incoming().length;
   const r = route();
   if (r.p[0] === 'foryou') ui.scroll.fy = 0;
-  ui.loaded.delete(r.p.slice(0, 2).join('/'));
+  ui.forceSk = true;
   render();
   setTimeout(() => { const after = api.unreadTotal() + api.unreadNotifs() + api.incoming().length; toast(after > before ? `${after - before} new` : 'You’re up to date', 'check'); }, SKELETON_MS + 60);
 }
@@ -1162,7 +1189,7 @@ function full(html) {
 }
 function closeLayer(instant = false) {
   const l = $('#layer'); if (!l.innerHTML) return;
-  const node = l.firstElementChild; l.innerHTML = ''; document.body.style.overflow = ''; stopScan?.();
+  const node = l.firstElementChild; l.innerHTML = ''; document.body.style.overflow = ''; stopScan?.(); stopCam();
   if (instant || !node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Play the exit on a detached copy so the layer is free for whatever opens next.
   node.classList.add('leaving'); node.style.pointerEvents = 'none'; document.body.appendChild(node);
@@ -1235,6 +1262,116 @@ async function openScan() {
     };
     loop();
   } catch { toast('Camera not available'); closeLayer(); }
+}
+// ---------- camera: opens straight to a live viewfinder (TikTok), captures back + front (BeReal) ----------
+const CAM_MODES = [['post', 'Post'], ['story', 'Story'], ['thread', 'Thread'], ['after', 'After']];
+const cam = {stream: null, facing: 'environment', mode: 'post', shots: null, swap: false, busy: false};
+function stopCam() { cam.stream?.getTracks().forEach(t => t.stop()); cam.stream = null; }
+async function startCam(facing) {
+  stopCam(); cam.facing = facing;
+  const v = $('#camv'); if (!v) return false;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('no camera');
+    cam.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: facing, width: {ideal: 1440}, height: {ideal: 1920}}, audio: false});
+    if (!$('#camv')) { stopCam(); return false; }   // closed while the browser was asking
+    v.srcObject = cam.stream; v.classList.toggle('mirror', facing === 'user'); await v.play().catch(() => {});
+    $('.cam')?.classList.remove('nocam'); return true;
+  } catch { $('.cam')?.classList.add('nocam'); return false; }
+}
+function openCamera(mode = 'post') {
+  cam.mode = mode; cam.shots = null; cam.swap = false; cam.busy = false;
+  full(`<div class="cam" data-mode="${mode}">
+    <div class="camframe"><video id="camv" playsinline muted autoplay></video>
+      <div class="camoff"><img src="${art('cam-view')}" alt=""><span>Camera off · demo shots</span></div>
+      <div class="camflash"></div><div class="caminset" hidden></div><div class="camhint" hidden></div></div>
+    <div class="fh camtop"><button class="ib" data-act="close" aria-label="Close">${icon('x', 24, 2)}</button><b class="camlogo">Kite.</b><button class="ib" data-act="camflip" aria-label="Flip camera">${icon('flip', 22, 2)}</button></div>
+    <div class="cambot"><div class="cammodes">${CAM_MODES.map(([k, l]) => `<button data-act="cammode" data-m="${k}" class="${k === mode ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="camrow"><label class="camgal" aria-label="Choose from library">${icon('image', 22)}<input type="file" accept="image/*" class="sr" data-camimg></label>
+        <button class="shutter" data-act="shoot" aria-label="Take photo"><i></i></button>
+        <button class="camgal" data-act="camflip" aria-label="Flip camera">${icon('flip', 22, 2)}</button></div></div></div>`);
+  startCam(cam.facing);
+  // swipe sideways on the viewfinder to change mode, like TikTok
+  const el = $('.cam'); let x0 = null;
+  el.addEventListener('touchstart', e => { x0 = e.target.closest('.cambot,.camtop') ? null : e.touches[0].clientX; }, {passive: true});
+  el.addEventListener('touchend', e => {
+    if (x0 === null || cam.shots) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) < 50) return;
+    const i = CAM_MODES.findIndex(m => m[0] === cam.mode), j = Math.max(0, Math.min(1, i + (dx < 0 ? 1 : -1))); if (j !== i) camMode(CAM_MODES[j][0]);
+  });
+}
+function camMode(m) {
+  if (m === 'thread') { closeLayer(true); comp.text = ''; comp.image = ''; comp.event = null; return openComposer('thread'); }
+  if (m === 'after') { closeLayer(true); comp.host = null; return openHost(); }
+  cam.mode = m; const c = $('.cam'); if (!c) return; c.dataset.mode = m;
+  $$('.cammodes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+}
+function camFlip() {
+  if (cam.busy || cam.shots) return;
+  const c = $('.camframe'); c?.classList.add('flipping'); setTimeout(() => c?.classList.remove('flipping'), 400);
+  startCam(cam.facing === 'user' ? 'environment' : 'user');
+}
+// Grab the current frame cropped to 3:4 (mirrored for the selfie camera); demo art when there's no camera.
+function camGrab(seed) {
+  const v = $('#camv'), W = 900, H = 1200, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  if (cam.stream && v?.videoWidth) {
+    const vw = v.videoWidth, vh = v.videoHeight, k = Math.max(W / vw, H / vh), dw = vw * k, dh = vh * k;
+    if (cam.facing === 'user') { x.translate(W, 0); x.scale(-1, 1); }
+    x.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    return Promise.resolve(cv.toDataURL('image/jpeg', .85));
+  }
+  return new Promise(res => { const i = new Image(); i.onload = () => { x.drawImage(i, 0, 0, W, H); res(cv.toDataURL('image/jpeg', .85)); }; i.src = art(seed); });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function flash() { const f = $('.camflash'); if (!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+async function camShoot() {
+  if (cam.busy || cam.shots || !$('.cam')) return; cam.busy = true;
+  const c = $('.cam'), hint = $('.camhint'), inset = $('.caminset'), firstFacing = cam.facing;
+  c.classList.add('shooting'); flash();
+  const main = await camGrab('demo-' + Date.now());
+  inset.hidden = false; inset.style.backgroundImage = `url(${main})`;
+  hint.hidden = false; hint.textContent = 'Now smile…';
+  const live = await startCam(firstFacing === 'user' ? 'environment' : 'user');
+  await wait(live ? 900 : 650);
+  if (!$('.cam')) { cam.busy = false; return; }
+  flash();
+  const second = await camGrab('selfie-' + Date.now());
+  stopCam(); cam.facing = firstFacing;
+  cam.shots = {main, second}; cam.busy = false; c.classList.remove('shooting');
+  camReview();
+}
+// BeReal layout: main photo full frame, the other one in a rounded inset top-left.
+function compose(mainSrc, insetSrc) {
+  const W = 900, H = 1200, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  return Promise.all([mainSrc, insetSrc].map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }))).then(([a, b]) => {
+    x.drawImage(a, 0, 0, W, H);
+    const iw = 270, ih = 360, ix = 34, iy = 34, rr = 30;
+    x.save(); x.beginPath(); x.roundRect(ix - 5, iy - 5, iw + 10, ih + 10, rr + 5); x.fillStyle = '#000'; x.fill();
+    x.beginPath(); x.roundRect(ix, iy, iw, ih, rr); x.clip(); x.drawImage(b, ix, iy, iw, ih); x.restore();
+    return cv.toDataURL('image/jpeg', .82);
+  });
+}
+function camReview() {
+  const c = $('.cam'); if (!c || !cam.shots) return;
+  const [m, i] = cam.swap ? [cam.shots.second, cam.shots.main] : [cam.shots.main, cam.shots.second];
+  c.classList.add('review');
+  $('.camframe').innerHTML = `<img class="camshot" src="${m}" alt=""><button class="caminset on" data-act="camswap" aria-label="Swap photos" style="background-image:url(${i})"></button>`;
+  $('.camrow').innerHTML = `<button class="btn g" data-act="camretake">Retake</button><button class="btn w" data-act="camuse">Next ${icon('chev', 16, 2.4)}</button>`;
+}
+function camRetake() { const mode = cam.mode; closeLayer(true); openCamera(mode); }
+async function camUse() {
+  const [m, i] = cam.swap ? [cam.shots.second, cam.shots.main] : [cam.shots.main, cam.shots.second];
+  const img = await compose(m, i), mode = cam.mode;
+  closeLayer(true);
+  if (mode === 'story') { comp.story = {bg: ['#111', '#000'], text: '', image: img}; openStoryComposer(); }
+  else { comp.text = ''; comp.event = null; comp.image = img; openComposer('photo'); }
+}
+// Picking from the library skips the dual capture and goes straight on.
+async function camLibrary(file) {
+  try {
+    const img = await resizeImage(file); const mode = cam.mode; closeLayer(true);
+    if (mode === 'story') { comp.story = {bg: ['#111', '#000'], text: '', image: img}; openStoryComposer(); }
+    else { comp.text = ''; comp.event = null; comp.image = img; openComposer('photo'); }
+  } catch (e) { toast(e.message); }
 }
 function openPlus() {
   sheet(`<h3>Create</h3><div class="plusgrid">
@@ -1433,11 +1570,17 @@ function ics(e) {
 // ---------- actions ----------
 const A = {
   close: closeLayer,
-  back: () => history.length > 1 ? history.back() : (location.hash = '#/foryou'),
-  plus: openPlus,
-  newpost: () => { comp.text = ''; comp.image = ''; comp.event = null; openComposer('photo'); },
+  shoot: () => camShoot(),
+  camflip: () => camFlip(),
+  cammode: el => camMode(el.dataset.m),
+  camretake: () => camRetake(),
+  camswap: () => { cam.swap = !cam.swap; camReview(); },
+  camuse: () => camUse(),
+  back: () => { ui.goingBack = true; history.length > 1 ? history.back() : (location.hash = '#/foryou'); },
+  plus: () => openCamera('post'),
+  newpost: () => openCamera('post'),
   newthread: () => { comp.text = ''; comp.image = ''; comp.event = null; openComposer('thread'); },
-  newstory: () => { comp.story = null; openStoryComposer(); },
+  newstory: () => openCamera('story'),
   host: () => { comp.host = null; openHost(); },
   cw: el => { comp.text = $('#c-text')?.value ?? comp.text; if (comp.host && $('#h-title')) { hostCollect(); comp.host.world = el.dataset.w; return openHost(); } comp.world = comp.world === el.dataset.w ? null : el.dataset.w; openComposer(comp.kind); },
   cev: el => { comp.text = $('#c-text')?.value ?? ''; comp.event = comp.event === el.dataset.id ? null : el.dataset.id; openComposer(comp.kind); },
@@ -1599,6 +1742,7 @@ document.addEventListener('change', async e => {
   const t = e.target; if (t.type !== 'file' || !t.files?.length) return;
   try {
     const f = t.files[0];
+    if ('camimg' in t.dataset) return camLibrary(f);
     if ('cimg' in t.dataset) { comp.text = $('#c-text')?.value || ''; comp.image = await resizeImage(f, 1280); openComposer(comp.kind); }
     else if ('simg' in t.dataset) { comp.story.text = $('#s-text').value; comp.story.image = await resizeImage(f, 1080); openStoryComposer(); }
     else if ('hcover' in t.dataset) { hostCollect(); comp.host.cover = await resizeImage(f, 1280); openHost(); }
