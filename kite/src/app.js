@@ -185,7 +185,7 @@ function setAmb(url) { const a = $('#amb'); if (a) a.style.backgroundImage = url
 // ---------- chrome ----------
 function nav(r) {
   const p = r.p[0];
-  const home = ['foryou', 'connects', 'explore'].includes(p), inbox = ['inbox', 'requests', 'activity'].includes(p);
+  const home = ['foryou', 'connects', 'explore', 'search', 'watch'].includes(p), inbox = ['inbox', 'requests', 'activity'].includes(p);
   const n = api.unreadTotal() + api.incoming().length + api.unreadNotifs();
   const it = (href, ic, lbl, on, badge = 0) => `<a href="${href}" class="${on ? 'on' : ''}">${icon(on ? ic + 'f' in I ? ic + 'f' : ic : ic, 23, on ? 2 : 1.7)}<span>${lbl}</span>${badge ? `<span class="badge" data-badge>${badge > 99 ? '99+' : badge}</span>` : '<span class="badge" data-badge hidden></span>'}</a>`;
   return `<nav class="nav glass" aria-label="Main">
@@ -198,7 +198,7 @@ function topTabs(cur, over = false) {
   return `<header class="top ${over ? 'over' : ''}">
     <a class="me" href="#/u/${esc(me.handle.toLowerCase())}" aria-label="Your profile">${av(me, 36)}</a>
     <nav class="tabs3">${[['connects', 'Connects'], ['foryou', 'For You'], ['explore', 'Explore']].map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${l}</a>`).join('')}</nav>
-    <a class="ib" href="#/explore?focus=1" aria-label="Search">${icon('search', 22, 2)}</a></header>`;
+    <a class="ib" href="${cur === 'foryou' ? '#/search' : '#/explore?focus=1'}" aria-label="Search">${icon('search', 22, 2)}</a></header>`;
 }
 function bar(title, {right = '', over = false, back = true} = {}) {
   return `<header class="bar ${over ? 'over' : ''}">${back ? `<button class="ib" data-act="back" aria-label="Back">${icon('back', 22, 2)}</button>` : '<span style="width:40px"></span>'}<div class="t">${title}</div>${right || '<span style="width:40px"></span>'}</header>`;
@@ -237,13 +237,58 @@ function slide(p) {
 function viewForYou() {
   const items = api.forYou().slice(0, 40);
   const end = `<section class="slide fy-empty"><div><div class="empty" style="padding:0"><div class="i">${icon('check', 30, 2.2)}</div><h2>You're all caught up</h2><p>Find more people and Afters in Explore.</p><a class="btn w lg" href="#/explore">Explore</a></div></div></section>`;
-  return {html: topTabs('foryou', true) + `<div class="fy">${items.map(slide).join('')}${end}</div>`, after: setupFY, live: true};
+  return {html: topTabs('foryou', true) + `<div class="fy">${items.map(slide).join('')}${end}</div>`, after: () => setupFY('fy'), live: true};
 }
+// ---------- For You search (its own page) and the full-screen results viewer ----------
+function searchPosts(q) {
+  const ql = q.trim().toLowerCase().replace(/^[@#]/, ''); if (!ql) return [];
+  return api.topLevel().filter(p => {
+    const u = api.user(p.author), w = world(p.world), e = p.eventId && api.event(p.eventId);
+    return [p.text, u?.name, u?.handle, u?.city, w?.name, e?.title].join(' ').toLowerCase().includes(ql);
+  }).sort((a, b) => api.sparkCount(b) - api.sparkCount(a));
+}
+function viewSearch(r) {
+  const q = r.q.get('q') || '';
+  return {html: `<div class="page"><div class="sbar">
+      <button class="ib" data-act="back" aria-label="Back">${icon('back', 22, 2)}</button>
+      <form class="search" data-form="fysearch">${icon('search', 18, 2)}<input id="fq" name="q" value="${esc(q)}" placeholder="Search For You" autocomplete="off" enterkeyhint="search">${q ? `<button type="button" class="clr" data-act="fqclear" aria-label="Clear">${icon('x', 15, 2.4)}</button>` : ''}</form>
+    </div><div id="fres">${searchBody(q)}</div></div>`, after: () => { if (!q) $('#fq')?.focus(); }};
+}
+function searchBody(q) {
+  if (!q.trim()) {
+    const recent = api.prefs().recent || [];
+    const mine = api.me().interests.map(world).filter(Boolean);
+    const tags = ['run club', 'fit check', 'golden hour', 'founder night', 'coffee', 'aurora'];
+    return `${recent.length ? `<div class="sec"><h2>Recent</h2><button class="lnk" data-act="fqclearall">Clear</button></div>${recent.map(t => `<div class="srow2" data-act="fqgo" data-q="${esc(t)}">${icon('clock', 19)}<span>${esc(t)}</span><button class="x" data-act="fqdel" data-q="${esc(t)}" aria-label="Remove">${icon('x', 15, 2.2)}</button></div>`).join('')}` : ''}
+      <div class="sec"><h2>Your worlds</h2></div><div class="chips" style="flex-wrap:wrap;padding-bottom:4px">${mine.map(w => `<button class="chip" data-act="fqgo" data-q="${esc(w.name)}"><span class="dot" style="background:${w.color}"></span>${esc(w.name)}</button>`).join('')}</div>
+      <div class="sec"><h2>Trending</h2></div>${tags.map((t, i) => `<div class="srow2" data-act="fqgo" data-q="${esc(t)}"><span class="rk">${i + 1}</span><span>${esc(t)}</span>${icon('ext', 16)}</div>`).join('')}`;
+  }
+  const res = searchPosts(q);
+  if (!res.length) return empty('search', `No posts for “${esc(q)}”`, 'Try a world, a place or a name.');
+  return `<div class="lbl" style="padding-top:2px">${res.length} post${res.length > 1 ? 's' : ''}</div><div class="rgrid">${res.map((p, i) => {
+    const u = api.user(p.author), img = src(p.image);
+    return `<a class="rt ${img ? '' : 'text'}" href="#/watch?q=${encodeURIComponent(q)}&i=${i}">${img ? `<img src="${img}" alt="" loading="lazy">` : `<p>${esc(p.text)}</p>`}
+      <span class="ft">${av(u, 18)}<span class="nm">${esc(first(u))}</span><span class="sp">${icon('mSpark', 13, 2)}${fmtN(api.sparkCount(p))}</span></span></a>`;
+  }).join('')}</div>`;
+}
+function remember(q) {
+  q = q.trim(); if (!q) return;
+  const pr = api.prefs(); pr.recent = [q, ...(pr.recent || []).filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8); save();
+}
+function viewWatch(r) {
+  const q = r.q.get('q') || '', i = +r.q.get('i') || 0, res = searchPosts(q);
+  return {html: `<header class="top over wt"><button class="ib" data-act="back" aria-label="Back">${icon('back', 22, 2)}</button>
+      <a class="qpill glass" href="#/search?q=${encodeURIComponent(q)}">${icon('search', 15, 2.2)}<span>${esc(q)}</span></a><span style="width:40px"></span></header>
+    <div class="fy">${res.map(slide).join('') || `<section class="slide fy-empty"><div>${empty('search', 'Nothing here', '')}</div></section>`}</div>`,
+    after: () => setupFY('w:' + q, i), live: true};
+}
+
 let fyObs = null, fyAct = null, fyT0 = 0, fyRaf = 0, fyTap = {t: 0, el: null};
-function setupFY() {
+function setupFY(key = 'fy', start = 0) {
   const sc = $('.fy'); if (!sc) return;
-  sc.scrollTop = ui.fyScroll;
-  sc.addEventListener('scroll', () => { ui.fyScroll = sc.scrollTop; }, {passive: true});
+  ui.scroll ||= {};
+  sc.scrollTop = ui.scroll[key] ?? (key === 'fy' ? ui.fyScroll : start * sc.clientHeight);
+  sc.addEventListener('scroll', () => { ui.scroll[key] = sc.scrollTop; if (key === 'fy') ui.fyScroll = sc.scrollTop; }, {passive: true});
   fyObs?.disconnect(); fyAct = null;
   fyObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio >= .6) fyActivate(e.target); }), {root: sc, threshold: [.6]});
   $$('.slide', sc).forEach(s => fyObs.observe(s));
@@ -387,23 +432,58 @@ function wcard(w) {
 }
 
 // ---------- Threads ----------
-function viewThreads() {
-  const F = ui.threadsF, conns = new Set(api.connectsOf(db.me));
+function threadList() {
+  const F = ui.threadsF, q = (ui.threadsQ || '').trim().toLowerCase().replace(/^[@#]/, ''), conns = new Set(api.connectsOf(db.me));
   let list = api.topLevel().filter(p => p.kind === 'thread');
   if (F === 'connects') list = list.filter(p => conns.has(p.author) || p.author === db.me);
   else if (F !== 'all') list = list.filter(p => p.world === F);
-  list.sort((a, b) => (b.created - a.created) + (api.commentCount(b.id) - api.commentCount(a.id)) * HOUR);
-  const chips = `<div class="chips" style="margin-bottom:6px">${[['all', 'All'], ['connects', 'Connects'], ...WORLDS.map(w => [w.id, w.name])].map(([k, l]) => `<button class="chip ${F === k ? 'on' : ''}" data-act="tf" data-f="${k}">${esc(l)}</button>`).join('')}</div>`;
-  const rows = list.map(p => {
-    const u = api.user(p.author), reps = api.replies(p.id), who = [...new Set(reps.map(r => r.author))].slice(0, 3);
-    return `<article class="thr" data-href="#/p/${p.id}"><div class="tline">${uLink(u, av(u, 40))}${reps.length ? '<i></i>' + `<div class="avs">${who.map(x => av(api.user(x), 18)).join('')}</div>` : ''}</div>
-      <div class="b"><div class="nm">${esc(u.name)}${vf(u, 15)}<span class="t">${rel(p.created)}</span></div>
-      ${p.world ? `<div style="font-size:12.5px;color:var(--mute);margin-top:1px">in ${esc(world(p.world).name)}</div>` : ''}
-      <div class="tx">${linkify(p.text)}</div>
-      <div class="foot">${sparkBtn(p, 'act')}<span>${reps.length} repl${reps.length === 1 ? 'y' : 'ies'}</span></div></div></article>`;
-  }).join('');
-  return {html: `<div class="page"><div class="hdr"><h1>Threads</h1><button class="ib s" data-act="newthread" aria-label="New thread">${icon('pen', 20)}</button></div>${chips}
-    ${rows || empty('threads', 'No threads yet', 'Start one. Ask a question, share a take.', '<button class="btn w lg" data-act="newthread">Start a thread</button>')}</div>`};
+  if (q) list = list.filter(p => { const u = api.user(p.author); return [p.text, u?.name, u?.handle, world(p.world)?.name].join(' ').toLowerCase().includes(q); });
+  return list.sort((a, b) => (b.created - a.created) + (api.commentCount(b.id) - api.commentCount(a.id)) * HOUR);
+}
+function ago(t) {
+  const d = Date.now() - t;
+  if (d < HOUR) return Math.max(1, Math.floor(d / MIN)) + (Math.floor(d / MIN) === 1 ? ' minute ago' : ' minutes ago');
+  if (d < DAY) return Math.floor(d / HOUR) + (Math.floor(d / HOUR) === 1 ? ' hour ago' : ' hours ago');
+  if (d < 7 * DAY) return Math.floor(d / DAY) + (Math.floor(d / DAY) === 1 ? ' day ago' : ' days ago');
+  return new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'long'});
+}
+function igPost(p) {
+  const u = api.user(p.author), img = src(p.image), w = world(p.world), reps = api.replies(p.id), n = api.sparkCount(p);
+  const sparkers = p.sparks.filter(x => x !== db.me).map(api.user).filter(Boolean), by = sparkers.find(x => api.isConnected(x.id)) || sparkers[0];
+  const on = api.sparked(p.id), sv = api.saved(p.id);
+  return `<article class="ig" data-pid="${p.id}">
+    <header>${uLink(u, av(u, 34))}<div class="who"><div class="nm">${uLink(u, esc(u.handle))}${vf(u, 13)}${!api.isConnected(u.id) && u.id !== db.me ? `<span class="dotsep">·</span>${connectBtn(u, 'text')}` : ''}</div>${w ? `<a class="sub" href="#/w/${w.id}">${esc(w.name)}</a>` : ''}</div>
+      <button class="ib s" data-act="why" data-id="${p.id}" aria-label="More">${icon('mMore', 20)}</button></header>
+    ${img ? `<div class="igm" data-dbl="${p.id}"><img src="${img}" alt="" loading="lazy"></div>` : `<div class="igt" data-dbl="${p.id}" style="--wc:${w?.color || '#8b8b99'}"><p>${linkify(p.text)}</p></div>`}
+    <div class="iga"><button class="${on ? 'on' : ''}" data-act="igspark" data-id="${p.id}" aria-label="Spark">${icon(on ? 'mSparkF' : 'mSpark', 25, 1.7)}</button>
+      <button data-act="comments" data-id="${p.id}" aria-label="Reply">${icon('mCmt', 24, 1.7)}</button>
+      <button data-act="share" data-id="${p.id}" aria-label="Share">${icon('send', 23, 1.7)}</button><span class="sp"></span>
+      <button class="${sv ? 'on sv' : ''}" data-act="igsave" data-id="${p.id}" aria-label="Save">${icon(sv ? 'mSaveF' : 'mSave', 24, 1.7)}</button></div>
+    <div class="igb">
+      ${n ? `<div class="likes">${by ? `${av(by, 18)}Sparked by <b>${esc(by.handle)}</b>${n > 1 ? ` and <b>${fmtN(n - 1)} others</b>` : ''}` : `<b>${fmtN(n)} spark${n > 1 ? 's' : ''}</b>`}</div>` : ''}
+      ${img && p.text ? `<p class="cap"><b>${esc(u.handle)}</b> ${linkify(p.text)}</p>` : ''}
+      ${reps.length > 2 ? `<a class="all" href="#/p/${p.id}">View all ${reps.length} replies</a>` : ''}
+      ${reps.slice(-2).map(r => { const ru = api.user(r.author); return ru ? `<p class="rp"><b>${esc(ru.handle)}</b> ${linkify(r.text)}</p>` : ''; }).join('')}
+      <button class="addr" data-act="comments" data-id="${p.id}">${av(api.me(), 22)}<span>Add a reply…</span></button>
+      <time>${ago(p.created)}</time>
+    </div></article>`;
+}
+function viewThreads() {
+  const F = ui.threadsF, q = ui.threadsQ || '';
+  const chips = `<div class="chips" style="margin-bottom:4px">${[['all', 'All'], ['connects', 'Connects'], ...WORLDS.map(w => [w.id, w.name])].map(([k, l]) => `<button class="chip ${F === k ? 'on' : ''}" data-act="tf" data-f="${k}">${esc(l)}</button>`).join('')}</div>`;
+  return {html: `<div class="page"><div class="hdr"><h1>Threads</h1><button class="ib s" data-act="newthread" aria-label="New thread">${icon('pen', 20)}</button></div>
+    <form class="search" data-form="tsearch">${icon('search', 18, 2)}<input id="tq" value="${esc(q)}" placeholder="Search threads" autocomplete="off" enterkeyhint="search">${q ? `<button type="button" class="clr" data-act="tqclear" aria-label="Clear">${icon('x', 15, 2.4)}</button>` : ''}</form>
+    ${chips}<div id="tlist">${threadsBody()}</div></div>`};
+}
+function threadsBody() {
+  const list = threadList();
+  if (!list.length) return ui.threadsQ ? empty('search', `No threads for “${esc(ui.threadsQ)}”`, 'Try another word or world.') : empty('threads', 'No threads yet', 'Start one. Ask a question, share a take.', '<button class="btn w lg" data-act="newthread">Start a thread</button>');
+  return list.map(igPost).join('');
+}
+function patchIg(id) {
+  const el = $(`.ig[data-pid="${id}"]`), p = api.post(id); if (!el || !p) return;
+  const t = document.createElement('div'); t.innerHTML = igPost(p); const n = t.firstElementChild;
+  for (const k of ['.iga', '.igb']) el.querySelector(k).replaceWith(n.querySelector(k));
 }
 
 // ---------- post detail ----------
@@ -794,6 +874,8 @@ function render() {
       case 'connects': v = viewConnects(); break;
       case 'explore': v = viewExplore(r); break;
       case 'threads': v = viewThreads(); break;
+      case 'search': v = viewSearch(r); break;
+      case 'watch': v = viewWatch(r); break;
       case 'p': v = viewPost(p[1]); break;
       case 'u': v = viewProfile(r); break;
       case 'w': v = viewWorld(p[1]); break;
@@ -807,7 +889,9 @@ function render() {
       default: v = {html: `<div class="page">${bar('')}${empty('x', 'Page not found', '', '<a class="btn w" href="#/foryou">Home</a>')}</div>`};
     }
   }
+  const prevTab = TABS.indexOf((ui.lastRoute.split('?')[0].split('/')[1]) || ''), nextTab = TABS.indexOf(r.p[0]);
   app.innerHTML = v.html + (v.nonav || !api.me() ? '' : nav(r));
+  if (prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab) { const el = swTarget(); el?.classList.add(nextTab > prevTab ? 'in-r' : 'in-l'); }
   ui.live = !!v.live; ui.chat = !!v.chat;
   if (!v.live) setAmb(v.amb || '');
   if (same && !v.live) scrollTo(0, y); else if (!same) scrollTo(0, 0);
@@ -826,6 +910,7 @@ function refresh() {
     if (!api.me()) return;
     const sh = $('#layer .sheet[data-comments]'); if (sh) { const l = $('#cmts', sh); if (l) l.innerHTML = repliesHTML(sh.dataset.comments); }
     for (const id of Object.keys(db.posts)) if ($(`[data-pp="${id}"]`)) patchPost(id);
+    if (route().p[0] === 'threads' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { const l = $('#tlist'); if (l && !$('#layer').children.length) { const y = scrollY; l.innerHTML = threadsBody(); scrollTo(0, y); } return; }
     for (const el of $$('[data-cn]')) patchUser(el.dataset.cn);
     if (ui.live || $('#layer').children.length || $('.sv')) return;
     if (!ui.chat && /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
@@ -834,6 +919,35 @@ function refresh() {
 }
 addEventListener('hashchange', () => { closeLayer(); render(); });
 const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; };
+
+// ---------- swipe between the Home tabs ----------
+const TABS = ['connects', 'foryou', 'explore'];
+let sw = null;
+const swTarget = () => $('#app > .fy') || $('#app > .page');
+addEventListener('touchstart', e => {
+  sw = null;
+  if (e.touches.length > 1 || !TABS.includes(route().p[0]) || $('#layer').children.length || $('.sv')) return;
+  if (e.target.closest('.hscroll,.chips,.srow,input,textarea,.rail,.nav')) return;
+  sw = {x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), lock: null, dx: 0};
+}, {passive: true});
+addEventListener('touchmove', e => {
+  if (!sw) return;
+  const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+  if (!sw.lock && Math.hypot(dx, dy) > 10) sw.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+  if (sw.lock !== 'x') return;
+  const i = TABS.indexOf(route().p[0]), edge = (dx > 0 && i === 0) || (dx < 0 && i === TABS.length - 1);
+  sw.dx = edge ? dx * .25 : dx;
+  const el = swTarget(); if (el) { el.style.transition = 'none'; el.style.transform = `translateX(${sw.dx * .55}px)`; el.style.opacity = 1 - Math.min(.5, Math.abs(sw.dx) / 600); }
+}, {passive: true});
+addEventListener('touchend', () => {
+  if (!sw || sw.lock !== 'x') { sw = null; return; }
+  const {dx, t} = sw; sw = null;
+  const i = TABS.indexOf(route().p[0]), v = Math.abs(dx) / (performance.now() - t), j = i + (dx < 0 ? 1 : -1);
+  const el = swTarget();
+  if ((Math.abs(dx) > 70 || (v > .45 && Math.abs(dx) > 25)) && j >= 0 && j < TABS.length) { location.hash = '#/' + TABS[j]; return; }
+  if (el) { el.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s'; el.style.transform = ''; el.style.opacity = ''; }
+});
+addEventListener('touchcancel', () => { sw = null; const el = swTarget(); if (el) { el.style.transform = ''; el.style.opacity = ''; } });
 
 // ---------- layers: sheets, full screens, toast, lightbox ----------
 function sheet(html, {data = ''} = {}) {
@@ -1159,6 +1273,13 @@ const A = {
   lightbox: el => lightbox(el.src),
   xw: el => { ui.exploreW = el.dataset.w; $$('[data-act=xw]').forEach(c => c.classList.toggle('on', c === el)); $('#xres').innerHTML = exploreBody($('#xq').value, ui.exploreW); },
   tf: el => { ui.threadsF = el.dataset.f; render(); },
+  tqclear: () => { ui.threadsQ = ''; render(); $('#tq')?.focus(); },
+  igspark: el => { const on = api.toggleSpark(el.dataset.id); patchIg(el.dataset.id); if (on) $(`.ig[data-pid="${el.dataset.id}"] [data-act=igspark]`)?.classList.add('pop'); },
+  igsave: el => { const on = api.toggleSave(el.dataset.id); patchIg(el.dataset.id); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
+  fqgo: el => { remember(el.dataset.q); location.hash = '#/search?q=' + encodeURIComponent(el.dataset.q); },
+  fqdel: el => { const pr = api.prefs(); pr.recent = (pr.recent || []).filter(x => x !== el.dataset.q); save(); $('#fres').innerHTML = searchBody(''); },
+  fqclearall: () => { api.prefs().recent = []; save(); $('#fres').innerHTML = searchBody(''); },
+  fqclear: () => { location.hash = '#/search'; },
   if: el => { ui.inboxF = el.dataset.f; render(); },
   proftab: el => { ui.profTab[el.dataset.uid] = el.dataset.tab; render(); },
   worldtab: el => { ui.worldTab[el.dataset.w] = el.dataset.tab; render(); },
@@ -1224,7 +1345,7 @@ document.addEventListener('click', e => {
     const now = performance.now(), pid = dbl.dataset.pid || dbl.dataset.dbl;
     if (fyTap.el === dbl && now - fyTap.t < 300) {
       fyTap = {t: 0, el: null}; clearTimeout(fyTap.tm);
-      if (!api.sparked(pid)) { api.toggleSpark(pid); patchPost(pid); }
+      if (!api.sparked(pid)) { api.toggleSpark(pid); patchPost(pid); patchIg(pid); }
       const r = dbl.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top, dbl);
       return;
     }
@@ -1240,6 +1361,8 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.draft) { ui.drafts[t.dataset.draft] = t.value; grow(t); }
   if (t.id === 'c-text' && $('#c-cnt')) { const n = 500 - t.value.length; $('#c-cnt').textContent = n; $('#c-cnt').classList.toggle('over', n < 0); grow(t); }
+  if (t.id === 'tq') { ui.threadsQ = t.value; clearTimeout(t._d); t._d = setTimeout(() => { $('#tlist').innerHTML = threadsBody(); }, 120); }
+  if (t.id === 'fq') { clearTimeout(t._d); t._d = setTimeout(() => { $('#fres').innerHTML = searchBody(t.value); history.replaceState(null, '', '#/search' + (t.value ? '?q=' + encodeURIComponent(t.value) : '')); ui.lastRoute = route().key; }, 160); }
   if (t.id === 'xq') { clearTimeout(t._d); t._d = setTimeout(() => { $('#xres').innerHTML = exploreBody(t.value, ui.exploreW); history.replaceState(null, '', '#/explore' + (t.value ? '?q=' + encodeURIComponent(t.value) : '')); ui.lastRoute = route().key; }, 160); }
   if (t.id === 'ob-name') { const h = $('#ob-handle'); if (!h.dataset.touched) h.value = t.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 15); }
   if (t.id === 'ob-handle') { t.dataset.touched = 1; t.value = t.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); }
@@ -1262,6 +1385,8 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, k = f.dataset.form;
   if (k === 'search') { $('#xq')?.blur(); }
+  else if (k === 'tsearch') { $('#tq')?.blur(); }
+  else if (k === 'fysearch') { const q = $('#fq').value; remember(q); $('#fq').blur(); if (q.trim()) { const r = searchPosts(q); if (r.length) location.hash = '#/watch?q=' + encodeURIComponent(q) + '&i=0'; } }
   else if (k === 'reply') {
     const id = f.dataset.id, key = 'reply-' + id, text = (ui.drafts[key] || '').trim();
     if (!text) return;
