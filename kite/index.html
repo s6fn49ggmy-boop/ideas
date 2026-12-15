@@ -526,6 +526,43 @@ svg{flex:none}
 .sv .card2::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(0,0,0,.5),transparent);z-index:2;pointer-events:none}
 .sv .card2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(transparent,rgba(0,0,0,.45));z-index:1;pointer-events:none}
 
+/* For You: clean, minimal */
+.top.over{padding-top:calc(var(--sat) + 6px);padding-bottom:6px}
+.top.over .me{width:30px;height:30px;box-shadow:none}
+.top.over .me .av{width:30px!important;height:30px!important;font-size:12px!important}
+.top.over .tabs3 a{font-size:15px;padding:8px 9px;color:rgba(255,255,255,.6)}
+.top.over .tabs3 a.on{color:#fff}
+.top.over .tabs3 a.on::after{width:14px;height:2px}
+.top.over .ib svg{width:20px;height:20px}
+.slide .shade{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6) 100%);transition:background .3s}
+.slide.expanded .shade{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,.25) 40%,rgba(0,0,0,.85) 100%)}
+.rail{right:8px;gap:18px;bottom:calc(var(--nav) + var(--sab) + 40px)}
+.rail .ra{gap:2px;font-size:11.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.rail .ra .ic{width:40px;height:32px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.rail .ra .n{font-variant-numeric:tabular-nums;opacity:.92}
+.rail .ra.on{color:var(--gold)}
+.rail .who{margin-bottom:4px}
+.rail .who .av{box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.rail .who .add{width:16px;height:16px;bottom:-7px;background:#fff;box-shadow:0 0 0 1.5px #000}
+.info{right:60px;bottom:calc(var(--nav) + var(--sab) + 22px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.info .nm{font-size:15px;font-weight:700;gap:5px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.info .nm .vf svg{width:14px;height:14px}
+.info .dotsep{opacity:.6;font-weight:400}
+.clink{font:inherit;font-size:14px;font-weight:700;color:#fff;opacity:.9;padding:0}
+.info .cap{margin-top:5px;font-size:14px;line-height:1.4;-webkit-line-clamp:1;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.info.open .cap{-webkit-line-clamp:unset;max-height:40vh;overflow-y:auto}
+.info .more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .25s ease,opacity .2s}
+.info .more>*{min-height:0;overflow:hidden}
+.info.open .more{grid-template-rows:1fr;opacity:1}
+.info .more{grid-template-rows:0fr}
+.info .more .meta{margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.65)}
+.info .more .row{margin-top:10px}
+.info:not(.open) .cap::after{content:""}
+.prog{height:2px;bottom:calc(var(--nav) + var(--sab) + 12px);background:rgba(255,255,255,.12)}
+.prog i{background:rgba(255,255,255,.75)}
+.slide .ttext p{font-size:clamp(22px,6.2vw,27px);font-weight:650}
+.slide .ttext .q{font-size:48px}
+
 </style>
 </head>
 <body>
@@ -1416,6 +1453,14 @@ const I = {
   badge: '<path fill="currentColor" stroke="none" d="M12 1.8l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 20.2l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z"/><path d="m8.6 11.3 2.3 2.3 4.5-4.6" stroke="#000" stroke-width="2.1"/>',
   kite: '<path fill="currentColor" stroke="none" d="M12 1.5 20 9.8 12 22.5 4 9.8z"/><path d="M4 9.8h16M12 1.5v21" stroke="#000" stroke-width="1.3"/>',
 };
+Object.assign(I, {
+  mSpark: '<path d="M12 3.5 13.9 10.1 20.5 12 13.9 13.9 12 20.5 10.1 13.9 3.5 12 10.1 10.1Z"/>',
+  mSparkF: '<path fill="currentColor" d="M12 3.5 13.9 10.1 20.5 12 13.9 13.9 12 20.5 10.1 13.9 3.5 12 10.1 10.1Z"/>',
+  mCmt: '<path d="M20 11.6c0 4-3.6 7.1-8 7.1-1.1 0-2.1-.2-3-.5L4.5 19.5l1.3-3.4C4.7 14.9 4 13.3 4 11.6 4 7.6 7.6 4.5 12 4.5s8 3.1 8 7.1Z"/>',
+  mSave: '<path d="M7 4.5h10v15l-5-3.6-5 3.6Z"/>',
+  mSaveF: '<path fill="currentColor" d="M7 4.5h10v15l-5-3.6-5 3.6Z"/>',
+  mMore: '<circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+});
 const icon = (n, s = 22, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
 const vf = (u, s = 16) => u?.verified ? `<span class="vf" title="Verified">${icon('badge', s)}</span>` : '';
 
@@ -1441,17 +1486,17 @@ function eventChip(eid) {
 // ---------- partials that patch in place ----------
 function sparkBtn(p, v) {
   const on = api.sparked(p.id), n = fmtN(api.sparkCount(p));
-  if (v === 'rail') return `<button class="ra spark ${on ? 'on' : ''}" data-act="spark" data-id="${p.id}" data-pp="${p.id}" data-k="spark" data-v="rail" aria-label="Spark"><span class="ic">${icon(on ? 'sparkf' : 'spark', 30, 1.6)}</span>${n}</button>`;
+  if (v === 'rail') return `<button class="ra spark ${on ? 'on' : ''}" data-act="spark" data-id="${p.id}" data-pp="${p.id}" data-k="spark" data-v="rail" aria-label="Spark"><span class="ic">${icon(on ? 'mSparkF' : 'mSpark', 25, 1.6)}</span><span class="n">${n}</span></button>`;
   return `<button class="act spark ${on ? 'on' : ''}" data-act="spark" data-id="${p.id}" data-pp="${p.id}" data-k="spark" data-v="${v}" aria-label="Spark"><span class="ic">${icon(on ? 'sparkf' : 'spark', 21, 1.7)}</span>${n}</button>`;
 }
 function saveBtn(p, v) {
   const on = api.saved(p.id), n = fmtN(api.saveCount(p));
-  if (v === 'rail') return `<button class="ra ${on ? 'on' : ''}" style="${on ? 'color:#fff' : ''}" data-act="save" data-id="${p.id}" data-pp="${p.id}" data-k="save" data-v="rail" aria-label="Save"><span class="ic">${icon(on ? 'savef' : 'save', 26, 1.7)}</span>${n}</button>`;
+  if (v === 'rail') return `<button class="ra ${on ? 'on' : ''}" style="${on ? 'color:#fff' : ''}" data-act="save" data-id="${p.id}" data-pp="${p.id}" data-k="save" data-v="rail" aria-label="Save"><span class="ic">${icon(on ? 'mSaveF' : 'mSave', 24, 1.6)}</span><span class="n">${n}</span></button>`;
   return `<button class="act bm ${on ? 'on' : ''}" data-act="save" data-id="${p.id}" data-pp="${p.id}" data-k="save" data-v="${v}" aria-label="Save"><span class="ic">${icon(on ? 'savef' : 'save', 20, 1.7)}</span>${v === 'nocount' ? '' : n}</button>`;
 }
 function cmtBtn(p, v) {
   const n = api.commentCount(p.id);
-  if (v === 'rail') return `<button class="ra" data-act="comments" data-id="${p.id}" data-pp="${p.id}" data-k="cmt" data-v="rail" aria-label="Comments"><span class="ic">${icon('cmt', 27, 1.7)}</span>${fmtN(n)}</button>`;
+  if (v === 'rail') return `<button class="ra" data-act="comments" data-id="${p.id}" data-pp="${p.id}" data-k="cmt" data-v="rail" aria-label="Comments"><span class="ic">${icon('mCmt', 24, 1.6)}</span><span class="n">${fmtN(n)}</span></button>`;
   return `<button class="act" data-act="comments" data-id="${p.id}" data-pp="${p.id}" data-k="cmt" data-v="${v}" aria-label="Comments"><span class="ic">${icon('cmt', 20, 1.7)}</span>${n ? fmtN(n) : ''}</button>`;
 }
 function connectBtn(u, v = 'pill') {
@@ -1462,7 +1507,11 @@ function connectBtn(u, v = 'pill') {
     if (con) return `<span ${a}></span>`;
     return `<button class="btn sm ${pend && !inc ? 'gl' : 'o'}" style="${pend && !inc ? '' : 'box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8)'}" data-act="connect" data-uid="${u.id}" ${a}>${inc ? 'Accept' : pend ? 'Requested' : 'Connect'}</button>`;
   }
-  if (v === 'rail') return `<span class="add ${con ? 'ok' : ''}" ${a} ${con || pend ? '' : `data-act="connect" data-uid="${u.id}"`}>${icon(con ? 'check' : pend ? 'clock' : 'plus', 13, 3)}</span>`;
+  if (v === 'text') {
+    if (con) return `<span ${a}></span>`;
+    return `<button class="clink" data-act="connect" data-uid="${u.id}" ${a}>${inc ? 'Accept' : pend ? 'Requested' : 'Connect'}</button>`;
+  }
+  if (v === 'rail') return `<span class="add ${con ? 'ok' : ''}" ${a} ${con || pend ? '' : `data-act="connect" data-uid="${u.id}"`}>${icon(con ? 'check' : pend ? 'clock' : 'plus', 10, 3.2)}</span>`;
   if (v === 'big') {
     if (con) return `<button class="btn g" data-act="connmenu" data-uid="${u.id}" ${a}>${icon('usercheck', 18)} Connected</button>`;
     return `<button class="btn ${pend && !inc ? 'g' : 'w'}" data-act="connect" data-uid="${u.id}" ${a}>${icon(pend && !inc ? 'clock' : 'userplus', 18)} ${inc ? 'Accept' : pend ? 'Requested' : 'Connect'}</button>`;
@@ -1534,15 +1583,17 @@ function slide(p) {
     ${img ? `<img class="bg" src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="bgblur" style="${bgImg ? `background-image:url('${bgImg}')` : `background:radial-gradient(120% 80% at 20% 15%,${w?.color || '#5aa9ff'}55,transparent 60%),radial-gradient(90% 70% at 90% 90%,#8b5cf644,transparent 60%)`}"></div><div class="ttext"><p><span class="q">“</span>${linkify(p.text)}</p></div>`}
     <div class="shade"></div>
     <div class="rail">
-      <div class="who">${uLink(u, av(u, 48))}${connectBtn(u, 'rail')}</div>
+      <div class="who">${uLink(u, av(u, 38))}${api.isConnected(u.id) || u.id === db.me ? '' : connectBtn(u, 'rail')}</div>
       ${sparkBtn(p, 'rail')}${cmtBtn(p, 'rail')}${saveBtn(p, 'rail')}
-      <button class="ra" data-act="why" data-id="${p.id}" aria-label="More"><span class="ic">${icon('more', 26)}</span></button>
+      <button class="ra" data-act="why" data-id="${p.id}" aria-label="More"><span class="ic">${icon('mMore', 22)}</span></button>
     </div>
-    <div class="info">
-      <div class="nm">${uLink(u, esc(u.name))}${vf(u, 17)}<span style="margin-left:4px">${connectBtn(u, 'pill')}</span></div>
-      <div class="meta">${esc(meta)}</div>
-      ${img && p.text ? `<div class="cap" data-act="expand">${linkify(p.text)}</div>` : ''}
-      <div class="row">${w ? worldChip(w.id) : ''}${p.eventId ? eventChip(p.eventId) : ''}</div>
+    <div class="info" data-act="expand">
+      <div class="nm">${uLink(u, esc(u.name))}${vf(u, 14)}${u.id === db.me || api.isConnected(u.id) ? '' : `<span class="dotsep">·</span>${connectBtn(u, 'text')}`}</div>
+      ${img && p.text ? `<div class="cap">${linkify(p.text)}</div>` : ''}
+      <div class="more"><div>
+        <div class="meta">${esc(meta)}</div>
+        ${w || p.eventId ? `<div class="row">${w ? worldChip(w.id) : ''}${p.eventId ? eventChip(p.eventId) : ''}</div>` : ''}
+      </div></div>
     </div>
     <div class="prog"><i></i></div>
   </section>`;
@@ -2438,7 +2489,7 @@ const A = {
   save: el => { const on = api.toggleSave(el.dataset.id); patchPost(el.dataset.id); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
   comments: el => openComments(el.dataset.id),
   why: el => openWhy(el.dataset.id),
-  expand: el => el.classList.toggle('open'),
+  expand: el => { el.classList.toggle('open'); el.closest('.slide')?.classList.toggle('expanded', el.classList.contains('open')); },
   connect: el => {
     const u = api.user(el.dataset.uid), pend = api.pendingWith(u.id);
     if (pend && pend.from === db.me) { api.cancelRequest(u.id); toast('Request cancelled'); }
@@ -2527,6 +2578,8 @@ document.addEventListener('click', e => {
   if (e.target.matches('[data-ov]')) return closeLayer();
   if (e.target.closest('.sv')) return;
   const a = e.target.closest('[data-act]');
+  const link = e.target.closest('a[href]');
+  if (a && link && link !== a && a.contains(link)) return;
   if (a) { e.preventDefault(); e.stopPropagation(); A[a.dataset.act]?.(a, e); return; }
   if (e.target.closest('a,button,input,textarea,label,select,video')) return;
   // double-tap to spark on media
