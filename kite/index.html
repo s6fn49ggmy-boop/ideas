@@ -874,6 +874,39 @@ h1,.hdr h1,.greet h1,.prof .head h1,.hero h1,.wel h1,.empty h2,.sec h2,
 .vh{font-size:15px;font-weight:500}
 .vpill{font-size:13px;font-weight:600}
 
+/* ===== skeleton loaders ===== */
+.sk{display:block;flex:none;background:#16161b linear-gradient(100deg,transparent 30%,rgba(255,255,255,.055) 50%,transparent 70%) 0 0/220% 100% no-repeat;animation:shim 1.3s linear infinite}
+@keyframes shim{from{background-position:130% 0}to{background-position:-130% 0}}
+.skwrap{animation:fade .2s ease}
+.skwrap .page{pointer-events:none}
+.skrow{display:flex;align-items:center;gap:13px;padding:11px 18px}
+.skcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.skchips{display:flex;gap:8px;padding:6px 18px 12px;overflow:hidden}
+.skhs{display:flex;gap:10px;padding:14px 18px;overflow:hidden}
+.skstories{display:flex;gap:14px;padding:8px 18px 14px;overflow:hidden}
+.skstories>div{display:flex;flex-direction:column;align-items:center;gap:8px}
+.skcard{margin:0 12px 14px;border-radius:28px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);padding:4px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.skcard .skrow{padding:10px 4px}
+.skig{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.skig .skrow{padding:8px 16px}
+.sklc{flex:1;display:flex;gap:14px;padding:12px;border-radius:24px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:4px}
+.skvault{margin:16px 14px 22px;height:300px;border-radius:30px}
+.skgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:16px 4px 4px}
+.skgrid .sk{aspect-ratio:4/5;border-radius:6px}
+.skfy{overflow:hidden}
+.skslide{position:absolute;inset:0;border-radius:0}
+.skrail{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.skinfo{position:absolute;left:14px;right:80px;bottom:28px;display:flex;flex-direction:column;gap:10px}
+/* real content fades in over the skeleton */
+#app.sk-done>.page,#app.sk-done>.fy,#app.sk-done>.chat{animation:fade .28s ease}
+/* images: shimmer behind every photo slot until the picture paints, then a soft fade-in */
+.tile,.acard .cv,.lcard .cvr,.ac2 .cvr,.wcard,.grid3 .g,.rtile,.media,.igm,.pcard,.hero{background-color:#16161b;background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.055) 50%,transparent 70%);background-size:220% 100%;background-repeat:no-repeat;animation:shim 1.3s linear infinite}
+.tile img,.acard .cv img,.lcard .cvr img,.ac2 .cvr img,.wcard img,.grid3 .g img,.rtile img,.media img,.igm img,.pcard img,.hero img{animation:imgin .35s ease both}
+@keyframes imgin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sk,.tile,.acard .cv,.lcard .cvr,.ac2 .cvr,.wcard,.grid3 .g,.rtile,.media,.igm,.pcard,.hero{animation:none}}
+
+.ld{animation:none!important;background-image:none!important}
+
 </style>
 </head>
 <body>
@@ -2586,6 +2619,48 @@ function autoUser() {
   api.signUp({name: 'Alex Morgan', handle: 'alex', role: 'Founder', org: 'Kite', city: 'Hemel Hempstead', bio: 'Trying every run club in Herts.', interests: ['run-clubs', 'founders', 'fashion', 'internet-money']});
 }
 let rr = 0;
+// ---------- skeleton loaders ----------
+// Data is local today, so screens are instant. Skeletons show on the first visit to a screen and on
+// pull-to-refresh, the way they will once a server sits behind `api`. Set to 0 to turn them off.
+const SKELETON_MS = 520;
+const SK_ROUTES = ['foryou', 'connects', 'explore', 'threads', 'inbox', 'requests', 'activity', 'afters', 'u', 'p', 'w', 'a'];
+ui.loaded = new Set();
+const L = (w, h = 12, r = 6, extra = '') => `<i class="sk" style="width:${w};height:${h}px;border-radius:${r}px;${extra}"></i>`;
+const C = d => L(d + 'px', d, d / 2, 'flex:none');
+const rows = (n, d = 52) => Array.from({length: n}, (_, i) => `<div class="skrow">${C(d)}<div class="skcol">${L(['46%', '58%', '38%', '52%'][i % 4], 13)}${L(['78%', '64%', '84%', '70%'][i % 4], 11)}</div></div>`).join('');
+const head = t => `<div class="hdr"><h1>${t}</h1></div>`;
+function skeleton(r) {
+  const p = r.p[0];
+  switch (p) {
+    case 'foryou': return topTabs('foryou', true) + `<div class="fy skfy"><div class="sk skslide"></div>
+      <div class="skrail">${C(34)}${C(26)}${C(26)}${C(26)}</div><div class="skinfo"><div class="skrow" style="padding:0">${C(30)}${L('34%', 13)}</div>${L('86%', 12)}${L('60%', 12)}</div></div>`;
+    case 'connects': return `<div class="page">${topTabs('connects')}<div class="skstories">${Array.from({length: 5}, () => `<div>${C(62)}${L('44px', 9)}</div>`).join('')}</div>
+      ${[0, 1].map(() => `<div class="skcard"><div class="skrow">${C(40)}<div class="skcol">${L('40%', 13)}${L('26%', 10)}</div></div>${L('100%', 340, 22)}<div class="skrow">${L('22%', 12)}${L('16%', 12)}</div></div>`).join('')}</div>`;
+    case 'explore': return `<div class="page">${topTabs('explore')}<div class="greet">${L('22%', 10)}${L('82%', 34, 8, 'margin-top:14px')}${L('48%', 34, 8, 'margin-top:8px')}</div>
+      <div class="sk skvault"></div>${L('calc(100% - 36px)', 48, 24, 'margin:0 18px 14px')}<div class="skchips">${['40px', '86px', '72px', '112px'].map(w => L(w, 34, 17)).join('')}</div>
+      <div class="skhs">${L('272px', 250, 24, 'flex:none')}${L('272px', 250, 24, 'flex:none')}</div></div>`;
+    case 'threads': return `<div class="page">${head('Threads')}${L('calc(100% - 36px)', 48, 24, 'margin:4px 18px 14px')}
+      ${[0, 1].map(() => `<div class="skig"><div class="skrow">${C(36)}<div class="skcol">${L('30%', 12)}${L('20%', 10)}</div></div>${L('100%', 420, 0)}<div class="skrow">${L('24px', 24, 6)}${L('24px', 24, 6)}${L('24px', 24, 6)}</div>${L('60%', 12, 6, 'margin:0 16px')}</div>`).join('')}</div>`;
+    case 'inbox': return `<div class="page">${head('Inbox')}<div class="skchips">${['44px', '96px', '76px', '104px'].map(w => L(w, 34, 17)).join('')}</div>${L('calc(100% - 28px)', 84, 22, 'margin:4px 14px 10px')}${rows(6)}</div>`;
+    case 'afters': return `<div class="page">${head('Afters')}${L('calc(100% - 36px)', 46, 23, 'margin:6px 18px 12px')}<div class="skchips">${['92px', '96px', '96px', '72px'].map(w => L(w, 34, 17)).join('')}</div>
+      ${[0, 1, 2].map(() => `<div class="skrow" style="align-items:flex-start">${L('34px', 34, 11, 'flex:none')}<div class="sklc">${L('76px', 88, 16, 'flex:none')}<div class="skcol">${L('50%', 10)}${L('80%', 20)}${L('60%', 11)}</div></div></div>`).join('')}</div>`;
+    case 'u': return `<div class="page">${bar('')}<div class="skrow" style="padding:12px 18px">${C(92)}<div class="skcol">${L('54%', 30, 8)}${L('40%', 12)}${L('30%', 11)}</div></div>
+      <div style="padding:6px 18px">${L('90%', 12)}${L('70%', 12, 6, 'margin-top:8px')}</div><div class="sk skvault" style="height:250px"></div><div class="skgrid">${Array.from({length: 6}, () => '<i class="sk"></i>').join('')}</div></div>`;
+    case 'a': return `<div class="page">${bar('', {over: true})}<div class="sk" style="display:block;height:min(62vh,520px)"></div><div style="padding:18px">${L('30%', 10)}${L('76%', 30, 8, 'margin-top:12px')}</div>${rows(3, 38)}</div>`;
+    default: return `<div class="page">${bar('')}${rows(7)}</div>`;
+  }
+}
+// Stop an image slot's shimmer once its picture has painted.
+const SLOT = '.tile,.acard .cv,.lcard .cvr,.ac2 .cvr,.wcard,.grid3 .g,.rtile,.media,.igm,.pcard,.hero';
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.closest(SLOT)?.classList.add('ld'); }, true);
+const markLoaded = () => $$('#app img').forEach(i => { if (i.complete && i.naturalWidth) i.closest(SLOT)?.classList.add('ld'); });
+function wantsSkeleton(r) {
+  if (!SKELETON_MS || !api.me() || !SK_ROUTES.includes(r.p[0])) return false;
+  if (r.p[0] === 'afters' && ui.afterMode === 'globe') return false;
+  const k = r.p.slice(0, 2).join('/');
+  if (ui.loaded.has(k)) return false;
+  ui.loaded.add(k); return true;
+}
 function render() {
   if (!SIGNUP_ENABLED && !api.me()) autoUser();
   const r = route(), app = $('#app');
@@ -2593,6 +2668,14 @@ function render() {
   const same = r.key === ui.lastRoute;
   const y = scrollY, ae = document.activeElement, fid = ae?.id && app.contains(ae) ? ae.id : null, sel = fid && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   const mEl = $('#msgs'), atBottom = mEl ? mEl.scrollHeight - mEl.scrollTop - mEl.clientHeight < 80 : true, mTop = mEl?.scrollTop;
+  if (wantsSkeleton(r)) {
+    if (r.key !== ui.lastRoute) fyLeave();
+    app.innerHTML = `<div class="skwrap">${skeleton(r)}</div>` + nav(r);
+    if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) { $('.nav a.on')?.classList.add('bump'); scrollTo(0, 0); }
+    ui.lastRoute = r.key; ui.live = true; updateBadges();
+    clearTimeout(ui.skT); ui.skT = setTimeout(() => { if (route().key === r.key) { render(); $('#app')?.classList.add('sk-done'); setTimeout(() => $('#app')?.classList.remove('sk-done'), 400); } }, SKELETON_MS);
+    return;
+  }
   let v;
   if (!api.me()) v = viewWelcome();
   else {
@@ -2632,6 +2715,7 @@ function render() {
   const m = $('#msgs'); if (m) m.scrollTop = !same || atBottom ? m.scrollHeight : mTop;
   v.after?.();
   updateBadges();
+  requestAnimationFrame(markLoaded);
 }
 // Serif headings with the last word set in italic accent, e.g. "Afters near *you*".
 function accent(root) {
@@ -2770,10 +2854,11 @@ function hidePtr() { ptr.classList.remove('ready', 'spin'); ptr.style.transition
 // Nothing comes from a server yet, so a refresh re-reads local data: new bot activity, fresh times, re-ranked feed.
 function pullRefresh() {
   const before = api.unreadTotal() + api.unreadNotifs() + api.incoming().length;
-  if (route().p[0] === 'foryou') ui.scroll.fy = 0;
+  const r = route();
+  if (r.p[0] === 'foryou') ui.scroll.fy = 0;
+  ui.loaded.delete(r.p.slice(0, 2).join('/'));
   render();
-  const after = api.unreadTotal() + api.unreadNotifs() + api.incoming().length;
-  toast(after > before ? `${after - before} new` : 'You’re up to date', 'check');
+  setTimeout(() => { const after = api.unreadTotal() + api.unreadNotifs() + api.incoming().length; toast(after > before ? `${after - before} new` : 'You’re up to date', 'check'); }, SKELETON_MS + 60);
 }
 
 // ---------- layers: sheets, full screens, toast, lightbox ----------
