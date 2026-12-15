@@ -1,0 +1,115 @@
+# Able: iPhone prototype
+
+**A personal AI that learns how you live.**
+It doesn't demand your attention. It understands when to stay quiet.
+And when it has something worth saying, it appears.
+
+This is the first working prototype: a native SwiftUI app for iOS 26 that
+demonstrates the Able experience using simulated behavioural data for a
+fictional user (Tom). There is no backend, no account and no real phone
+monitoring.
+
+## Run it
+
+1. Open `able/Able.xcodeproj` in Xcode 26 or later.
+2. Pick an iPhone simulator (or your phone, after choosing your team under
+   *Signing & Capabilities*).
+3. Run.
+
+No packages, no configuration. Every file under `Able/` is part of the
+target automatically (synchronized folder groups).
+
+## The demo, in two minutes
+
+1. **Launch.** A point of light, then the name, then Today.
+2. **Today.** *Here's what matters right now.* One focus suggestion grounded in
+   the moment ("You've got 52 minutes before training…"), training, a project
+   to pick up, one thing Able noticed, and three progress numbers.
+3. **Insights.** *What I'm learning about you.* Every claim is labelled
+   **Observed**, **Pattern** or **Hypothesis**, and tapping **Why?** shows the
+   evidence.
+4. **Chat.** Tap *What have you learned about me?* The answer is composed
+   from the personal model, with what it was based on.
+5. **Back to Today.** About a second later Able speaks up: *You've been
+   scrolling for a while.* Tap it and it expands into a full thought with a reason.
+6. **Start Focus.** The orb travels from the nudge into the centre of a
+   focus session and becomes the interface. Minimise it to a pill, or end it.
+
+Tap the orb in any screen header to open Able directly.
+
+### Prototype controls (You → Prototype)
+
+- **Simulated moment** switches between five moments in Tom's day: scrolling
+  before training, just out of school, a free hour, a free evening, watching
+  a video. Everything downstream is recomputed: what Today shows, whether Able
+  speaks, and what it says.
+- **Presence modes** demonstrates Media → Ambient → Nudge → Expanded on a
+  simulated phone. It's clearly labelled as prototype behaviour: iOS doesn't let
+  apps draw over other apps, so a shipping version would map these states onto
+  notifications, Live Activities and widgets the user enables.
+
+## Architecture
+
+```
+Able/
+  App/                 Entry point, root view (tabs + Able's floating layer), intro
+  Core/
+    Models/            UserProfile, Goal, Routine, Project, ActivityEvent,
+                       ActivitySummary, BehaviourPattern, Insight, Memory,
+                       ProactiveSuggestion, DailySummary, WeeklySummary,
+                       ContextState, UserContext, AIResponse, PrivacySettings
+    Services/          Protocols + pipeline:
+                         ActivityService, PersonalModelService, AIService
+                         PrivacyFilter → ActivityAggregator → ContextEngine
+                         BriefingComposer, MockAIService
+    State/             AbleStore: the single @Observable source of truth
+  Features/            Today, Insights, Chat, You, Presence (demo)
+  Components/          AbleOrb, GlassCard, InsightCard, ContextCard,
+                       ProactiveNudge, FocusSession
+  Data/MockData/       Tom's personal model, demo scenarios, mock services
+  DesignSystem/        Colours, typography, materials, motion
+```
+
+The pipeline is shaped like the eventual product:
+
+```
+Phone activity (ActivityService)
+  ↓  PrivacyFilter        drops anything the user hasn't allowed; everything if paused
+  ↓  ActivityAggregator   "TikTok 19:02, 19:09, 19:14" → "31 min of short-form video this evening"
+  ↓  UserContext          profile, patterns, memories, summaries; no raw events
+  ↓  AIService            reasoning (MockAIService now, a real model later)
+  ↓  ContextEngine        decides whether Able should be visible at all
+  ↓  UI
+```
+
+Raw events never reach the reasoning layer. To replace the mocks, implement
+`ActivityService`, `PersonalModelService` and `AIService` and pass them to
+`AbleStore(modelService:aiService:activityServiceFactory:)`. Nothing in the
+views refers to Tom.
+
+## Design notes
+
+- **Native first.** System typography, the iOS 26 tab bar, and Liquid Glass
+  (`glassEffect`, `.glass` / `.glassProminent` buttons) for things that float:
+  the nudge, the orb surface, the chat composer, controls. Content sits on
+  quieter translucent cards.
+- **Colour belongs to Able.** The interface is greyscale; blue and violet
+  appear around the orb and Able's own actions.
+- **The orb** is drawn entirely in SwiftUI (no assets): layered gradients,
+  two drifting lights, a specular highlight and a rim. Its states (idle,
+  thinking, insight, nudge, listening, active, paused) are continuous
+  parameters interpolated through `Animatable`, so changes blend like light
+  rather than cut. It respects Reduce Motion.
+- **Honesty.** Insights carry their evidence level and sources. Hypotheses
+  are visibly provisional (dashed outline) and can be dismissed. Chat says
+  when it doesn't know.
+- **Privacy is a feature.** Pause, per-source switches, "What Able actually
+  sees" (aggregates vs raw event count), memory correction and deletion, and
+  deleting the whole personal model.
+
+## Checking the logic without a Mac
+
+`Core/` and `Data/` are Foundation-only, so they compile on Linux. That's how
+the pipeline, mock AI and every scenario were exercised while building this.
+The CI workflow `.github/workflows/able-ios.yml` builds the full app with
+`xcodebuild` on a macOS runner.

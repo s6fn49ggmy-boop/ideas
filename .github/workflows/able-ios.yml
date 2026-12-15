@@ -1,0 +1,82 @@
+name: Able iOS
+
+on:
+  push:
+    paths:
+      - "able/**"
+      - ".github/workflows/able-ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
+
+      - name: Build (simulator)
+        run: |
+          set -o pipefail
+          cd able
+          xcodebuild -project Able.xcodeproj -target Able -configuration Debug \
+            -sdk iphonesimulator ARCHS=arm64 SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Screenshots
+        run: |
+          set -e
+          cd able
+          APP="$PWD/build/Debug-iphonesimulator/Able.app"
+          mkdir -p shots
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(r[-1]['identifier'])")
+          TYPES=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print('\n'.join(d['name'] for d in json.load(sys.stdin)['devicetypes']))")
+          pick() { for n in "$@"; do if echo "$TYPES" | grep -qx "$n"; then echo "$n"; return; fi; done; }
+          LARGE=$(pick "iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 17 Pro" "iPhone 16 Pro")
+          SMALL=$(pick "iPhone SE (3rd generation)" "iPhone 16e" "iPhone 17")
+          echo "Runtime $RUNTIME / large: $LARGE / small: $SMALL"
+
+          shoot() { # device-udid name appearance args...
+            local udid=$1 name=$2 look=$3; shift 3
+            xcrun simctl ui "$udid" appearance "$look"
+            xcrun simctl terminate "$udid" com.example.able 2>/dev/null || true
+            xcrun simctl launch "$udid" com.example.able -skipIntro "$@" >/dev/null
+            sleep 6
+            xcrun simctl io "$udid" screenshot "shots/$name.png" >/dev/null
+          }
+
+          for DEV in "$LARGE" "$SMALL"; do
+            [ -z "$DEV" ] && continue
+            TAG=$(echo "$DEV" | tr -cd '[:alnum:]')
+            UDID=$(xcrun simctl create "able-$TAG" "$DEV" "$RUNTIME")
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            for LOOK in light dark; do
+              shoot "$UDID" "$TAG-$LOOK-today" "$LOOK" -tab today
+              shoot "$UDID" "$TAG-$LOOK-nudge" "$LOOK" -tab today -nudge collapsed
+              shoot "$UDID" "$TAG-$LOOK-nudge-expanded" "$LOOK" -tab today -nudge expanded
+              shoot "$UDID" "$TAG-$LOOK-insights" "$LOOK" -tab insights -why
+              shoot "$UDID" "$TAG-$LOOK-chat" "$LOOK" -ask "What have you learned about me?"
+              shoot "$UDID" "$TAG-$LOOK-you" "$LOOK" -tab you
+              shoot "$UDID" "$TAG-$LOOK-surface" "$LOOK" -tab today -surface
+              shoot "$UDID" "$TAG-$LOOK-focus" "$LOOK" -tab today -focus
+            done
+            shoot "$UDID" "$TAG-light-evening" light -tab today -scenario freeEvening -nudge expanded
+            xcrun simctl shutdown "$UDID"
+          done
+          ls shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: able-screenshots
+          path: |
+            able/shots
+            able/build.log
+          if-no-files-found: warn
