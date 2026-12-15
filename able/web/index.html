@@ -216,6 +216,25 @@ h3{font-size:19px;line-height:1.25;margin:0;font-weight:620}
 .post .cp{padding:8px 14px;font-size:14px;color:var(--sub)}
 .homebar{left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:10px 20px;border-radius:22px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 @media(max-width:760px){.banner{top:calc(8px + env(safe-area-inset-top,0px))}.other{padding-top:calc(8px + env(safe-area-inset-top,0px))}}
+.vfeed{height:100%;animation:vscroll 18s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes vscroll{0%,20%{transform:translateY(0)}25%,45%{transform:translateY(-100%)}50%,70%{transform:translateY(-200%)}75%,95%{transform:translateY(-300%)}100%{transform:translateY(-400%)}}
+.vid2{position:relative;height:100%;color:#fff}
+.vid2 .rail{position:absolute;right:12px;bottom:130px;display:grid;gap:18px}
+.vid2 .rail i{display:block;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22)}
+.vid2 .cap2{position:absolute;left:16px;right:70px;bottom:110px;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.vid2 .cap2 b{display:block;margin-bottom:4px}
+.other.v{background:#000;padding-top:0}
+.vtop{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:0;right:0;z-index:3;display:flex;justify-content:center;gap:10px;align-items:center;color:#fff;font-weight:700;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.shield{inset:0;z-index:36!important;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:40px 28px calc(40px + env(safe-area-inset-bottom,0px));background:rgba(6,6,18,.62);backdrop-filter:blur(34px) saturate(1.4);-webkit-backdrop-filter:blur(34px) saturate(1.4)}
+.shield h2{font-size:26px;line-height:1.2;margin:10px 0 0}
+.shield p{margin:0 0 14px;color:rgba(255,255,255,.75);font-size:17px;line-height:1.4}
+.shield .btn{width:100%}
+.shield .btn.gl{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}
+.shield small{color:rgba(255,255,255,.45);font-size:12px;margin-top:8px}
+.appchip{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--fill);border:.5px solid var(--line);font-size:15px;width:100%;text-align:left}
+.appchip[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:var(--accent)}
+.appchip i{width:30px;height:30px;border-radius:8px;flex:none}
+@media(max-width:760px){.vtop{top:calc(14px + env(safe-area-inset-top,0px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 </style>
@@ -226,7 +245,7 @@ h3{font-size:19px;line-height:1.25;margin:0;font-weight:620}
 <p>A personal AI that learns how you live, and only speaks when it has something worth saying.</p>
 <p>Interactive prototype with simulated data for a fictional user. Try this:</p>
 <ol><li>Look at Today, then open Insights and tap Why?</li><li>In Chat, ask “What have you learned about me?”</li><li>Go back to Today and wait a moment</li><li>Tap the nudge, then Start Focus</li><li>Tap the orb, then Talk hands-free</li></ol>
-<p>New: in You › Prototype, lock the phone or open another app to see Able’s notifications. Ask “Remind me to stretch in 10 minutes” to set a reminder.</p>
+<p>New: in You › Prototype, open TikTok (simulated) and Able steps in when your limit is reached. Or lock the phone to see Able’s notifications. Ask “Remind me to stretch in 10 minutes” to set a reminder.</p>
 <p>More in You › Prototype: other moments of the day, and presence modes.</p>
 </div>
 <div id="phone">
@@ -353,13 +372,13 @@ function you() {
     h += `<div class="sec"><span class="eyebrow">Interests</span><div class="chips">${p.preferences.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>`;
   }
   h += `<div class="sec"><span class="eyebrow">Memory</span>${rows(r('What Able remembers', 'See, correct or delete anything.', String(S.memories.length), true, 'data-a="memory"'))}</div>`;
-  h += `<div class="sec"><span class="eyebrow">Notifications and reminders</span>${rows(r('Reminders', S.reminders.length ? `${S.reminders.length} coming up` : 'Say or type “Remind me to … at 7”', '', true, 'data-a="rems"') + r('How Able interrupts', `${S.interrupts} of ${MAX_INTERRUPTS} interruptions used today`, '', true, 'data-a="nset"'))}</div>`;
+  h += `<div class="sec"><span class="eyebrow">Notifications and reminders</span>${rows(r('Reminders', S.reminders.length ? `${S.reminders.length} coming up` : 'Say or type “Remind me to … at 7”', '', true, 'data-a="rems"') + r('Apps Able watches', S.watch.on && S.watch.apps.length ? `${S.watch.apps.join(', ')} · after ${S.watch.mins} min · ${S.watch.style === 'pause' ? 'pause the app' : 'notification'}` : 'Off', '', true, 'data-a="watch"') + r('How Able interrupts', `${S.interrupts} of ${MAX_INTERRUPTS} interruptions used today`, '', true, 'data-a="nset"'))}</div>`;
   h += `<div class="sec"><span class="eyebrow">Hands-free</span>${rows(r('Talk to Able', 'Speak, and Able answers out loud.', '', true, 'data-a="hf"') + r('Add to Control Center', 'In the iPhone app: swipe down, tap +, Add a Control, Able.') + r('Siri', '“Hey Siri, talk to Able” or “Focus with Able”.'))}</div>`;
   h += `<div class="sec"><span class="eyebrow">Privacy</span><div class="card rows" style="padding:4px 16px">
     <div class="r"><span class="t">Pause Able<small>Stops learning and interruptions.</small></span><button class="tog" role="switch" aria-checked="${S.paused}" aria-label="Pause Able" data-a="pause"></button></div>
     ${r('Manage what Able can learn', `${S.sources.filter(s => s.on).length} of ${S.sources.length} sources on`, '', true, 'data-a="sources"')}
     <button class="r red" data-a="delete" ${S.deleted ? 'disabled style="opacity:.4"' : ''}><span class="t">Delete my data</span></button></div></div>`;
-  h += `<div class="sec"><span class="eyebrow">Prototype · simulated</span>${rows(r('Lock the phone', 'Watch Able’s notifications arrive', '', true, 'data-a="lock"') + r('Open another app', 'See Able interrupt a scrolling session', '', true, 'data-a="other"') + r('Simulated moment', sc().title, '', true, 'data-a="moments"') + r('Presence modes', 'How Able behaves around media', '', true, 'data-a="presence"') + r('Show the nudge now', '', '', false, 'data-a="nudgenow"') + r('Replay intro', '', '', false, 'data-a="intro"'))}
+  h += `<div class="sec"><span class="eyebrow">Prototype · simulated</span>${rows(r('Lock the phone', 'Watch Able’s notifications arrive', '', true, 'data-a="lock"') + r(`Open ${S.watch.apps[0] || 'TikTok'}`, 'Simulated. Watch Able step in when your limit is reached', '', true, 'data-a="other"') + r('Simulated moment', sc().title, '', true, 'data-a="moments"') + r('Presence modes', 'How Able behaves around media', '', true, 'data-a="presence"') + r('Show the nudge now', '', '', false, 'data-a="nudgenow"') + r('Replay intro', '', '', false, 'data-a="intro"'))}
     <p class="sub" style="font-size:13px;margin:10px 4px">Simulated behaviour for a fictional user. This web version mirrors the iPhone app. It doesn’t read anything from your phone.</p></div>`;
   return h;
 }
@@ -369,8 +388,14 @@ function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return `${Math.floor(sec 
 function overlays() {
   let h = '';
   const s = sc();
-  if (S.other) h += `<div class="other fade"><div class="otop"><span>Feed</span><span class="dashed" style="font-size:10px">SIMULATED APP</span></div><div class="ofeed">${[0, 1].map(() => [['#ffb199', '#ff6a88', 'Sunset run'], ['#8fd3f4', '#84fab0', 'New drop this Friday'], ['#a18cd1', '#fbc2eb', 'Studio day'], ['#f6d365', '#fda085', 'Court at golden hour']].map(([a, b, c], i) => `<div class="post"><div class="ph"><i style="background:linear-gradient(135deg,${b},${a})"></i>account_${i + 1}</div><div class="im" style="background:linear-gradient(160deg,${a},${b})"></div><div class="cp">${c}</div></div>`).join('')).join('')}</div></div>
+  if (S.other) {
+    const app = S.other.app, vids = [['#ff6a88', '#5b2a86', 'Five drills that changed my handle'], ['#1fa2ff', '#12d8fa', 'POV: first day of the drop'], ['#f7971e', '#c2185b', 'I tried every pasta shape'], ['#11998e', '#38ef7d', 'Studio vlog, day 12']];
+    h += `<div class="other v fade"><div class="vtop"><span>${esc(app)}</span><span class="dashed" style="font-size:10px;color:#fff;border-color:rgba(255,255,255,.5)">SIMULATED</span></div><div class="vfeed">${[...vids, vids[0]].map(([a, b, c], i) => `<div class="vid2" style="background:radial-gradient(70% 50% at 30% 30%,${a},transparent 70%),radial-gradient(70% 60% at 80% 80%,${b},transparent 70%),#111"><div class="rail"><i></i><i></i><i></i></div><div class="cap2"><b>@creator_${i % 4 + 1}</b>${esc(c)}</div></div>`).join('')}</div></div>
     <button class="homebar" data-a="closeother">Back to Able</button>${S.other.quiet ? `<div class="toast fade" style="bottom:80px;max-width:320px;white-space:normal;text-align:left">${orb(14)}${esc(S.other.quiet)}</div>` : ''}`;
+    if (S.other.shield) { const c = watchContext(); h += `<div class="shield fade" role="dialog" aria-modal="true">${orb(84, 'insight')}<span class="eyebrow" style="color:rgba(255,255,255,.6);letter-spacing:.08em">ABLE</span><h2>You’ve been on ${esc(app)} for ${S.watch.mins} minutes.</h2><p>${esc(c.line)}</p>
+      ${c.focus ? `<button class="btn pri" data-a="shieldfocus">Start ${c.focus.minutes}-minute focus</button>` : ''}<button class="btn gl" data-a="shieldmore">5 more minutes</button><button class="btn" style="color:rgba(255,255,255,.75)" data-a="shieldclose">Close ${esc(app)}</button>
+      <small>A Screen Time limit you set. Able can only pause the apps you chose.</small></div>`; }
+  }
   if (S.lock) h += `<div class="lock fade"><div class="ld">${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</div><div class="lt">${esc(s.time)}</div>
     <div class="lst">${S.center.length ? S.center.map(n => `<div class="nc${n.fresh ? ' in' : ''}">${ncard(n, S.lockOpen === n.id)}</div>`).join('') : `<p style="text-align:center;opacity:.6;font-size:14px">Able only reaches you here when it matters.</p>`}</div>
     <button class="unl" data-a="unlock">Tap to unlock</button></div>`;
@@ -445,6 +470,17 @@ function sheetBody() {
         <div class="r"><span class="t"><span class="lv">TIME SENSITIVE</span><small>Breaks through a Focus. Only for leaving on time, and only if you allow it.</small></span></div></div></div>
       <div class="sec"><span class="eyebrow">You decide</span><div class="card rows" style="padding:4px 16px">${t('nudges', 'Nudges', 'Able suggests something when the moment fits.')}${t('sensitive', 'Time-sensitive alerts', 'Getting you out the door on time.')}${t('focusQuiet', 'Hold notifications during focus', 'Delivered together once the session ends.')}</div></div>
       <p class="sub" style="font-size:13px;margin:10px 4px">On iPhone, apps reach you outside the app through notifications you allow. Able can’t draw over other apps. Noticing long scrolling sessions would use Screen Time limits that you set up and approve.</p>`;
+  }
+  if (k.type === 'watch') {
+    const W = S.watch, APPS = [['TikTok', '#3a3a40'], ['Instagram', '#d6249f'], ['YouTube', '#e62117'], ['Snapchat', '#f7d600'], ['X', '#55555c'], ['Reddit', '#ff4500']];
+    return `<h1 style="font-size:28px;margin:4px 0 8px">Apps Able watches</h1><p class="sub">Pick the apps where you lose time. When you’ve spent longer than your limit in them, Able steps in and helps you get back to what you said matters.</p>
+      <div class="card rows" style="padding:4px 16px;margin-top:14px"><div class="r"><span class="t">Watch these apps<small>Uses Screen Time, with your permission.</small></span><button class="tog" role="switch" aria-checked="${W.on}" aria-label="Watch these apps" data-a="won"></button></div></div>
+      <div class="sec"><span class="eyebrow">Apps</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${APPS.map(([n, c]) => `<button class="appchip" data-a="wapp" data-k="${n}" aria-pressed="${W.apps.includes(n)}"><i style="background:${c}"></i>${n}${W.apps.includes(n) ? '<span style="margin-left:auto;color:var(--accent)">✓</span>' : ''}</button>`).join('')}</div>
+      <p class="sub" style="font-size:13px;margin:8px 4px">On iPhone you pick these in Apple’s own Screen Time picker. Able never sees what you do inside them, only how long you’ve been in them.</p></div>
+      <div class="sec"><span class="eyebrow">Step in after</span><div class="seg" style="margin:0">${[10, 15, 20, 30, 45].map(m => `<button data-a="wmins" data-k="${m}" aria-pressed="${W.mins === m}">${m} min</button>`).join('')}</div></div>
+      <div class="sec"><span class="eyebrow">How Able steps in</span><div class="card rows" style="padding:4px 16px">${[['pause', 'Pause the app', 'A full-screen Able card covers the app, with what you could do instead.'], ['notify', 'Notification', 'A banner on top of the app. Easy to ignore.']].map(([v, t, d]) => `<button class="r" data-a="wstyle" data-k="${v}"><span class="t">${t}<small>${d}</small></span>${W.style === v ? '<span style="color:var(--accent)">✓</span>' : ''}</button>`).join('')}</div></div>
+      <button class="btn pri" style="margin-top:20px" data-a="wtry">Try it: open ${esc(W.apps[0] || 'TikTok')}</button>
+      <p class="sub" style="font-size:13px;margin:10px 4px">Demo time runs fast: Able steps in after about 4 seconds instead of ${W.mins} minutes.</p>`;
   }
   if (k.type === 'moments') return `<h1 style="font-size:28px;margin:4px 0 8px">Simulated moment</h1><p class="sub">Each moment produces simulated phone activity. What matters, whether Able speaks, and what it says are worked out by the same logic as the iPhone app.</p>
     <div class="card rows" style="padding:4px 16px">${D.scenarios.map((x, i) => `<button class="r" data-a="moment" data-k="${i}"><span class="t">${esc(x.title)}<small>${esc(x.subtitle)}</small></span>${i === S.sc ? '<span style="color:var(--accent)">✓</span>' : ''}</button>`).join('')}</div>`;
@@ -618,7 +654,7 @@ async function ask(q) {
 function toast(t) { S.toast = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; paint(); }, 1800); }
 
 /* ---------- notifications, interruptions, reminders ---------- */
-Object.assign(S, {reminders: [], center: [], banner: null, lock: false, lockOpen: null, other: null, held: [], interrupts: 0, nset: {nudges: true, sensitive: true, focusQuiet: true}});
+Object.assign(S, {watch: {on: true, apps: ['TikTok'], mins: 20, style: 'pause'}, reminders: [], center: [], banner: null, lock: false, lockOpen: null, other: null, held: [], interrupts: 0, nset: {nudges: true, sensitive: true, focusQuiet: true}});
 const MAX_INTERRUPTS = 3, DEMO_DELAY = 12000;
 let bannerTimer = null, otherTimer = null, lockTimers = [], nid = 0;
 const rtimers = {};
@@ -717,17 +753,33 @@ function notifActs(s) {
   const later = pa?.type === 'focus' ? `Work on ${pa.title}` : (s.suggestion?.headline || 'Check in with Able');
   return [pa ? {label: pa.type === 'focus' ? `Start ${pa.minutes}-minute focus` : pa.label, a: pa} : null, {label: 'Remind me in 15 minutes', a: {type: 'later', text: later, mins: 15}}, {label: 'Not now', a: {type: 'notnow'}}].filter(Boolean);
 }
-function openOther() {
-  S.other = {quiet: null}; S.nudge = null; S.surface = false; S.sheet = null; hideBanner();
+function watchContext() {
+  const s = sc(), nx = s.next, pa = s.primary?.action;
+  const parts = [];
+  if (nx && nx.mins < 180) parts.push(`${nx.title} is at ${nx.time}.`);
+  const focus = pa?.type === 'focus' ? pa : null;
+  if (focus) parts.push(`Still time for ${focus.minutes} minutes on ${focus.title} first.`);
+  else if (s.hour >= 20) parts.push('It’s getting late. Maybe a good point to stop.');
+  if (!parts.length) parts.push('Is this still what you want to be doing?');
+  return {line: parts.join(' '), focus};
+}
+function openOther(app) {
+  app = app || S.watch.apps[0] || 'TikTok';
+  S.other = {app, quiet: null, shield: false}; S.nudge = null; S.surface = false; S.sheet = null; hideBanner();
   vt(render);
   clearTimeout(otherTimer);
-  otherTimer = setTimeout(() => {
-    if (!S.other) return;
-    const s = sc(), nx = s.next, pa = s.primary?.action;
-    if (!s.suggestion || S.paused) { S.other.quiet = S.paused ? 'Able is paused, so it stays out of the way.' : `Able stayed quiet. ${s.presence.reason}`; paint(); return; }
-    const body = (nx && nx.mins < 120 ? `${nx.title} is at ${nx.time}. ` : '') + (pa?.type === 'focus' ? `Still time for ${pa.minutes} minutes on ${pa.title} first.` : s.suggestion.message.replace(/\s*\n+\s*/g, ' '));
-    deliver({kind: 'interrupt', title: 'You’ve been scrolling for 25 minutes', body, sid: s.suggestion.id, actions: notifActs(s)});
-  }, 3800);
+  otherTimer = setTimeout(watchFired, 4200);
+}
+/* The Screen Time limit the person set was reached. */
+function watchFired() {
+  if (!S.other) return;
+  const app = S.other.app;
+  if (!S.watch.on || !S.watch.apps.includes(app)) { S.other.quiet = `Able isn’t watching ${app}. Choose apps in You › Apps Able watches.`; paint(); return; }
+  if (S.paused) { S.other.quiet = 'Able is paused, so it stays out of the way.'; paint(); return; }
+  const c = watchContext();
+  if (S.watch.style === 'pause') { vt(() => { S.other.shield = true; paint(); }); return; }
+  const acts = [c.focus ? {label: `Start ${c.focus.minutes}-minute focus`, a: c.focus} : null, {label: '5 more minutes', a: {type: 'more'}}, {label: 'Not now', a: {type: 'ack'}}].filter(Boolean);
+  deliver({kind: 'limit', title: `You’ve been on ${app} for ${S.watch.mins} minutes`, body: c.line, actions: acts});
 }
 function lockPhone() {
   lockTimers.forEach(clearTimeout); lockTimers = [];
@@ -749,12 +801,13 @@ function nAction(id, i) {
   if (S.banner?.n.id === id) { S.banner = null; clearTimeout(bannerTimer); }
   if (S.lockOpen === id) S.lockOpen = null;
   if (n.sid && a.type !== 'later') S.dismissed.add(n.sid);
-  const stays = ['ack', 'notnow', 'later'].includes(a.type);
+  const stays = ['ack', 'notnow', 'later', 'more'].includes(a.type);
   if (!stays) { S.lock = false; S.other = null; clearTimeout(otherTimer); lockTimers.forEach(clearTimeout); }
   vt(() => {
     if (a.type === 'ack') { if (a.toast) toast(a.toast); }
     else if (a.type === 'notnow') toast('Okay. Able won’t bring it up again today.');
     else if (a.type === 'later') remindLater(a.text, a.mins);
+    else if (a.type === 'more') { toast('5 more minutes. Demo: Able checks back in 5 seconds.'); clearTimeout(otherTimer); otherTimer = setTimeout(watchFired, 5000); }
     else if (a.type === 'tab') go(a.tab);
     else doAction(a);
     render();
@@ -852,6 +905,15 @@ document.addEventListener('click', e => {
     case 'lock': lockPhone(); break;
     case 'unlock': lockTimers.forEach(clearTimeout); vt(() => { S.lock = false; S.lockOpen = null; render(); }); break;
     case 'other': openOther(); break;
+    case 'watch': S.sheet = {type: 'watch'}; paint(); break;
+    case 'wapp': { const i = S.watch.apps.indexOf(k); i >= 0 ? S.watch.apps.splice(i, 1) : S.watch.apps.push(k); paint(); render(); break; }
+    case 'wmins': S.watch.mins = Number(k); paint(); render(); break;
+    case 'wstyle': S.watch.style = k; paint(); render(); break;
+    case 'won': S.watch.on = !S.watch.on; paint(); render(); break;
+    case 'wtry': S.sheet = null; openOther(); break;
+    case 'shieldfocus': { const c = watchContext(); clearTimeout(otherTimer); vt(() => { S.other = null; startFocus(c.focus.minutes, c.focus.title); render(); }); break; }
+    case 'shieldmore': vt(() => { S.other.shield = false; paint(); }); toast('5 more minutes. Demo: Able checks back in 5 seconds.'); clearTimeout(otherTimer); otherTimer = setTimeout(watchFired, 5000); break;
+    case 'shieldclose': { const app = S.other.app; clearTimeout(otherTimer); vt(() => { S.other = null; toast(`Closed ${app}`); render(); }); break; }
     case 'closeother': clearTimeout(otherTimer); vt(() => { S.other = null; hideBanner(); render(); }); break;
     case 'skipintro': vt(() => { S.intro = false; paint(); }); scheduleNudge(); break;
   }
