@@ -11,10 +11,26 @@ monitoring.
 
 ## Run it
 
-1. Open `able/Able.xcodeproj` in Xcode 26 or later.
-2. Pick an iPhone simulator (or your phone, after choosing your team under
-   *Signing & Capabilities*).
-3. Run.
+**Simulator:** open `able/Able.xcodeproj` in Xcode 26 or later, pick an
+iPhone simulator, and press Run.
+
+**Your own iPhone** (iOS 26, a Mac with Xcode 26, and a free Apple ID):
+
+1. On the iPhone, turn on Settings › Privacy & Security › **Developer Mode**
+   and restart when asked.
+2. In Xcode: Settings › Accounts › **+** › sign in with your Apple ID.
+3. Click the blue **Able** project at the top of the file list. Under
+   *Build Settings*, search for `ABLE_BUNDLE_ID` and change
+   `com.example.able` to something unique, like `com.yourname.able`.
+   The Control Center extension picks it up automatically.
+4. For **both** targets, *Able* and *AbleControls*: open *Signing &
+   Capabilities* and choose your Personal Team.
+5. Plug in the iPhone, choose it as the run destination, and press Run.
+6. The first time, the iPhone will refuse to open the app. Go to Settings ›
+   General › **VPN & Device Management**, tap your Apple ID, then **Trust**.
+
+With a free Apple ID the app stops opening after 7 days. Press Run again to
+reinstall it.
 
 No packages, no configuration. Every file under `Able/` is part of the
 target automatically (synchronized folder groups).
