@@ -1,57 +1,62 @@
 # Kite
 
-An open-source social app front end. It runs in any browser and can be added to your iPhone Home Screen, where it opens full screen like a normal app and works offline.
+Meet people IRL. Keep them.
 
-It's one HTML file with no build tools or frameworks. Your account and posts are saved in the browser on your device. The other accounts are friendly demo bots that like, reply, follow back and answer DMs, so the app feels alive before there is a real server.
+Kite is an open-source social app front end built around real-life meetups. You connect with people you actually meet (scan their QR code), find **Afters** (small events) near you on a 3D globe, and see what your **worlds** (interests like run clubs, fashion and founders) are up to.
+
+It runs in any browser and can be added to your iPhone Home Screen, where it opens full screen like a normal app and works offline. It's plain HTML, CSS and JavaScript with no framework. Your account and data are saved in the browser on your device. Everyone else is a friendly demo bot that sparks your posts, replies, accepts your connect requests, answers DMs and joins your Afters, so the app feels alive before there's a real server.
 
 ## What it does
 
-**Accounts**
-- Sign up with a name, handle and bio. You can keep several accounts on one device and switch between them.
-- Edit your profile: photo, banner, name, bio, location and website
+**Home: Connects / For You / Explore**
+- **For You**: full-screen posts you swipe through. Double-tap to spark ✦. The side rail has the author (tap + to connect), sparks, comments, saves and a ⋯ menu. Each post shows the author's role, city and mutual connects, its world, and the After it was taken at.
+- **Why you're seeing this**: the ⋯ menu explains the ranking ("You often watch and spark Run clubs posts", "3 mutual connects with Maya", "Based near you"), and you can say Not interested or hide someone.
+- For You learns from you: how long you watch, what you spark, the Afters you join and what you mark Not interested.
+- **Connects**: a stories row (starting with My QR), then posts from people you're connected to. Each shows where you met ("met at Founder night"), with Message buttons and "Maya is going to…" After cards.
+- **Explore**: search people, worlds and Afters; filter chips for each world; Afters near you; people you might know; worlds; and a Trending grid.
 
-**Feed**
-- **For you** (ranked by likes, reposts, replies and how new a post is) and **Following** (newest first, reposts included)
-- Write posts up to 280 characters with a photo. #hashtags, @mentions and links become clickable.
-- Like, repost, quote, reply, bookmark, share or copy a link, and delete your own posts
-- Infinite scroll
+**Afters**
+- A dotted 3D globe you can drag, pinch and zoom, with pins for Afters, your connects and you. Nearby pins merge into clusters, and tapping a cluster zooms in or lists what's there.
+- A swipeable card row that flies the globe to each After, with an I'm going button
+- Filters for Everyone, Connects, This week and Going, plus a List view
+- An After page with date and place, how far away it is, who's going (and who you know), adding it to your calendar (.ics), opening the map, sharing, and the After's group chat
+- **Host an After** with a cover photo, date, time, place, city and world. Bots join it and say hi in the chat.
 
-**Conversations**
-- Open a post to see the full thread: the posts above it, the post itself, and the replies below
-- See who liked a post
+**Inbox**
+- One-to-one chats and After group chats, with All, Connects and Afters filters
+- Photos, **voice notes** (record and play back with a waveform), a typing indicator and day separators
+- **Only your connects can message you.** Connect requests show as a banner ("2 people want to connect · both from Founder night"), with Accept and Decline on the Requests page.
+- Activity: sparks, comments, accepted connects and people joining your Afters
 
-**Stories**
-- A stories row at the top of Home. Post a text story on a gradient, or a photo story.
-- Full-screen viewer with progress bars. Tap left or right to move between stories, hold to pause, and react with an emoji (the reaction is sent as a DM).
-- Stories disappear after 24 hours
+**Profile**
+- Your card: photo, role and organisation, city, bio, worlds, and Connects / Sparks / Afters hosted stats
+- Edit card and **Share my QR**. Scanning someone's QR opens their profile and offers to connect, and remembers that you met by scanning their QR.
+- Other people's profiles show where you met, your mutual connects, and Connect and Message buttons
+- Tabs for Posts, Afters and Saved (or Threads on other people's profiles)
 
-**Explore**
-- Search for people and posts, with Top, People and Media tabs
-- Trending hashtags, a page for each hashtag, and who to follow
+**Also**
+- **Threads**: text conversations with replies, filtered by world
+- **Stories**: text-on-gradient or photo stories, a full-screen viewer, and replies or emoji reactions sent as DMs
+- **Worlds**: a page for each interest with its posts, Afters and people, and Join / Joined
+- **Settings**: manage your interests, unhide people, export and import a backup, reset the demo and log out
+- Several accounts can live on one device
+- Phone-first layout. On a desktop it sits in a centred column over a blurred version of whatever you're looking at.
 
-**Notifications**
-- Likes, reposts, replies and follows. Similar ones are grouped ("Priya and 2 others liked your post"), and unread counts show as badges.
+## Files
 
-**Messages**
-- Private one-to-one chats with photos, a typing indicator, read state and day separators
-- Press Enter to send and Shift+Enter for a new line
-
-**Profiles**
-- Posts, Replies, Media and Likes tabs, follower and following lists, a "Follows you" label, and Follow/Unfollow and Message buttons
-
-**Settings**
-- Light, dark or system theme, and 7 accent colours
-- Export a backup, import it again, reset the demo, or log out
-
-**Layout**
-- Phone: bottom tab bar and a floating post button
-- Tablet: an icon sidebar
-- Desktop: full sidebar, feed, and a trends / who-to-follow column
-- Keyboard: `n` starts a new post, Cmd/Ctrl+Enter posts, Esc closes windows, and the arrow keys move through stories
+| File | What it is |
+|---|---|
+| `src/style.css` | The design system (dark glass UI) |
+| `src/data.js` | Seed data, the `api` object and the demo bots (`sim`) |
+| `src/app.js` | All the screens, routing and interactions |
+| `src/globe.js` | The dotted globe (canvas, pins, clustering, gestures) |
+| `src/qr.js` | A small QR code encoder that outputs styled SVG |
+| `assets/` | Photos (from Unsplash) and the globe's land dots |
+| `build.py` | Builds everything into one `index.html` |
 
 ## Connecting a real backend
 
-All reading and writing goes through the `api` object near the top of the script in `src/app.html` (`createPost`, `toggleLike`, `toggleFollow`, `sendMessage`, and so on). The views never change the data directly. To connect a server, replace those method bodies with `fetch()` calls, and delete `maybeBotReact` and the bot replies in `sendMessage`.
+The screens never change data directly. Everything goes through the `api` object in `src/data.js` (`createPost`, `toggleSpark`, `requestConnect`, `toggleGoing`, `hostEvent`, `send`, `forYou`, …). To connect a server, replace those method bodies with `fetch()` calls and delete the `sim` section.
 
 ## Put it on your iPhone
 
@@ -61,7 +66,11 @@ All reading and writing goes through the `api` object near the top of the script
 
 ## Editing
 
-The app is all in `src/app.html`. Run `python3 build.py` to rebuild `index.html`. Change `VERSION` in `sw.js` when you ship changes so the offline cache updates.
+Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`. Change `VERSION` in `sw.js` when you ship changes so the offline cache updates.
+
+## Credits
+
+Photos from [Unsplash](https://unsplash.com) (Unsplash licence). Land outline from Natural Earth via world-atlas. Font: Inter.
 
 ## Licence
 
