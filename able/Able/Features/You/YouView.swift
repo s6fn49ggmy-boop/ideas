@@ -25,6 +25,7 @@ struct YouView: View {
                     }
 
                     memorySection
+                    controlsSection
                     privacySection
                     prototypeSection
                 }
@@ -124,6 +125,33 @@ struct YouView: View {
                         .foregroundStyle(.primary)
                 }
                 .buttonStyle(PressableStyle(scale: 0.99))
+            }
+        }
+    }
+
+    private var controlsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(title: "Hands-free")
+            GlassCard(padding: 6) {
+                VStack(spacing: 0) {
+                    Button {
+                        withAnimation(.ableSurface) { store.isHandsFreeOpen = true }
+                    } label: {
+                        ModelRow(symbol: "waveform", title: "Talk to Able",
+                                 detail: "Speak, and Able answers out loud.", showsChevron: true)
+                            .padding(.horizontal, 14)
+                            .foregroundStyle(.primary)
+                    }
+                    .buttonStyle(PressableStyle(scale: 0.99))
+                    RowDivider(inset: 56)
+                    ModelRow(symbol: "switch.2", title: "Add to Control Center",
+                             detail: "Swipe down from the top right, tap +, then Add a Control and choose Able.")
+                        .padding(.horizontal, 14)
+                    RowDivider(inset: 56)
+                    ModelRow(symbol: "mic", title: "Siri",
+                             detail: "\u{201C}Hey Siri, talk to Able\u{201D} or \u{201C}Focus with Able\u{201D}. Also available for the Action button.")
+                        .padding(.horizontal, 14)
+                }
             }
         }
     }

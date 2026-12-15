@@ -36,6 +36,13 @@ struct AbleSurfaceView: View {
                         }
                         RowDivider(inset: 46)
                     }
+                    SurfaceRow(symbol: "waveform", title: "Talk hands-free", detail: nil) {
+                        withAnimation(.ableSurface) {
+                            store.isSurfaceOpen = false
+                            store.isHandsFreeOpen = true
+                        }
+                    }
+                    RowDivider(inset: 46)
                     SurfaceRow(symbol: "bubble.left", title: "Ask about me", detail: nil) {
                         close()
                         store.selectedTab = .chat

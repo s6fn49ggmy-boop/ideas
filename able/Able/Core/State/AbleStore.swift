@@ -41,7 +41,7 @@ final class AbleStore {
     // MARK: Services (swap these for real implementations)
 
     @ObservationIgnored private let modelService: any PersonalModelService
-    @ObservationIgnored private let aiService: any AIService
+    @ObservationIgnored let aiService: any AIService
     @ObservationIgnored private let activityServiceFactory: (DemoScenario) -> any ActivityService
     @ObservationIgnored private let engine = ContextEngine()
     @ObservationIgnored private let privacyFilter = PrivacyFilter()
@@ -84,6 +84,9 @@ final class AbleStore {
     private var dismissedSuggestions: Set<String> = []
     var isSurfaceOpen = false
     var isIntroVisible = true
+    var isHandsFreeOpen = false
+    /// Something Able offered out loud, waiting for "yes".
+    var pendingVoiceOffer: SuggestionAction?
     var isFocusMinimized = false
     private(set) var focus: FocusSession?
     var completedFocus: CompletedFocus?
@@ -206,7 +209,7 @@ final class AbleStore {
         nudgeTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
-            guard self.presence.level == .nudge, !self.isFocusing, !self.isSurfaceOpen else { return }
+            guard self.presence.level == .nudge, !self.isFocusing, !self.isSurfaceOpen, !self.isHandsFreeOpen else { return }
             self.isNudgeExpanded = false
             self.isNudgeVisible = true
         }

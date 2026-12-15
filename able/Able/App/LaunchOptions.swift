@@ -37,6 +37,7 @@ extension AbleStore {
             isNudgeVisible = true
         }
         if arguments.contains("-surface") { isSurfaceOpen = true }
+        if arguments.contains("-handsfree") { isHandsFreeOpen = true }
         if arguments.contains("-focus"), case .startFocus(let minutes, let title)? = briefing?.primary?.action {
             startFocus(minutes: minutes, title: title)
         }

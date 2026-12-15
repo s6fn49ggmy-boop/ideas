@@ -37,6 +37,23 @@ target automatically (synchronized folder groups).
 
 Tap the orb in any screen header to open Able directly.
 
+## Hands-free and Control Center
+
+- **Control Center.** The `AbleControls` extension adds two controls: **Talk to
+  Able** (opens Able already listening) and **Focus with Able**. To add them,
+  swipe down from the top right, tap **+**, then **Add a Control**, and choose Able.
+- **Siri.** "Hey Siri, talk to Able" or "Focus with Able". These are App
+  Shortcuts, so they also show up in Shortcuts and can go on the Action button.
+- **Hands-free mode.** Speak and Able answers out loud. Recognition runs on
+  device where supported. It understands things like "What's next?" (then
+  "yes" to accept), "Start a 25-minute focus", "End focus", "Pause Able",
+  "Open insights", "Thanks", and any question about yourself.
+
+An honest limit: iOS doesn't let third-party apps operate other apps or
+change system settings, so Able only acts on its own things. For full
+hands-free control of the phone, iOS has Voice Control (Settings ›
+Accessibility), and the app says so.
+
 ### Prototype controls (You → Prototype)
 
 - **Simulated moment** switches between five moments in Tom's day: scrolling
@@ -52,7 +69,7 @@ Tap the orb in any screen header to open Able directly.
 
 ```
 Able/
-  App/                 Entry point, root view (tabs + Able's floating layer), intro
+  App/                 Entry point, root view (tabs + Able's floating layer), intro, Siri phrases
   Core/
     Models/            UserProfile, Goal, Routine, Project, ActivityEvent,
                        ActivitySummary, BehaviourPattern, Insight, Memory,
@@ -63,11 +80,13 @@ Able/
                          PrivacyFilter → ActivityAggregator → ContextEngine
                          BriefingComposer, MockAIService
     State/             AbleStore: the single @Observable source of truth
-  Features/            Today, Insights, Chat, You, Presence (demo)
+  Features/            Today, Insights, Chat, You, HandsFree, Presence (demo)
   Components/          AbleOrb, GlassCard, InsightCard, ContextCard,
                        ProactiveNudge, FocusSession
   Data/MockData/       Tom's personal model, demo scenarios, mock services
   DesignSystem/        Colours, typography, materials, motion
+Shared/                App Intents used by both the app and the extension
+AbleControls/          Control Center extension (WidgetKit controls)
 ```
 
 The pipeline is shaped like the eventual product:

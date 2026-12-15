@@ -66,6 +66,7 @@ jobs:
               shoot "$UDID" "$TAG-$LOOK-you" "$LOOK" -tab you
               shoot "$UDID" "$TAG-$LOOK-surface" "$LOOK" -tab today -surface
               shoot "$UDID" "$TAG-$LOOK-focus" "$LOOK" -tab today -focus
+              shoot "$UDID" "$TAG-$LOOK-handsfree" "$LOOK" -tab today -handsfree -noMic
             done
             shoot "$UDID" "$TAG-light-evening" light -tab today -scenario freeEvening -nudge expanded
             xcrun simctl shutdown "$UDID"

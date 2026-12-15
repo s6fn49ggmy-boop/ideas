@@ -48,11 +48,21 @@ struct RootView: View {
             #if DEBUG
             await store.applyLaunchOptions()
             #endif
+            // Control Center buttons and Siri phrases arrive here.
+            AbleIntentInbox.handler = { request in
+                withAnimation(.ableSurface) {
+                    switch request {
+                    case .handsFree: store.handle(.handsFree)
+                    case .focus(let minutes): store.handle(.focus(minutes: minutes))
+                    }
+                }
+            }
         }
         .animation(.ableSurface, value: store.isNudgeVisible)
         .animation(.ableSurface, value: store.isSurfaceOpen)
         .animation(.ableSurface, value: store.focus)
         .animation(.ableSurface, value: store.isFocusMinimized)
+        .animation(.ableSurface, value: store.isHandsFreeOpen)
         .animation(.able, value: store.completedFocus)
         .animation(.able, value: store.toast)
         .onChange(of: store.toast) { _, toast in
@@ -104,6 +114,13 @@ struct RootView: View {
             }
         }
 
+        // Hands-free
+        if store.isHandsFreeOpen {
+            HandsFreeView(startsListening: !Self.micDisabledAtLaunch)
+                .transition(.opacity)
+                .zIndex(5.5)
+        }
+
         if let result = store.completedFocus {
             ZStack {
                 Color.black.opacity(0.25).ignoresSafeArea()
@@ -127,6 +144,17 @@ struct RootView: View {
     }
 }
 
+extension RootView {
+    /// Debug screenshots open hands-free without a permission prompt.
+    static var micDisabledAtLaunch: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-noMic")
+        #else
+        false
+        #endif
+    }
+}
+
 /// The orb's state anywhere in the app, derived from what Able is doing.
 extension AbleStore {
     var headerOrbState: OrbState {
@@ -140,6 +168,7 @@ extension AbleStore {
         withAnimation(.ableSurface) {
             isNudgeVisible = false
             isSurfaceOpen = true
+            isHandsFreeOpen = false
         }
     }
 }
