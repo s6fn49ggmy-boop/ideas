@@ -410,9 +410,17 @@ function viewExplore(r) {
   const me = api.me(), hr = new Date().getHours(), tod = hr < 5 ? 'Up late' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   const html = `<div class="page">${topTabs('explore')}
     ${q ? '' : `<div class="greet"><div class="kick">${tod}</div><h1>Where shall we <em>wander</em>, ${esc(first(me))}?</h1><div class="loc">${icon('nav', 13, 2.2)}${esc(me.city)}</div></div>`}
+    ${q ? '' : weekVault()}
     <form class="search" data-form="search">${icon('search', 19, 2)}<input id="xq" name="q" value="${esc(q)}" placeholder="Search people, worlds, Afters" autocomplete="off" enterkeyhint="search"></form>
     ${chips}<div id="xres">${exploreBody(q, W)}</div></div>`;
   return {html, after: () => { if (r.q.get('focus')) $('#xq')?.focus(); }};
+}
+function weekVault() {
+  const wk = api.upcoming().filter(e => e.start - Date.now() < 7 * DAY), mine = wk.filter(e => api.isGoing(e));
+  const next = (mine.length ? mine : wk).slice(0, 2);
+  return vault({label: 'This week near you', pill: wk.some(e => e.start < Date.now()) ? 'Live now' : mine.length ? `${mine.length} going` : '', pillKind: 'live',
+    big: `<a class="vbig" href="#/afters">${bigNum(wk.length, wk.length === 1 ? 'After' : 'Afters')}</a>`,
+    stack: next.map(e => { const w = when(e.start); return {href: '#/a/' + e.id, l: `<em class="dt">${w.dow} ${w.day}</em>${esc(e.title)}`, r: `${api.goingCount(e)} GOING`}; })});
 }
 function exploreBody(q, W) {
   const me = api.me(), my = cityLL(me.city);
@@ -552,13 +560,24 @@ function viewProfile(r) {
       ${u.bio ? `<p class="bio">${linkify(u.bio)}</p>` : ''}
       ${u.interests?.length ? `<div class="tags">${u.interests.map(i => worldChip(i, '')).join('')}</div>` : ''}
       ${e ? `<div class="ctx">${icon('usercheck', 17)}<span>Connected · met at <b>${esc(e.ctx)}</b> · ${new Date(e.t).toLocaleDateString(undefined, {month: 'short', year: 'numeric'})}</span></div>` : ''}
-      <div class="stats"><button data-act="connlist" data-uid="${u.id}"><b>${fmtN(api.connectCount(u.id))}</b><span>Connects</span></button><div><b>${fmtN(api.sparksReceived(u.id))}</b><span>Sparks</span></div><button data-act="proftab" data-uid="${u.id}" data-tab="afters"><b>${hosted}</b><span>Afters hosted</span></button></div>
+      ${vault({label: me ? 'Your network' : 'Network', pill: me ? 'Active' : e ? 'Connected' : api.pendingWith(u.id) ? 'Pending' : '', pillKind: me || e ? 'live' : 'wait',
+        big: `<button class="vbig" data-act="connlist" data-uid="${u.id}">${bigNum(api.connectCount(u.id), 'connects')}</button>`,
+        stack: [{act: ` data-act="proftab" data-uid="${u.id}" data-tab="posts"`, l: `${icon('sparkf', 16)}${fmtN(api.sparksReceived(u.id))}`, r: 'SPARKS'},
+                {act: ` data-act="proftab" data-uid="${u.id}" data-tab="afters"`, l: `${icon('cal', 16, 2.2)}${hosted} hosted`, r: 'AFTERS'}]})}
       ${!me && mut.length ? `<div class="mutuals"><div class="avs">${mut.slice(0, 3).map(x => av(api.user(x), 24)).join('')}</div><span>Connected with ${mut.slice(0, 2).map(x => esc(first(api.user(x)))).join(', ')}${mut.length > 2 ? ` +${mut.length - 2}` : ''}</span></div>` : ''}
       <div class="pbtns">${me ? `<button class="btn g" data-act="editcard">Edit card</button><button class="btn w" data-act="qr">${icon('qr', 18)} Share my QR</button>` : `${connectBtn(u, 'big')}<button class="btn g" data-act="dm" data-uid="${u.id}">${icon('send', 17)} Message</button>`}</div>
     </div>
     <div class="ptabs" style="top:calc(var(--sat) + 56px)">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="proftab" data-uid="${u.id}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${content}</div>`;
   return {html, amb: glow, after: () => { if (r.q.get('c') && !me && !api.isConnected(u.id) && api.pendingWith(u.id)?.from !== db.me) connectPrompt(u, 'scanned their QR'); }};
+}
+// Glossy black "vault" card: big two-tone number, a status pill, and up to two stacked glowing cards.
+function bigNum(n, unit) {
+  return `<b class="bn">${Number(n).toLocaleString('en-GB')}<i> ${unit}</i></b>`;
+}
+function vault({label, pill = '', pillKind = 'live', big, stack = []}) {
+  return `<div class="vault"><div class="vh"><span>${label}</span>${pill ? `<span class="vpill ${pillKind}">${pill}</span>` : ''}</div>${big}
+    ${stack.length ? `<div class="vstack">${stack.map((c, i) => `<${c.href ? `a href="${c.href}"` : `button${c.act || ''}`} class="vc v${i + 1}"><span class="l">${c.l}</span><span class="r">${c.r}</span></${c.href ? 'a' : 'button'}>`).join('')}</div>` : ''}</div>`;
 }
 function connectPrompt(u, ctx) {
   sheet(`<div class="who" style="flex-direction:column;text-align:center;padding:10px 0 16px">${av(u, 84)}<div><b style="font-size:20px;margin-top:10px">${esc(u.name)}${vf(u)}</b><span>${esc(headline(u))} · ${esc(u.city)}</span></div></div>

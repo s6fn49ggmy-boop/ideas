@@ -796,6 +796,42 @@ em{font-style:italic}
 @media (prefers-reduced-motion:reduce){.pg-back,#ptr.spin i{animation:none}}
 #app{overflow-x:clip}
 
+/* ===== Glow vault: glossy black card, two-tone numbers, stacked glowing cards ===== */
+.vault{position:relative;margin:16px 14px 4px;padding:20px 20px 12px;border-radius:30px;background:linear-gradient(180deg,#1d1d23 0%,#0c0c10 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.06),0 34px 60px -24px rgba(124,92,255,.55),0 12px 30px rgba(0,0,0,.55)}
+.vault::after{content:"";position:absolute;left:12%;right:12%;bottom:-28px;height:60px;background:radial-gradient(closest-side,rgba(139,92,246,.45),transparent);filter:blur(18px);z-index:-1;pointer-events:none}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:550;color:rgba(255,255,255,.92)}
+.vpill{height:28px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650}
+.vpill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.vpill.live{color:#4ade80;background:rgba(34,197,94,.12);box-shadow:inset 0 0 0 1px rgba(74,222,128,.3),0 0 18px rgba(74,222,128,.18)}
+.vpill.wait{color:#fbbf24;background:rgba(251,191,36,.1);box-shadow:inset 0 0 0 1px rgba(251,191,36,.3)}
+.vbig{display:block;margin:14px 0 18px;text-align:left}
+.bn{display:block;font-size:52px;line-height:1;font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 30px rgba(255,255,255,.12)}
+.bn i{font-style:normal;color:rgba(255,255,255,.38);font-size:.5em;letter-spacing:-.02em;font-weight:550}
+.vstack{display:flex;flex-direction:column;margin:0 -8px}
+.vc{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding:0 20px;border-radius:22px;text-align:left;font-size:17px;font-weight:650;letter-spacing:.01em;
+  transition:transform .25s cubic-bezier(.3,.7,.4,1.4),box-shadow .25s}
+.vc .l{display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .l svg{flex:none}
+.vc .r{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.12em;opacity:.85;flex:none}
+.vc .dt{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.18);flex:none}
+.vc.v1{z-index:1;color:#e9ecff;background:linear-gradient(180deg,#5a5cf0 0%,#4b4ee0 55%,#6168ee 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12),0 -6px 20px rgba(91,92,240,.35)}
+.vc.v2{z-index:2;margin-top:-10px;height:70px;color:#3b1d9a;background:linear-gradient(180deg,#a594f9 0%,#b8a7fb 60%,#c9bbfd 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.25),0 -8px 22px rgba(70,40,180,.45),0 18px 40px -12px rgba(167,139,250,.6)}
+.vc.v2 .dt{background:rgba(59,29,154,.12)}
+.vc.v1:only-child{height:70px}
+.vc:active{transform:scale(.97)}
+.vc.v1:active{transform:translateY(-3px) scale(.98)}
+.prof .vault{margin-top:18px}
+/* same glow language elsewhere */
+.reqbanner{background:linear-gradient(180deg,#1d1d24,#101015);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(124,92,255,.25),0 20px 40px -20px rgba(124,92,255,.55)}
+.ac2.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 24px 40px -20px rgba(124,92,255,.6)}
+.acard,.lcard,.tip,.facts{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.07)}
+.acard{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07),0 24px 44px -26px rgba(124,92,255,.5)}
+.btn.w{box-shadow:inset 0 -2px 0 rgba(0,0,0,.08),0 8px 24px -8px rgba(255,255,255,.25)}
+.page>.vault{margin-bottom:22px}
+.prof{padding-bottom:22px}
+.prof+.ptabs{margin-top:-14px}
+
 </style>
 </head>
 <body>
@@ -2015,9 +2051,17 @@ function viewExplore(r) {
   const me = api.me(), hr = new Date().getHours(), tod = hr < 5 ? 'Up late' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   const html = `<div class="page">${topTabs('explore')}
     ${q ? '' : `<div class="greet"><div class="kick">${tod}</div><h1>Where shall we <em>wander</em>, ${esc(first(me))}?</h1><div class="loc">${icon('nav', 13, 2.2)}${esc(me.city)}</div></div>`}
+    ${q ? '' : weekVault()}
     <form class="search" data-form="search">${icon('search', 19, 2)}<input id="xq" name="q" value="${esc(q)}" placeholder="Search people, worlds, Afters" autocomplete="off" enterkeyhint="search"></form>
     ${chips}<div id="xres">${exploreBody(q, W)}</div></div>`;
   return {html, after: () => { if (r.q.get('focus')) $('#xq')?.focus(); }};
+}
+function weekVault() {
+  const wk = api.upcoming().filter(e => e.start - Date.now() < 7 * DAY), mine = wk.filter(e => api.isGoing(e));
+  const next = (mine.length ? mine : wk).slice(0, 2);
+  return vault({label: 'This week near you', pill: wk.some(e => e.start < Date.now()) ? 'Live now' : mine.length ? `${mine.length} going` : '', pillKind: 'live',
+    big: `<a class="vbig" href="#/afters">${bigNum(wk.length, wk.length === 1 ? 'After' : 'Afters')}</a>`,
+    stack: next.map(e => { const w = when(e.start); return {href: '#/a/' + e.id, l: `<em class="dt">${w.dow} ${w.day}</em>${esc(e.title)}`, r: `${api.goingCount(e)} GOING`}; })});
 }
 function exploreBody(q, W) {
   const me = api.me(), my = cityLL(me.city);
@@ -2157,13 +2201,24 @@ function viewProfile(r) {
       ${u.bio ? `<p class="bio">${linkify(u.bio)}</p>` : ''}
       ${u.interests?.length ? `<div class="tags">${u.interests.map(i => worldChip(i, '')).join('')}</div>` : ''}
       ${e ? `<div class="ctx">${icon('usercheck', 17)}<span>Connected · met at <b>${esc(e.ctx)}</b> · ${new Date(e.t).toLocaleDateString(undefined, {month: 'short', year: 'numeric'})}</span></div>` : ''}
-      <div class="stats"><button data-act="connlist" data-uid="${u.id}"><b>${fmtN(api.connectCount(u.id))}</b><span>Connects</span></button><div><b>${fmtN(api.sparksReceived(u.id))}</b><span>Sparks</span></div><button data-act="proftab" data-uid="${u.id}" data-tab="afters"><b>${hosted}</b><span>Afters hosted</span></button></div>
+      ${vault({label: me ? 'Your network' : 'Network', pill: me ? 'Active' : e ? 'Connected' : api.pendingWith(u.id) ? 'Pending' : '', pillKind: me || e ? 'live' : 'wait',
+        big: `<button class="vbig" data-act="connlist" data-uid="${u.id}">${bigNum(api.connectCount(u.id), 'connects')}</button>`,
+        stack: [{act: ` data-act="proftab" data-uid="${u.id}" data-tab="posts"`, l: `${icon('sparkf', 16)}${fmtN(api.sparksReceived(u.id))}`, r: 'SPARKS'},
+                {act: ` data-act="proftab" data-uid="${u.id}" data-tab="afters"`, l: `${icon('cal', 16, 2.2)}${hosted} hosted`, r: 'AFTERS'}]})}
       ${!me && mut.length ? `<div class="mutuals"><div class="avs">${mut.slice(0, 3).map(x => av(api.user(x), 24)).join('')}</div><span>Connected with ${mut.slice(0, 2).map(x => esc(first(api.user(x)))).join(', ')}${mut.length > 2 ? ` +${mut.length - 2}` : ''}</span></div>` : ''}
       <div class="pbtns">${me ? `<button class="btn g" data-act="editcard">Edit card</button><button class="btn w" data-act="qr">${icon('qr', 18)} Share my QR</button>` : `${connectBtn(u, 'big')}<button class="btn g" data-act="dm" data-uid="${u.id}">${icon('send', 17)} Message</button>`}</div>
     </div>
     <div class="ptabs" style="top:calc(var(--sat) + 56px)">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="proftab" data-uid="${u.id}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${content}</div>`;
   return {html, amb: glow, after: () => { if (r.q.get('c') && !me && !api.isConnected(u.id) && api.pendingWith(u.id)?.from !== db.me) connectPrompt(u, 'scanned their QR'); }};
+}
+// Glossy black "vault" card: big two-tone number, a status pill, and up to two stacked glowing cards.
+function bigNum(n, unit) {
+  return `<b class="bn">${Number(n).toLocaleString('en-GB')}<i> ${unit}</i></b>`;
+}
+function vault({label, pill = '', pillKind = 'live', big, stack = []}) {
+  return `<div class="vault"><div class="vh"><span>${label}</span>${pill ? `<span class="vpill ${pillKind}">${pill}</span>` : ''}</div>${big}
+    ${stack.length ? `<div class="vstack">${stack.map((c, i) => `<${c.href ? `a href="${c.href}"` : `button${c.act || ''}`} class="vc v${i + 1}"><span class="l">${c.l}</span><span class="r">${c.r}</span></${c.href ? 'a' : 'button'}>`).join('')}</div>` : ''}</div>`;
 }
 function connectPrompt(u, ctx) {
   sheet(`<div class="who" style="flex-direction:column;text-align:center;padding:10px 0 16px">${av(u, 84)}<div><b style="font-size:20px;margin-top:10px">${esc(u.name)}${vf(u)}</b><span>${esc(headline(u))} · ${esc(u.city)}</span></div></div>
