@@ -22,9 +22,17 @@ function art(key) {
   let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const r = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0, h / 4294967296);
   const [a, b, c] = PALETTES[h % PALETTES.length];
-  const blob = (col, rad) => `<circle cx="${(r() * 600) | 0}" cy="${(r() * 750) | 0}" r="${rad}" fill="${col}" opacity="${(.55 + r() * .4).toFixed(2)}"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="${r().toFixed(2)}" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="#050507"/></linearGradient><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="80"/></filter></defs><rect width="600" height="750" fill="url(#g)"/><g filter="url(#f)">${blob(a, 230)}${blob(c, 170)}${blob(a, 140)}${blob(b, 200)}</g></svg>`;
-  return ART[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const W = 360, H = 450, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  let g = x.createLinearGradient(0, 0, W * r(), H); g.addColorStop(0, b); g.addColorStop(1, '#050507');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const hex = (col, al) => col + Math.round(al * 255).toString(16).padStart(2, '0');
+  for (const [col, rad] of [[a, 260], [c, 190], [a, 160], [b, 220]]) {
+    const cx = r() * W, cy = r() * H, al = .5 + r() * .4;
+    g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, hex(col, al)); g.addColorStop(.55, hex(col, al * .45)); g.addColorStop(1, hex(col, 0));
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  return ART[key] = cv.toDataURL('image/jpeg', .82);
 }
 const src = v => {
   if (!v || typeof v !== 'string') return '';

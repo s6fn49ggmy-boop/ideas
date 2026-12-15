@@ -581,13 +581,13 @@ svg{flex:none}
 .srow2 .rk{width:20px;text-align:center;font-weight:800;color:var(--gold)}
 .lnk{color:var(--mute);font-size:14px;font-weight:600}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 3px}
-.rt{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--s2);display:block}
-.rt img{width:100%;height:100%;object-fit:cover}
-.rt.text{padding:14px;background:linear-gradient(160deg,#1d1d24,#111116)}
-.rt.text p{margin:0;font-size:14.5px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.rt .ft{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:26px 9px 8px;font-size:12px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
-.rt .ft .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rt .ft .sp{display:flex;align-items:center;gap:3px}
+.rtile{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--s2);display:block}
+.rtile img{width:100%;height:100%;object-fit:cover}
+.rtile.text{padding:14px;background:linear-gradient(160deg,#1d1d24,#111116)}
+.rtile.text p{margin:0;font-size:14.5px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.rtile .ft{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:26px 9px 8px;font-size:12px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.rtile .ft .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtile .ft .sp{display:flex;align-items:center;gap:3px}
 .top.over.wt{gap:8px}
 .qpill{flex:1;display:flex;align-items:center;gap:8px;height:38px;border-radius:12px;padding:0 14px;font-size:14.5px;font-weight:600;color:#fff;min-width:0}
 .qpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -622,6 +622,70 @@ svg{flex:none}
 .ig header .ib.s{background:none;box-shadow:none;width:36px;height:36px}
 .igt{margin:0 12px;padding:22px 20px;border-radius:22px;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--wc) 30%,transparent),transparent 65%),linear-gradient(160deg,#18181d,#111115);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);min-height:150px;display:flex;align-items:center}
 .igt p{font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+
+/* ---------- bottom bar: flush to the screen edge ---------- */
+:root{--nav:54px}
+.nav{left:0;right:0;transform:none;margin:0 auto;bottom:0;width:100%;max-width:var(--col);height:calc(var(--nav) + var(--sab));padding:0 4px var(--sab);border-radius:0;
+  background:#060607;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 .5px 0 rgba(255,255,255,.1)}
+.nav a,.nav button{height:var(--nav);gap:3px;font-size:10px;font-weight:600;border-radius:0}
+.nav a svg{width:23px;height:23px}
+.nav .plus{flex:0 0 46px;height:32px;border-radius:10px;margin:0 8px;box-shadow:none}
+.nav .plus svg{width:20px;height:20px;transition:transform .25s cubic-bezier(.3,.7,.4,1.4)}
+.nav .plus:active svg{transform:rotate(90deg)}
+.nav .badge{top:4px}
+
+/* For You sits above the bar, like TikTok */
+.fy{bottom:calc(var(--nav) + var(--sab))}
+.slide{height:100%}
+.rail{bottom:26px}
+.info{bottom:20px}
+.prog{left:0;right:0;bottom:0;border-radius:0;height:2px}
+.slide .bgblur{filter:brightness(.6) saturate(130%);transform:scale(1.05)}
+
+/* smoother scrolling */
+.fy{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.slide{contain:layout paint;content-visibility:auto;contain-intrinsic-size:auto 800px}
+.slide .bg{will-change:transform;transform:translateZ(0)}
+html{scroll-behavior:auto}
+.page{-webkit-overflow-scrolling:touch}
+
+/* ---------- button animations ---------- */
+.btn,.chip,.ib,.iga button,.rail .ra,.nav a,.nav button,.act,.clink,.seg button,.st,.tabs3 a,.qpill,.srow2,.setrow,.addr{transition:transform .18s cubic-bezier(.3,.7,.4,1.5),background-color .2s,color .2s,opacity .2s,box-shadow .2s}
+.btn:active,.chip:active,.ib:active,.act:active,.clink:active,.seg button:active,.qpill:active{transform:scale(.93)}
+.nav a:active svg,.rail .ra:active .ic{transform:scale(.86)}
+.nav a svg,.rail .ra .ic{transition:transform .18s cubic-bezier(.3,.7,.4,1.5)}
+.st:active,.srow2:active,.setrow:active{transform:scale(.97)}
+.card,.acard,.pcard,.tile,.rtile,.lcard,.conv,.rowu,.ac2,.wcard,.igt,.igm,.notif,.after-mini,.reqbanner,.actrow{transition:transform .2s cubic-bezier(.3,.7,.4,1.3)}
+.acard:active,.pcard:active,.tile:active,.rtile:active,.lcard:active,.ac2:active,.wcard:active,.after-mini:active,.reqbanner:active,.actrow:active{transform:scale(.975)}
+.conv:active,.rowu:active,.notif:active{transform:scale(.985)}
+@media (hover:hover){.btn:hover{filter:brightness(1.08)}.chip:hover{background-color:rgba(255,255,255,.1)}.chip.on:hover{background-color:#fff}}
+
+/* spark: pop + ring */
+.pop .ic,.iga button.pop{position:relative}
+.spark.pop .ic::after,.iga button.pop::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid var(--gold);animation:ring .5s ease-out forwards;pointer-events:none}
+@keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.act.spark.pop .ic svg{animation:pop .45s ease}
+/* save: bounce */
+[data-k=save].pop .ic svg,.iga button[data-act=igsave].pop svg{animation:savepop .4s cubic-bezier(.3,.7,.4,1.6)}
+@keyframes savepop{0%{transform:scale(.6) translateY(4px)}60%{transform:scale(1.2) translateY(-2px)}100%{transform:none}}
+.iga button.pop::after{border-color:currentColor}
+/* nav: bounce the tab you just opened */
+.nav a.bump svg{animation:navpop .4s cubic-bezier(.3,.7,.4,1.6)}
+@keyframes navpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
+/* state swaps (Connect → Requested, I'm going → Going) */
+.swap{animation:swapin .32s cubic-bezier(.3,.7,.4,1.4)}
+@keyframes swapin{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+/* chips & segmented control ease between states */
+.chip{transition:transform .18s cubic-bezier(.3,.7,.4,1.5),background-color .22s,color .22s,box-shadow .22s}
+/* page enter */
+.pg-in{animation:pgin .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}}
+/* list items fade up when a page opens */
+.pg-in .ig,.pg-in .card,.pg-in .conv,.pg-in .lcard{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+.pg-in .ig:nth-child(2),.pg-in .card:nth-of-type(2),.pg-in .conv:nth-of-type(2){animation-delay:.04s}
+.pg-in .ig:nth-child(3),.pg-in .card:nth-of-type(3),.pg-in .conv:nth-of-type(3){animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 </style>
 </head>
@@ -933,9 +997,17 @@ function art(key) {
   let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const r = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0, h / 4294967296);
   const [a, b, c] = PALETTES[h % PALETTES.length];
-  const blob = (col, rad) => `<circle cx="${(r() * 600) | 0}" cy="${(r() * 750) | 0}" r="${rad}" fill="${col}" opacity="${(.55 + r() * .4).toFixed(2)}"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="${r().toFixed(2)}" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="#050507"/></linearGradient><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="80"/></filter></defs><rect width="600" height="750" fill="url(#g)"/><g filter="url(#f)">${blob(a, 230)}${blob(c, 170)}${blob(a, 140)}${blob(b, 200)}</g></svg>`;
-  return ART[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const W = 360, H = 450, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  let g = x.createLinearGradient(0, 0, W * r(), H); g.addColorStop(0, b); g.addColorStop(1, '#050507');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const hex = (col, al) => col + Math.round(al * 255).toString(16).padStart(2, '0');
+  for (const [col, rad] of [[a, 260], [c, 190], [a, 160], [b, 220]]) {
+    const cx = r() * W, cy = r() * H, al = .5 + r() * .4;
+    g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, hex(col, al)); g.addColorStop(.55, hex(col, al * .45)); g.addColorStop(1, hex(col, 0));
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  return ART[key] = cv.toDataURL('image/jpeg', .82);
 }
 const src = v => {
   if (!v || typeof v !== 'string') return '';
@@ -1592,7 +1664,7 @@ function patchPost(id) {
 }
 function patchUser(id) {
   const u = api.user(id);
-  for (const el of $$(`[data-cn="${id}"]`)) { const t = document.createElement('div'); t.innerHTML = connectBtn(u, el.dataset.v) || '<span></span>'; el.replaceWith(t.firstElementChild); }
+  for (const el of $$(`[data-cn="${id}"]`)) { const t = document.createElement('div'); t.innerHTML = connectBtn(u, el.dataset.v) || '<span></span>'; const n = t.firstElementChild; if (n.outerHTML !== el.outerHTML) n.classList.add('swap'); el.replaceWith(n); }
 }
 
 // ---------- UI state ----------
@@ -1691,7 +1763,7 @@ function searchBody(q) {
   if (!res.length) return empty('search', `No posts for “${esc(q)}”`, 'Try a world, a place or a name.');
   return `<div class="lbl" style="padding-top:2px">${res.length} post${res.length > 1 ? 's' : ''}</div><div class="rgrid">${res.map((p, i) => {
     const u = api.user(p.author), img = src(p.image);
-    return `<a class="rt ${img ? '' : 'text'}" href="#/watch?q=${encodeURIComponent(q)}&i=${i}">${img ? `<img src="${img}" alt="" loading="lazy">` : `<p>${esc(p.text)}</p>`}
+    return `<a class="rtile ${img ? '' : 'text'}" href="#/watch?q=${encodeURIComponent(q)}&i=${i}">${img ? `<img src="${img}" alt="" loading="lazy">` : `<p>${esc(p.text)}</p>`}
       <span class="ft">${av(u, 18)}<span class="nm">${esc(first(u))}</span><span class="sp">${icon('mSpark', 13, 2)}${fmtN(api.sparkCount(p))}</span></span></a>`;
   }).join('')}</div>`;
 }
@@ -1713,6 +1785,15 @@ function setupFY(key = 'fy', start = 0) {
   ui.scroll ||= {};
   sc.scrollTop = ui.scroll[key] ?? (key === 'fy' ? ui.fyScroll : start * sc.clientHeight);
   sc.addEventListener('scroll', () => { ui.scroll[key] = sc.scrollTop; if (key === 'fy') ui.fyScroll = sc.scrollTop; }, {passive: true});
+  // Mouse wheel / trackpad: one smooth page per gesture instead of jittery snapping.
+  let lockUntil = 0;
+  sc.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) < 3 || e.ctrlKey) return;
+    e.preventDefault(); const now = performance.now();
+    if (now < lockUntil) { lockUntil = Math.max(lockUntil, now + 160); return; } // still the same gesture / momentum
+    lockUntil = now + 650;
+    sc.scrollTo({top: (Math.round(sc.scrollTop / sc.clientHeight) + Math.sign(e.deltaY)) * sc.clientHeight, behavior: 'smooth'});
+  }, {passive: false});
   fyObs?.disconnect(); fyAct = null;
   fyObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio >= .6) fyActivate(e.target); }), {root: sc, threshold: [.6]});
   $$('.slide', sc).forEach(s => fyObs.observe(s));
@@ -2325,6 +2406,8 @@ function render() {
   const prevTab = TABS.indexOf((ui.lastRoute.split('?')[0].split('/')[1]) || ''), nextTab = TABS.indexOf(r.p[0]);
   app.innerHTML = v.html + (v.nonav || !api.me() ? '' : nav(r));
   if (prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab) { const el = swTarget(); el?.classList.add(nextTab > prevTab ? 'in-r' : 'in-l'); }
+  else if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) $('#app > .page, #app > .chat')?.classList.add('pg-in');
+  if (r.p[0] !== (ui.lastRoute.split('?')[0].split('/')[1] || '')) $('.nav a.on')?.classList.add('bump');
   ui.live = !!v.live; ui.chat = !!v.chat;
   if (!v.live) setAmb(v.amb || '');
   if (same && !v.live) scrollTo(0, y); else if (!same) scrollTo(0, 0);
@@ -2669,7 +2752,7 @@ const A = {
     if ($('#replies') && !el.dataset.pp) $('#replies').innerHTML = repliesHTML(route().p[1]);
     const sh = $('#cmts'); if (sh && !el.dataset.pp) sh.innerHTML = repliesHTML($('.sheet[data-comments]').dataset.comments);
   },
-  save: el => { const on = api.toggleSave(el.dataset.id); patchPost(el.dataset.id); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
+  save: el => { const on = api.toggleSave(el.dataset.id); patchPost(el.dataset.id); if (on) requestAnimationFrame(() => $$(`[data-pp="${el.dataset.id}"][data-k=save]`).forEach(b => b.classList.add('pop'))); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
   comments: el => openComments(el.dataset.id),
   why: el => openWhy(el.dataset.id),
   expand: el => { el.classList.toggle('open'); el.closest('.slide')?.classList.toggle('expanded', el.classList.contains('open')); },
@@ -2708,7 +2791,7 @@ const A = {
   tf: el => { ui.threadsF = el.dataset.f; render(); },
   tqclear: () => { ui.threadsQ = ''; render(); $('#tq')?.focus(); },
   igspark: el => { const on = api.toggleSpark(el.dataset.id); patchIg(el.dataset.id); if (on) $(`.ig[data-pid="${el.dataset.id}"] [data-act=igspark]`)?.classList.add('pop'); },
-  igsave: el => { const on = api.toggleSave(el.dataset.id); patchIg(el.dataset.id); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
+  igsave: el => { const on = api.toggleSave(el.dataset.id); patchIg(el.dataset.id); if (on) $(`.ig[data-pid="${el.dataset.id}"] [data-act=igsave]`)?.classList.add('pop'); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
   fqgo: el => { remember(el.dataset.q); location.hash = '#/search?q=' + encodeURIComponent(el.dataset.q); },
   fqdel: el => { const pr = api.prefs(); pr.recent = (pr.recent || []).filter(x => x !== el.dataset.q); save(); $('#fres').innerHTML = searchBody(''); },
   fqclearall: () => { api.prefs().recent = []; save(); $('#fres').innerHTML = searchBody(''); },
@@ -2724,7 +2807,7 @@ const A = {
   going: el => {
     const e = api.event(el.dataset.id), on = api.toggleGoing(e.id);
     toast(on ? `You're going to ${e.title}` : 'Removed from your Afters', on ? 'check' : '');
-    if (ui.live) { const b = el; b.className = `btn ${on ? 'gl' : 'w'} sm`; b.innerHTML = on ? icon('check', 15, 2.6) + ' Going' : "I'm going"; updateBadges(); } else render();
+    if (ui.live) { const b = el; b.className = `btn ${on ? 'gl' : 'w'} sm swap`; b.innerHTML = on ? icon('check', 15, 2.6) + ' Going' : "I'm going"; updateBadges(); } else render();
   },
   goinglist: el => openGoingList(el.dataset.id),
   connlist: el => openConnList(el.dataset.uid),
@@ -2778,7 +2861,7 @@ document.addEventListener('click', e => {
     const now = performance.now(), pid = dbl.dataset.pid || dbl.dataset.dbl;
     if (fyTap.el === dbl && now - fyTap.t < 300) {
       fyTap = {t: 0, el: null}; clearTimeout(fyTap.tm);
-      if (!api.sparked(pid)) { api.toggleSpark(pid); patchPost(pid); patchIg(pid); }
+      if (!api.sparked(pid)) { api.toggleSpark(pid); patchPost(pid); patchIg(pid); requestAnimationFrame(() => $$(`[data-pp="${pid}"][data-k=spark], .ig[data-pid="${pid}"] [data-act=igspark]`).forEach(b => b.classList.add('pop'))); }
       const r = dbl.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top, dbl);
       return;
     }

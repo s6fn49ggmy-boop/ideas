@@ -168,7 +168,7 @@ function patchPost(id) {
 }
 function patchUser(id) {
   const u = api.user(id);
-  for (const el of $$(`[data-cn="${id}"]`)) { const t = document.createElement('div'); t.innerHTML = connectBtn(u, el.dataset.v) || '<span></span>'; el.replaceWith(t.firstElementChild); }
+  for (const el of $$(`[data-cn="${id}"]`)) { const t = document.createElement('div'); t.innerHTML = connectBtn(u, el.dataset.v) || '<span></span>'; const n = t.firstElementChild; if (n.outerHTML !== el.outerHTML) n.classList.add('swap'); el.replaceWith(n); }
 }
 
 // ---------- UI state ----------
@@ -267,7 +267,7 @@ function searchBody(q) {
   if (!res.length) return empty('search', `No posts for “${esc(q)}”`, 'Try a world, a place or a name.');
   return `<div class="lbl" style="padding-top:2px">${res.length} post${res.length > 1 ? 's' : ''}</div><div class="rgrid">${res.map((p, i) => {
     const u = api.user(p.author), img = src(p.image);
-    return `<a class="rt ${img ? '' : 'text'}" href="#/watch?q=${encodeURIComponent(q)}&i=${i}">${img ? `<img src="${img}" alt="" loading="lazy">` : `<p>${esc(p.text)}</p>`}
+    return `<a class="rtile ${img ? '' : 'text'}" href="#/watch?q=${encodeURIComponent(q)}&i=${i}">${img ? `<img src="${img}" alt="" loading="lazy">` : `<p>${esc(p.text)}</p>`}
       <span class="ft">${av(u, 18)}<span class="nm">${esc(first(u))}</span><span class="sp">${icon('mSpark', 13, 2)}${fmtN(api.sparkCount(p))}</span></span></a>`;
   }).join('')}</div>`;
 }
@@ -289,6 +289,15 @@ function setupFY(key = 'fy', start = 0) {
   ui.scroll ||= {};
   sc.scrollTop = ui.scroll[key] ?? (key === 'fy' ? ui.fyScroll : start * sc.clientHeight);
   sc.addEventListener('scroll', () => { ui.scroll[key] = sc.scrollTop; if (key === 'fy') ui.fyScroll = sc.scrollTop; }, {passive: true});
+  // Mouse wheel / trackpad: one smooth page per gesture instead of jittery snapping.
+  let lockUntil = 0;
+  sc.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) < 3 || e.ctrlKey) return;
+    e.preventDefault(); const now = performance.now();
+    if (now < lockUntil) { lockUntil = Math.max(lockUntil, now + 160); return; } // still the same gesture / momentum
+    lockUntil = now + 650;
+    sc.scrollTo({top: (Math.round(sc.scrollTop / sc.clientHeight) + Math.sign(e.deltaY)) * sc.clientHeight, behavior: 'smooth'});
+  }, {passive: false});
   fyObs?.disconnect(); fyAct = null;
   fyObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio >= .6) fyActivate(e.target); }), {root: sc, threshold: [.6]});
   $$('.slide', sc).forEach(s => fyObs.observe(s));
@@ -901,6 +910,8 @@ function render() {
   const prevTab = TABS.indexOf((ui.lastRoute.split('?')[0].split('/')[1]) || ''), nextTab = TABS.indexOf(r.p[0]);
   app.innerHTML = v.html + (v.nonav || !api.me() ? '' : nav(r));
   if (prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab) { const el = swTarget(); el?.classList.add(nextTab > prevTab ? 'in-r' : 'in-l'); }
+  else if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) $('#app > .page, #app > .chat')?.classList.add('pg-in');
+  if (r.p[0] !== (ui.lastRoute.split('?')[0].split('/')[1] || '')) $('.nav a.on')?.classList.add('bump');
   ui.live = !!v.live; ui.chat = !!v.chat;
   if (!v.live) setAmb(v.amb || '');
   if (same && !v.live) scrollTo(0, y); else if (!same) scrollTo(0, 0);
@@ -1245,7 +1256,7 @@ const A = {
     if ($('#replies') && !el.dataset.pp) $('#replies').innerHTML = repliesHTML(route().p[1]);
     const sh = $('#cmts'); if (sh && !el.dataset.pp) sh.innerHTML = repliesHTML($('.sheet[data-comments]').dataset.comments);
   },
-  save: el => { const on = api.toggleSave(el.dataset.id); patchPost(el.dataset.id); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
+  save: el => { const on = api.toggleSave(el.dataset.id); patchPost(el.dataset.id); if (on) requestAnimationFrame(() => $$(`[data-pp="${el.dataset.id}"][data-k=save]`).forEach(b => b.classList.add('pop'))); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
   comments: el => openComments(el.dataset.id),
   why: el => openWhy(el.dataset.id),
   expand: el => { el.classList.toggle('open'); el.closest('.slide')?.classList.toggle('expanded', el.classList.contains('open')); },
@@ -1284,7 +1295,7 @@ const A = {
   tf: el => { ui.threadsF = el.dataset.f; render(); },
   tqclear: () => { ui.threadsQ = ''; render(); $('#tq')?.focus(); },
   igspark: el => { const on = api.toggleSpark(el.dataset.id); patchIg(el.dataset.id); if (on) $(`.ig[data-pid="${el.dataset.id}"] [data-act=igspark]`)?.classList.add('pop'); },
-  igsave: el => { const on = api.toggleSave(el.dataset.id); patchIg(el.dataset.id); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
+  igsave: el => { const on = api.toggleSave(el.dataset.id); patchIg(el.dataset.id); if (on) $(`.ig[data-pid="${el.dataset.id}"] [data-act=igsave]`)?.classList.add('pop'); toast(on ? 'Saved' : 'Removed from saved', on ? 'check' : ''); },
   fqgo: el => { remember(el.dataset.q); location.hash = '#/search?q=' + encodeURIComponent(el.dataset.q); },
   fqdel: el => { const pr = api.prefs(); pr.recent = (pr.recent || []).filter(x => x !== el.dataset.q); save(); $('#fres').innerHTML = searchBody(''); },
   fqclearall: () => { api.prefs().recent = []; save(); $('#fres').innerHTML = searchBody(''); },
@@ -1300,7 +1311,7 @@ const A = {
   going: el => {
     const e = api.event(el.dataset.id), on = api.toggleGoing(e.id);
     toast(on ? `You're going to ${e.title}` : 'Removed from your Afters', on ? 'check' : '');
-    if (ui.live) { const b = el; b.className = `btn ${on ? 'gl' : 'w'} sm`; b.innerHTML = on ? icon('check', 15, 2.6) + ' Going' : "I'm going"; updateBadges(); } else render();
+    if (ui.live) { const b = el; b.className = `btn ${on ? 'gl' : 'w'} sm swap`; b.innerHTML = on ? icon('check', 15, 2.6) + ' Going' : "I'm going"; updateBadges(); } else render();
   },
   goinglist: el => openGoingList(el.dataset.id),
   connlist: el => openConnList(el.dataset.uid),
@@ -1354,7 +1365,7 @@ document.addEventListener('click', e => {
     const now = performance.now(), pid = dbl.dataset.pid || dbl.dataset.dbl;
     if (fyTap.el === dbl && now - fyTap.t < 300) {
       fyTap = {t: 0, el: null}; clearTimeout(fyTap.tm);
-      if (!api.sparked(pid)) { api.toggleSpark(pid); patchPost(pid); patchIg(pid); }
+      if (!api.sparked(pid)) { api.toggleSpark(pid); patchPost(pid); patchIg(pid); requestAnimationFrame(() => $$(`[data-pp="${pid}"][data-k=spark], .ig[data-pid="${pid}"] [data-act=igspark]`).forEach(b => b.classList.add('pop'))); }
       const r = dbl.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top, dbl);
       return;
     }

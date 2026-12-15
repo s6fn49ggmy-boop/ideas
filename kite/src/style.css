@@ -561,13 +561,13 @@ svg{flex:none}
 .srow2 .rk{width:20px;text-align:center;font-weight:800;color:var(--gold)}
 .lnk{color:var(--mute);font-size:14px;font-weight:600}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 3px}
-.rt{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--s2);display:block}
-.rt img{width:100%;height:100%;object-fit:cover}
-.rt.text{padding:14px;background:linear-gradient(160deg,#1d1d24,#111116)}
-.rt.text p{margin:0;font-size:14.5px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.rt .ft{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:26px 9px 8px;font-size:12px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
-.rt .ft .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rt .ft .sp{display:flex;align-items:center;gap:3px}
+.rtile{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--s2);display:block}
+.rtile img{width:100%;height:100%;object-fit:cover}
+.rtile.text{padding:14px;background:linear-gradient(160deg,#1d1d24,#111116)}
+.rtile.text p{margin:0;font-size:14.5px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.rtile .ft{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:26px 9px 8px;font-size:12px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.rtile .ft .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtile .ft .sp{display:flex;align-items:center;gap:3px}
 .top.over.wt{gap:8px}
 .qpill{flex:1;display:flex;align-items:center;gap:8px;height:38px;border-radius:12px;padding:0 14px;font-size:14.5px;font-weight:600;color:#fff;min-width:0}
 .qpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -602,3 +602,67 @@ svg{flex:none}
 .ig header .ib.s{background:none;box-shadow:none;width:36px;height:36px}
 .igt{margin:0 12px;padding:22px 20px;border-radius:22px;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--wc) 30%,transparent),transparent 65%),linear-gradient(160deg,#18181d,#111115);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);min-height:150px;display:flex;align-items:center}
 .igt p{font-size:18px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+
+/* ---------- bottom bar: flush to the screen edge ---------- */
+:root{--nav:54px}
+.nav{left:0;right:0;transform:none;margin:0 auto;bottom:0;width:100%;max-width:var(--col);height:calc(var(--nav) + var(--sab));padding:0 4px var(--sab);border-radius:0;
+  background:#060607;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 .5px 0 rgba(255,255,255,.1)}
+.nav a,.nav button{height:var(--nav);gap:3px;font-size:10px;font-weight:600;border-radius:0}
+.nav a svg{width:23px;height:23px}
+.nav .plus{flex:0 0 46px;height:32px;border-radius:10px;margin:0 8px;box-shadow:none}
+.nav .plus svg{width:20px;height:20px;transition:transform .25s cubic-bezier(.3,.7,.4,1.4)}
+.nav .plus:active svg{transform:rotate(90deg)}
+.nav .badge{top:4px}
+
+/* For You sits above the bar, like TikTok */
+.fy{bottom:calc(var(--nav) + var(--sab))}
+.slide{height:100%}
+.rail{bottom:26px}
+.info{bottom:20px}
+.prog{left:0;right:0;bottom:0;border-radius:0;height:2px}
+.slide .bgblur{filter:brightness(.6) saturate(130%);transform:scale(1.05)}
+
+/* smoother scrolling */
+.fy{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.slide{contain:layout paint;content-visibility:auto;contain-intrinsic-size:auto 800px}
+.slide .bg{will-change:transform;transform:translateZ(0)}
+html{scroll-behavior:auto}
+.page{-webkit-overflow-scrolling:touch}
+
+/* ---------- button animations ---------- */
+.btn,.chip,.ib,.iga button,.rail .ra,.nav a,.nav button,.act,.clink,.seg button,.st,.tabs3 a,.qpill,.srow2,.setrow,.addr{transition:transform .18s cubic-bezier(.3,.7,.4,1.5),background-color .2s,color .2s,opacity .2s,box-shadow .2s}
+.btn:active,.chip:active,.ib:active,.act:active,.clink:active,.seg button:active,.qpill:active{transform:scale(.93)}
+.nav a:active svg,.rail .ra:active .ic{transform:scale(.86)}
+.nav a svg,.rail .ra .ic{transition:transform .18s cubic-bezier(.3,.7,.4,1.5)}
+.st:active,.srow2:active,.setrow:active{transform:scale(.97)}
+.card,.acard,.pcard,.tile,.rtile,.lcard,.conv,.rowu,.ac2,.wcard,.igt,.igm,.notif,.after-mini,.reqbanner,.actrow{transition:transform .2s cubic-bezier(.3,.7,.4,1.3)}
+.acard:active,.pcard:active,.tile:active,.rtile:active,.lcard:active,.ac2:active,.wcard:active,.after-mini:active,.reqbanner:active,.actrow:active{transform:scale(.975)}
+.conv:active,.rowu:active,.notif:active{transform:scale(.985)}
+@media (hover:hover){.btn:hover{filter:brightness(1.08)}.chip:hover{background-color:rgba(255,255,255,.1)}.chip.on:hover{background-color:#fff}}
+
+/* spark: pop + ring */
+.pop .ic,.iga button.pop{position:relative}
+.spark.pop .ic::after,.iga button.pop::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid var(--gold);animation:ring .5s ease-out forwards;pointer-events:none}
+@keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.act.spark.pop .ic svg{animation:pop .45s ease}
+/* save: bounce */
+[data-k=save].pop .ic svg,.iga button[data-act=igsave].pop svg{animation:savepop .4s cubic-bezier(.3,.7,.4,1.6)}
+@keyframes savepop{0%{transform:scale(.6) translateY(4px)}60%{transform:scale(1.2) translateY(-2px)}100%{transform:none}}
+.iga button.pop::after{border-color:currentColor}
+/* nav: bounce the tab you just opened */
+.nav a.bump svg{animation:navpop .4s cubic-bezier(.3,.7,.4,1.6)}
+@keyframes navpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
+/* state swaps (Connect → Requested, I'm going → Going) */
+.swap{animation:swapin .32s cubic-bezier(.3,.7,.4,1.4)}
+@keyframes swapin{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+/* chips & segmented control ease between states */
+.chip{transition:transform .18s cubic-bezier(.3,.7,.4,1.5),background-color .22s,color .22s,box-shadow .22s}
+/* page enter */
+.pg-in{animation:pgin .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}}
+/* list items fade up when a page opens */
+.pg-in .ig,.pg-in .card,.pg-in .conv,.pg-in .lcard{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+.pg-in .ig:nth-child(2),.pg-in .card:nth-of-type(2),.pg-in .conv:nth-of-type(2){animation-delay:.04s}
+.pg-in .ig:nth-child(3),.pg-in .card:nth-of-type(3),.pg-in .conv:nth-of-type(3){animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
