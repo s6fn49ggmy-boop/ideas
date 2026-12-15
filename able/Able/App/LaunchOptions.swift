@@ -38,9 +38,44 @@ extension AbleStore {
         }
         if arguments.contains("-surface") { isSurfaceOpen = true }
         if arguments.contains("-handsfree") { isHandsFreeOpen = true }
+        if arguments.contains("-autoDemo") { await runAutoDemo() }
         if arguments.contains("-focus"), case .startFocus(let minutes, let title)? = briefing?.primary?.action {
             startFocus(minutes: minutes, title: title)
         }
+    }
+
+    /// `-autoDemo`: the app walks itself through the demo flow, for recording.
+    func runAutoDemo() async {
+        func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+        func animate(_ change: () -> Void) { withAnimation(.ableSurface) { change() } }
+
+        await wait(4.5)                                   // intro, then Today
+        animate { selectedTab = .insights }
+        await wait(3.5)
+        animate { selectedTab = .chat }
+        await wait(1.2)
+        await ask("What have you learned about me?")
+        await wait(4)
+        animate { selectedTab = .today }                  // nudge arrives on return
+        await wait(4)
+        animate { isNudgeExpanded = true }
+        await wait(4.5)
+        if let action = suggestion?.action { animate { perform(action) } }
+        await wait(6)
+        animate { isFocusMinimized = true }
+        await wait(3)
+        animate { isFocusMinimized = false }
+        await wait(2.5)
+        animate { endFocus() }
+        await wait(3.5)
+        animate { completedFocus = nil }
+        await wait(1.5)
+        openSurface()
+        await wait(3.5)
+        animate { isSurfaceOpen = false; isHandsFreeOpen = true }
+        await wait(4)
+        animate { isHandsFreeOpen = false; selectedTab = .you }
+        await wait(4)
     }
 
     nonisolated static var launchShowsWhy: Bool { ProcessInfo.processInfo.arguments.contains("-why") }

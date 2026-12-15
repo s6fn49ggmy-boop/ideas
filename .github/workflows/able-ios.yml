@@ -46,6 +46,38 @@ jobs:
           name: Able-ipa
           path: able/Able.ipa
 
+      - name: Demo video
+        run: |
+          set -e
+          cd able
+          APP="$PWD/build/Debug-iphonesimulator/Able.app"
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(r[-1]['identifier'])")
+          TYPES=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; print('\n'.join(d['name'] for d in json.load(sys.stdin)['devicetypes']))")
+          DEV=""; for n in "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 17"; do echo "$TYPES" | grep -qx "$n" && DEV="$n" && break; done
+          UDID=$(xcrun simctl create able-demo "$DEV" "$RUNTIME")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl status_bar "$UDID" override --time "17:38" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" "$APP"
+          # Warm-up launch so the first frame isn't a cold start.
+          xcrun simctl launch "$UDID" com.example.able -skipIntro >/dev/null; sleep 5; xcrun simctl terminate "$UDID" com.example.able
+          mkdir -p video
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force video/able-demo.mp4 &
+          REC=$!
+          sleep 2
+          xcrun simctl launch "$UDID" com.example.able -autoDemo -noMic >/dev/null
+          sleep 78
+          kill -INT $REC; wait $REC || true
+          ls -la video
+          xcrun simctl shutdown "$UDID"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Able-demo-video
+          path: able/video
+          if-no-files-found: warn
+
       - name: Screenshots
         run: |
           set -e
