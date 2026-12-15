@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Able prototype</title>
+<meta name="claude:search" content="An interactive, tappable prototype of Able, a quiet personal AI for iPhone, shown in a phone frame on wide screens and full screen on phones. You can explore its Today, Insights, Chat and You screens, receive a proactive nudge, start a focus session around a glowing orb, and try hands-free voice mode. It resembles an iOS app demo or clickable mock-up, with simulated data for a fictional user.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--ink:light-dark(#111114,#f5f5f7);--sub:light-dark(#6e6e73,#9a9aa1);--faint:light-dark(#a1a1a6,#636368);--card:light-dark(rgba(255,255,255,.78),rgba(30,30,33,.78));--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--fill:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));--glass:light-dark(rgba(255,255,255,.62),rgba(40,40,46,.58));--accent:#6b7aff;--blue:#5c8fff;--violet:#8f6dff;--stage:light-dark(#dcdce3,#0b0b10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.aside{max-width:300px;color:var(--sub);font-size:15px}
+.aside h1{font-size:40px;line-height:1.05;color:var(--ink);margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+.aside p{margin:0 0 12px}
+.aside ol{padding-left:20px;margin:8px 0 0}
+#phone{position:relative;width:390px;height:min(844px,calc(100vh - 32px));border-radius:54px;background:var(--bg);overflow:hidden;box-shadow:0 0 0 11px light-dark(#1c1c1e,#2a2a2e),0 0 0 12px light-dark(#3a3a3c,#48484c),0 40px 80px rgba(0,0,0,.35);isolation:isolate}
+
+.sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 42px;font-weight:600;font-size:16px;z-index:40;pointer-events:none}
+.sbar span:last-child{letter-spacing:2px;font-size:12px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:36px;border-radius:20px;background:#000;z-index:41}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:calc(66px + env(safe-area-inset-top,0px)) 20px 120px;scrollbar-width:none}
+@media(max-width:760px){.screen{padding-top:calc(20px + env(safe-area-inset-top,0px))}}
+.screen::-webkit-scrollbar{display:none}
+.wash{position:absolute;inset:0 0 auto;height:420px;pointer-events:none;z-index:-1;background:radial-gradient(60% 60% at 85% 0%,color-mix(in srgb,var(--blue) 22%,transparent),transparent 70%),radial-gradient(50% 50% at 15% 0%,color-mix(in srgb,var(--violet) 16%,transparent),transparent 70%)}
+.hdr{display:flex;gap:12px;align-items:flex-start;margin-bottom:26px}
+.hdr>div{flex:1}
+.eyebrow{font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.02em}
+.hdr h1{font-size:32px;line-height:1.08;margin:4px 0 6px;font-weight:700;letter-spacing:-.02em}
+.hdr p{margin:0;color:var(--sub);font-size:19px;line-height:1.3}
+.card{background:var(--card);border:.5px solid var(--line);border-radius:26px;padding:20px;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+.stack{display:grid;gap:12px}
+.sec{margin-top:28px}
+.sec>.eyebrow{display:block;margin:0 4px 10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h2{font-size:22px;line-height:1.2;margin:0;font-weight:650;letter-spacing:-.01em}
+h3{font-size:19px;line-height:1.25;margin:0;font-weight:620}
+.big{font-size:34px;font-weight:550;background:linear-gradient(120deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:2px;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+.sub{color:var(--sub);font-size:15px;line-height:1.4}
+.note{display:flex;gap:10px;margin:14px 0 16px;align-items:flex-start}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;font-weight:600;font-size:16px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--accent);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent);width:100%}
+.btn.gl{background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-weight:550;font-size:15px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mini{min-height:36px;padding:0 14px;font-size:14px}
+.cc{text-align:left;display:flex;flex-direction:column;gap:8px;height:100%}
+.cc .v{font-size:22px;font-weight:600;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+.prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.prog div+div{border-left:.5px solid var(--line);padding-left:14px}
+.prog b{display:block;font-size:20px;font-weight:600;font-family:ui-rounded,-apple-system,system-ui,sans-serif;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px;background:var(--fill)}
+.badge.pattern{color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+.badge.hypothesis{color:var(--violet);background:color-mix(in srgb,var(--violet) 8%,transparent);outline:1px dashed color-mix(in srgb,var(--violet) 60%,transparent);outline-offset:-1px}
+.why{background:var(--fill);border-radius:18px;padding:14px;margin-top:14px;font-size:14px}
+.why ul{margin:8px 0;padding-left:18px;color:var(--sub)}
+.why small{color:var(--faint);display:block;margin-top:6px;font-size:13px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin:18px 0}
+.seg button{flex:1;padding:7px 2px;border-radius:8px;font-size:13px;font-weight:500;min-height:32px}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.legend{display:grid;gap:10px;font-size:14px;color:var(--sub)}
+.legend div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:baseline}
+.bars{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:14px}
+.bars i{flex:1;border-radius:3px;background:var(--fill);min-height:4px}
+.bars i.on,.hb i.on{background:linear-gradient(var(--violet),var(--blue))}
+.axis{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:6px}
+.hb{margin-top:12px;display:grid;gap:10px;font-size:13px;color:var(--sub)}
+.hb span{display:flex;justify-content:space-between}
+.hb b{color:var(--ink)}
+.hb em{display:block;height:6px;border-radius:3px;background:var(--fill);margin-top:5px;overflow:hidden}
+.hb i{display:block;height:100%;border-radius:3px;background:var(--faint)}
+.rows .r{display:flex;gap:14px;align-items:center;padding:11px 0;width:100%;text-align:left}
+.rows .r+.r{border-top:.5px solid var(--line)}
+.r .ic{width:28px;height:28px;border-radius:9px;background:var(--fill);display:grid;place-items:center;flex:none;font-size:13px;color:var(--sub)}
+.r .t{flex:1}
+.r .t small{display:block;color:var(--sub);font-size:13px;margin-top:1px}
+.r .vv{color:var(--sub);font-size:14px}
+.chev::after{content:"›";color:var(--faint);font-size:22px;line-height:1;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 12px;border-radius:16px;background:var(--fill);border:.5px solid var(--line);font-size:14px}
+.tog{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.tog[aria-checked=true]{background:#34c759}.tog[aria-checked=true]::after{transform:translateX(20px)}
+.red{color:#ff3b30}
+/* tab bar */
+#tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:5px;border-radius:32px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:20}
+#tabs button{width:78px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--sub)}
+#tabs button svg{width:22px;height:22px}
+#tabs button[aria-current=page]{color:var(--accent);background:var(--fill)}
+@media(max-width:380px){#tabs button{width:70px}}
+/* orb */
+.ow{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s)}
+.orb{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 38% 32%,#a3b0ff 0,#5d5cf6 48%,#221c6c 100%);box-shadow:inset 0 0 0 max(.6px,calc(var(--s)*.022)) rgba(255,255,255,.35),inset 0 calc(var(--s)*-.1) calc(var(--s)*.2) rgba(30,20,100,.55);animation:breathe 4.5s ease-in-out infinite}
+.ow::before{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(143,109,255,.45) 0,rgba(92,143,255,.18) 38%,transparent 66%);z-index:-1;animation:halo 5s ease-in-out infinite}
+.orb i,.orb b{position:absolute;border-radius:50%}
+.orb i{width:60%;height:60%;left:12%;top:14%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%);animation:d1 7s ease-in-out infinite}
+.orb b{width:70%;height:70%;left:30%;top:30%;background:radial-gradient(circle,rgba(200,150,255,.8),rgba(200,150,255,0) 65%);animation:d2 9s ease-in-out infinite}
+.orb em{position:absolute;left:24%;top:9%;width:42%;height:24%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0))}
+.ow.thinking .orb i{animation-duration:1.6s}.ow.thinking .orb b{animation-duration:2.2s}
+.ow.insight::before{background:radial-gradient(circle,rgba(143,109,255,.7) 0,rgba(92,143,255,.3) 40%,transparent 66%)}
+.ow.nudge::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(214,222,255,.85);animation:ring 1.9s ease-out infinite}
+.ow.listening .orb{animation:listen 1.6s ease-in-out infinite}
+.ow.paused{filter:grayscale(.9);opacity:.55}.ow.paused .orb,.ow.paused .orb i,.ow.paused .orb b,.ow.paused::before{animation:none}
+@keyframes breathe{50%{transform:scale(1.035)}}
+@keyframes halo{50%{transform:scale(1.08)}}
+@keyframes d1{25%{transform:translate(28%,12%)}50%{transform:translate(18%,38%)}75%{transform:translate(-6%,20%)}}
+@keyframes d2{33%{transform:translate(-38%,-14%)}66%{transform:translate(-14%,-40%)}}
+@keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(1.8);opacity:0}}
+@keyframes listen{50%{transform:scale(1.12)}}
+.orbbtn{padding:8px;margin:-8px -8px 0 0;border-radius:50%;transition:transform .15s}
+.orbbtn:active{transform:scale(.88)}
+/* overlays */
+#ov>*{position:absolute;z-index:30}
+.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+.fade{animation:fade .4s ease}
+@keyframes fade{from{opacity:0}}
+.nudge{left:10px;right:10px;top:calc(58px + env(safe-area-inset-top,0px));background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);border-radius:30px;box-shadow:0 14px 40px color-mix(in srgb,var(--violet) 22%,transparent);view-transition-name:nudge}
+@media(max-width:760px){.nudge{top:calc(8px + env(safe-area-inset-top,0px))}}
+.nudge.c{right:auto;max-width:calc(100% - 20px)}
+.nudge .line{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 12px;font-weight:550;font-size:15px;text-align:left;width:100%}
+.nudge .ex{padding:20px}
+.nudge .msg{font-size:20px;font-weight:500;line-height:1.3;white-space:pre-line;margin:16px 0 10px}
+.able-orb{view-transition-name:able-orb}
+.scrim{inset:0;background:rgba(0,0,0,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.surface{left:10px;right:10px;top:calc(58px + env(safe-area-inset-top,0px));padding:22px;border-radius:34px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7)}
+.dark{inset:0;background:radial-gradient(70% 45% at 50% 42%,rgba(143,109,255,.3),rgba(92,143,255,.08) 55%,transparent 80%),#05050c;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;color-scheme:dark}
+.dark .sub{color:rgba(255,255,255,.55)}
+.dark .btn.gl{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12)}
+.ringwrap{position:relative;width:250px;height:250px;display:grid;place-items:center;margin:auto 0 0}
+.ringwrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer{font-size:60px;font-weight:250;font-variant-numeric:tabular-nums;margin-top:30px;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+.pill{top:calc(60px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 16px 8px 9px;border-radius:24px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);font-weight:550;font-size:15px;white-space:nowrap}
+.pill span{color:var(--sub);font-variant-numeric:tabular-nums}
+.center{inset:0;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.25)}
+.dlg{background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border-radius:34px;padding:24px;text-align:center;max-width:340px;width:100%;display:grid;gap:14px;justify-items:center}
+.sheet{inset:auto 0 0;top:48px;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);overflow-y:auto;padding:16px 20px calc(30px + env(safe-area-inset-bottom,0px));animation:up .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--faint);opacity:.5;margin:0 auto 10px}
+.sheet .x{position:sticky;top:0;float:right;width:34px;height:34px;border-radius:17px;background:var(--fill);font-size:15px;z-index:2}
+.toast{left:50%;bottom:110px;transform:translateX(-50%);padding:11px 16px;border-radius:22px;background:var(--glass);border:.5px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-weight:550;font-size:15px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+/* chat */
+.msgs{display:grid;gap:24px}
+.um{justify-self:end;max-width:82%;padding:10px 15px;border-radius:20px;background:var(--fill);border:.5px solid var(--line)}
+.am{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px}
+.am p{margin:0;white-space:pre-line;line-height:1.5}
+.am small{display:block;color:var(--faint);font-size:13px;margin-top:10px}
+.prompts{display:grid;gap:10px;margin-top:26px}
+.prompts button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:14px 16px;border-radius:18px;background:var(--card);border:.5px solid var(--line);font-size:15px;min-height:48px}
+.prompts button::after{content:"↗";color:var(--faint);font-size:13px;margin-left:8px}
+.composer{position:absolute;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:19}
+.composer input{flex:1;min-height:48px;border-radius:24px;border:.5px solid var(--line);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:0 18px;font-size:16px}
+.composer button{width:48px;height:48px;border-radius:24px;background:var(--accent);color:#fff;font-size:20px;font-weight:600}
+.composer button:disabled{opacity:.4}
+.pulse{animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+/* intro */
+.intro{inset:0;background:var(--bg);display:grid;place-items:center;text-align:center;z-index:50!important}
+.intro .t{font-size:40px;font-weight:600;letter-spacing:.02em;margin-top:28px;animation:rise 1s .9s both}
+.intro .s{color:var(--sub);animation:rise 1s 1.1s both}
+.intro .ow{animation:pop 1.2s .2s both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+/* presence demo */
+.mini-phone{position:relative;width:200px;aspect-ratio:9/19.5;border-radius:32px;margin:6px auto 16px;overflow:hidden;border:5px solid light-dark(#1c1c1e,#3a3a3c);background:#0d0f18}
+.mini-phone .vid{position:absolute;inset:0;background:radial-gradient(60% 40% at 40% 35%,rgba(255,150,90,.55),transparent 70%),radial-gradient(60% 40% at 70% 20%,rgba(80,130,255,.45),transparent 70%),linear-gradient(#0d1220,#2a1a34)}
+.mini-phone .feed{position:absolute;inset:0;background:light-dark(#fff,#111);padding:34px 8px;display:grid;gap:8px;align-content:start}
+.mini-phone .feed i{display:block;height:120px;border-radius:12px;background:linear-gradient(135deg,#f2bc99,#d8808c)}
+.mini-phone .feed i:nth-child(2){background:linear-gradient(135deg,#8cbfd8,#6680bf)}
+.mini-phone .dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.mini-phone .lay{position:absolute;left:6px;right:6px;top:28px;font-size:12px;z-index:2}
+.mini-phone .isl{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:56px;height:16px;border-radius:9px;background:#000;z-index:3}
+.dashed{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);border:1px dashed var(--faint);border-radius:12px;padding:4px 10px}
+.mic{width:76px;height:76px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 30px rgba(107,122,255,.5)}
+.mic.on{background:#ff3b30;box-shadow:0 8px 30px rgba(255,59,48,.5)}
+.mic svg{width:30px;height:30px}
+@media(max-width:760px){body{display:block;background:var(--bg)}.aside{display:none}#phone{width:100%;height:100%;border-radius:0;box-shadow:none}.sbar,.island{display:none}.pill{top:calc(8px + env(safe-area-inset-top,0px))}}
+.nudge .btn.gl{white-space:nowrap;flex:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+</style>
+</head>
+<body>
+<div class="aside">
+<h1>Able</h1>
+<p>A personal AI that learns how you live, and only speaks when it has something worth saying.</p>
+<p>Interactive prototype with simulated data for a fictional user. Try this:</p>
+<ol><li>Look at Today, then open Insights and tap Why?</li><li>In Chat, ask “What have you learned about me?”</li><li>Go back to Today and wait a moment</li><li>Tap the nudge, then Start Focus</li><li>Tap the orb, then Talk hands-free</li></ol>
+<p>More in You › Prototype: other moments of the day, and presence modes.</p>
+</div>
+<div id="phone">
+<div class="wash"></div>
+<div class="sbar"><span id="clock">17:38</span><span>●●● ◔</span></div><div class="island"></div>
+<main id="scr" class="screen"></main>
+<nav id="tabs" aria-label="Sections"></nav>
+<div id="ov"></div>
+</div>
+<script>
+{
+const D = {"insights":[{"action":{"label":"Protect 45 min","minutes":45,"title":"Deep work","type":"focus"},"chart":{"hi":11,"lo":9,"start":7,"type":"hourly","values":[0.2,0.45,0.82,0.95,0.88,0.5,0.32,0.3,0.38,0.42,0.62,0.55,0.4,0.3,0.18,0.1]},"confidence":0.82,"description":"Sessions in this window run nearly twice as long, and you rarely abandon them.","id":"insight-productive-hours","level":"pattern","points":["Morning sessions averaged 48 min. Afternoon sessions averaged 26 min.","2 of 9 morning sessions ended early, compared with 6 of 9 later in the day.","Mostly weekends and school holidays."],"sources":["Focus sessions","Screen Time categories"],"summary":"Based on 18 sessions over the last 3 weeks.","title":"You're most productive between 9:00 and 12:00.","type":"Productivity"},{"action":null,"chart":{"bars":[{"display":"41m","em":true,"label":"Training days","value":41},{"display":"74m","em":false,"label":"Other days","value":74}],"type":"comparison"},"confidence":0.77,"description":"About 33 minutes less, on average.","id":"insight-training-social","level":"pattern","points":["41 min average on training days.","74 min average on other days."],"sources":["Screen Time categories","Calendar"],"summary":"Based on 8 training days and 20 other days over 4 weeks.","title":"You use social media less on training days.","type":"Social media"},{"action":null,"chart":null,"confidence":1,"description":"Mostly short visits. 5 of them were after 15:30.","id":"insight-instagram-today","level":"observed","points":["Longest visit: 14 minutes, from 17:24.","Total today: 37 minutes."],"sources":["Screen Time categories"],"summary":"Counted today from Screen Time categories.","title":"You opened Instagram 8 times today.","type":"Social media"},{"action":null,"chart":{"labels":["M","T","W","T","F","M","T"],"type":"daily","values":[52,38,61,44,57,49,41]},"confidence":0.86,"description":"It's the first app you open on 11 of the last 15 school days.","id":"insight-after-school","level":"pattern","points":["Average of 46 minutes of social and short-form video between 15:30 and 17:00.","That's about 2.3× your average for any other 90-minute window."],"sources":["Screen Time categories"],"summary":"Based on 15 school days over the last 3 weeks.","title":"You often open Instagram after finishing school.","type":"Social media"},{"action":{"label":"Ask Able","question":"How could I make the switch after school easier?","type":"ask"},"chart":null,"confidence":0.55,"description":"Use tends to stop as soon as something with a clear start time begins. That might mean it's filling a gap rather than something you're choosing.","id":"insight-transition","level":"hypothesis","points":["This is a guess. Tell Able if it's wrong and it will stop using it."],"sources":["Screen Time categories","Calendar"],"summary":"Inferred from the after-school pattern and 9 days where use ended within 5 minutes of a planned activity.","title":"You may be using social media as a transition between school and your next activity.","type":"Balance"},{"action":{"label":"Protect 45 min","minutes":45,"title":"Able","type":"focus"},"chart":{"bars":[{"display":"78%","em":true,"label":"With a time block","value":78},{"display":"33%","em":false,"label":"Without","value":33}],"type":"comparison"},"confidence":0.8,"description":"Tasks with a set time get done more than twice as often.","id":"insight-time-blocks","level":"pattern","points":["18 of 23 tasks with a time block were done (78%).","6 of 18 tasks without one were done (33%)."],"sources":["Reminders","Calendar","Focus sessions"],"summary":"Based on 41 tasks over the last 5 weeks.","title":"You follow through when there's a time block.","type":"Productivity"},{"action":null,"chart":null,"confidence":0.69,"description":"Music, a few messages, then your phone goes quiet.","id":"insight-evening-routine","level":"pattern","points":["Median start of the wind-down: 21:38.","It started later on 4 evenings, and 3 of those were weekends."],"sources":["Screen Time categories","Spotify listening times"],"summary":"Based on 16 evenings over the last 3 weeks.","title":"You usually start your evening routine around 21:40.","type":"Routines"},{"action":{"label":"Open project","name":"Clothing","type":"project"},"chart":{"labels":["W1","W2","W3","W4"],"type":"daily","values":[1,2,1,3]},"confidence":1,"description":"Each visit is mostly supplier research. None have ended with a message to a supplier.","id":"insight-clothing-returns","level":"observed","points":["9 suppliers compared.","Last visit: 2 days ago, 21:05."],"sources":["Notes","Safari history categories"],"summary":"Counted from Notes and research sessions this month.","title":"You've returned to your clothing project 7 times this month.","type":"Projects"},{"action":{"label":"Ask Able","question":"What should I focus on this week?","type":"ask"},"chart":null,"confidence":0.58,"description":"Four projects started within a few weeks, and only one has a next step. That could be exploration, which is healthy, or a sign it's time to choose.","id":"insight-spread","level":"hypothesis","points":["Clothing, Content and two business ideas began within 9 days of each other.","Only Able currently has a clear next step."],"sources":["Notes","Your conversations with Able"],"summary":"Based on 4 projects started over the last 6 weeks.","title":"You might be spreading your attention across too many projects.","type":"Projects"}],"memories":[{"kind":"intention","kindLabel":"Something you said you want to do","source":"You told Able this morning","text":"Wants to work on the Able app tonight."},{"kind":"intention","kindLabel":"Something you said you want to do","source":"Notes · “Things to try”","text":"Wants to try cooking something new this week."},{"kind":"intention","kindLabel":"Something you said you want to do","source":"You told Able last week","text":"Wants to contact a clothing supplier about a first run of 50 pieces."},{"kind":"intention","kindLabel":"Something you said you want to do","source":"Notes · “Content ideas”","text":"Wants to record the first video for the content project."},{"kind":"fact","kindLabel":"About you","source":"Calendar","text":"Trains basketball on Tuesdays and Thursdays at 18:30."},{"kind":"fact","kindLabel":"About you","source":"You told Able","text":"In Year 12. School finishes at 15:30."},{"kind":"preference","kindLabel":"Preference","source":"Noticed from how you respond to suggestions","text":"Prefers short, specific next steps over long plans."},{"kind":"preference","kindLabel":"Preference","source":"You told Able","text":"Wants to travel somewhere new each summer."},{"kind":"observation","kindLabel":"Noticed","source":"Spotify listening times","text":"Usually listens to music while working on projects."}],"profile":{"goals":[{"detail":"Turn one idea into something real people pay for.","title":"Build a business"},{"detail":"Ship things, not just plan them.","title":"Build products"},{"detail":"Keep grades strong through Year 12.","title":"Study"},{"detail":"Twice a week, plus shooting on weekends.","title":"Train basketball"},{"detail":"Travel, cook, try things for the first time.","title":"Explore new experiences"},{"detail":"Design, cooking, and how businesses actually work.","title":"Learn new skills"}],"name":"Tom","preferences":["Travel","Adventure","Basketball","Fashion","Technology","Creativity"],"projects":[{"first":null,"learnings":["Your best sessions on Able have been 40–50 minutes long.","You've sketched the orb 6 times in Notes. The latest version is the simplest."],"name":"Able","nextStep":"Finish the proactive nudge flow","sessions":11,"status":"Active","summary":"A personal AI that learns how you live."},{"first":"message two of the suppliers you've shortlisted. It takes about 15 minutes.","learnings":["You've compared 9 suppliers. 3 offer minimum orders under 100 pieces.","Heavyweight cotton (400+ gsm) comes up in almost every note you've saved.","Two suppliers you bookmarked are in Portugal. Both list 3–4 week lead times.","You keep returning to muted colours: washed black, stone, olive.","You haven't contacted a supplier yet. That's the step that keeps getting skipped."],"name":"Clothing","nextStep":null,"sessions":7,"status":"Exploring","summary":"A small first run of your own pieces."},{"first":null,"learnings":["You've written 5 video ideas but recorded none yet."],"name":"Content","nextStep":"Record the first 30-second clip","sessions":2,"status":"Paused","summary":"Short videos about building things."},{"first":null,"learnings":["14 ideas saved. 10 of them are technology or product ideas.","You tend to research an idea intensely for 2–3 days, then move on."],"name":"Business ideas","nextStep":null,"sessions":9,"status":"Exploring","summary":"A running list. Mostly technology and products."}],"routines":[{"schedule":"Weekdays · 08:40–15:30","title":"School"},{"schedule":"Tue & Thu · 18:30","title":"Training"},{"schedule":"Most evenings · after dinner","title":"Study"},{"schedule":"Usually from 21:40","title":"Wind down"},{"schedule":"Around 23:00","title":"Sleep"}]},"scenarios":[{"activity":["25 min of music this morning.","18 min of social media this afternoon across 5 sessions.","14 min of social media this evening.","12 min of browsing & research this morning.","11 min of short-form video this afternoon."],"answerMeta":{"__unknown__":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"Help me plan tomorrow.":{"action":null,"basedOn":["Your routines","Calendar"],"followUps":["What should I focus on this week?"]},"How could I make the switch after school easier?":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"basedOn":["15 school days","Hypothesis · medium confidence"],"followUps":["Help me plan tomorrow."]},"How much have I been on social media?":{"action":null,"basedOn":["Today's app categories"],"followUps":["What habits have changed?"]},"Tell me about my clothing project":{"action":{"label":"Start Focus","minutes":25,"title":"Clothing","type":"focus"},"basedOn":["Notes","Research sessions"],"followUps":["What should I focus on this week?"]},"What could I cook tonight?":{"action":{"label":"Start Focus","minutes":45,"title":"Cooking","type":"focus"},"basedOn":["Something you told me","Calendar"],"followUps":["Help me plan tomorrow."]},"What do you know and store about me?":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"What habits have changed?":{"action":null,"basedOn":["4 weeks of app categories","Focus sessions"],"followUps":["How could I make the switch after school easier?","When am I most productive?"]},"What have I said I wanted to do but haven't done?":{"action":{"label":"Start Focus","minutes":15,"title":"Email suppliers","type":"focus"},"basedOn":["3 things you told me","Notes"],"followUps":["What should I focus on this week?"]},"What have you learned about me?":{"action":null,"basedOn":["5 weeks of tasks","4 projects","Things you've told me"],"followUps":["What should I focus on this week?","What have I said I wanted to do but haven't done?"]},"What should I focus on this week?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["4 projects","How you follow through"],"followUps":["Help me plan tomorrow."]},"When am I most productive?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["18 focus sessions","7 training days"],"followUps":["Help me plan tomorrow.","What habits have changed?"]},"When is training?":{"action":null,"basedOn":["Calendar","App categories"],"followUps":["When am I most productive?"]}},"answers":{"__unknown__":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","Help me plan tomorrow.":"Here's a shape for tomorrow:\n\n• 15:30 · School finishes. Take 20 minutes off. You will anyway, so plan for it.\n• 15:50 · Study, 40 minutes. Short and defined is when you follow through.\n• 17:15 · Able: finish the proactive nudge flow. 45 minutes.\n• 18:30 · Training.\n• 21:40 · Wind down.\n\nTwo focus blocks and nothing else scheduled. Want me to protect them?","How could I make the switch after school easier?":"This is a guess, so tell me if it's wrong: the scrolling after school looks less like something you're choosing and more like filling the gap until the next thing starts. It usually stops within 5 minutes of something with a set start time.\n\nSo the fix might not be less phone. It might be a clearer next thing. Try deciding what you'll do at 15:50 before you leave school. Even 20 minutes of study counts.","How much have I been on social media?":"Today so far: 43 minutes of social media and video. The biggest share was 18 min of social media this afternoon across 5 sessions.\n\nTraining days are usually lighter for you: 41 min average on training days.\n\nI'm not keeping score. I only mention it when it gets in the way of something you said you wanted to do.","Tell me about my clothing project":"Here's what you've built up on Clothing:\n\n• You've compared 9 suppliers. 3 offer minimum orders under 100 pieces.\n• Heavyweight cotton (400+ gsm) comes up in almost every note you've saved.\n• Two suppliers you bookmarked are in Portugal. Both list 3–4 week lead times.\n• You keep returning to muted colours: washed black, stone, olive.\n• You haven't contacted a supplier yet. That's the step that keeps getting skipped.\n\nIt doesn't have a next step yet. That's usually the thing that unlocks progress for you.","What could I cook tonight?":"Your next free evening is Friday, so this is a good one to actually do. You wrote it down 4 days ago, in your note “Things to try”.\n\nSomething with a clear finish suits you better than something open-ended. Pick one recipe that takes under 45 minutes, like a one-pan pasta, a stir-fry or smash burgers, and give yourself a time to be eating by.\n\nI'll stay quiet until then.","What do you know and store about me?":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","What habits have changed?":"A few things have shifted over the last month:\n\n• Phone use is down 11% on last week, mostly less short-form video.\n• 8 focus sessions this week, 6h 10m in total. Able got most of it.\n• Training days keep pulling social media down: 41 min average on training days, against 74 min average on other days.\n• The hour after school hasn't moved. It's still your heaviest stretch of scrolling.\n\nI'd count the first two as real changes. The after-school one is a pattern, not a problem, unless you want it to be.","What have I said I wanted to do but haven't done?":"Here's what you've told me you want to do that hasn't happened yet:\n\n• Record the first video for the content project, mentioned 2 weeks ago.\n• Contact a clothing supplier about a first run of 50 pieces, mentioned last week. The research is done (7 sessions this month) but nothing has gone out.\n• Try cooking something new this week, mentioned 4 days ago. Friday evening looks free.\n\nThe supplier email is the smallest step with the biggest unlock. It's one message.","What have you learned about me?":"You seem to work best when you have a clear objective and a short time window. 18 of 23 tasks with a time block were done (78%).\n\nI've also noticed you tend to start several projects at once. Your strongest follow-through happens when a project has a concrete next step. Right now only Able has one.\n\nYou've mentioned building a product, learning to cook and exploring clothing design recently.\n\nIf you want, I can help you decide what deserves your attention this week.","What should I focus on this week?":"If I had to choose: Able first, Clothing second.\n\nAble has momentum: 11 sessions this month and a clear next step: finish the proactive nudge flow. Clothing has the research done and needs one decision. Content and Business ideas can wait a week without losing anything.\n\nA shape for the week: three 45-minute blocks on Able before training, and one 20-minute block for clothing.","When am I most productive?":"Your strongest window is 9:00 to 12:00. Morning sessions averaged 48 min. Afternoon sessions averaged 26 min. Most of that comes from weekends and holidays, since you're at school then on weekdays.\n\nOn school days your best window is the hour before training. 5 of 7 sessions before training ran 40 minutes or more.\n\nThat window is open right now. You have 52 minutes.","When is training?":"Training is Tue & Thu · 18:30. Tonight's starts at 18:30, in 52 minutes.\n\nYou also tend to be more intentional with your phone on training days. 41 min average on training days., 74 min average on other days.."},"foreground":"Using Instagram","hour":17,"id":"beforeTraining","next":{"kind":"Training","mins":52,"time":"18:30","title":"Basketball"},"noticed":{"action":{"label":"Open project","name":"Clothing","type":"project"},"description":"7 sessions, 9 suppliers compared, and a clear favourite emerging.","level":"observed","title":"You've been researching clothing suppliers for 3 weeks."},"presence":{"level":"nudge","reason":"14 minutes on Instagram since 17:24. You mentioned this plan earlier today, and the hour before training is one of your best creative windows."},"primary":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"detail":"You've got 52 minutes before training. You usually have your best creative sessions around this time.","eyebrow":"Focus","id":"focus","title":"Work on your app","value":"45 min"},"progress":[{"label":"Focus","value":"1h 42m"},{"label":"Training","value":"18:30"},{"label":"Phone use","value":"↓ 18%"}],"rawCount":13,"school":true,"secondary":[{"action":null,"detail":"Leave around 18:10.","eyebrow":"Training","id":"training","title":"Basketball","value":"18:30"},{"action":{"label":"Pick up where I left off","name":"Clothing","type":"project"},"detail":"Continue where you left off","eyebrow":"Project","id":"project","title":"Clothing ideas","value":null}],"subtitle":"Tue 17:38 · 14 min on Instagram","suggestion":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"headline":"You've been scrolling for a while.","id":"scrolling-before-training","message":"You said you wanted to work on your app tonight.\n\nYou have about 50 minutes before training.","reason":"14 minutes on Instagram since 17:24. You mentioned this plan earlier today, and the hour before training is one of your best creative windows."},"time":"17:38","title":"Scrolling before training","training":true},{"activity":["25 min of music this morning.","12 min of browsing & research this morning.","11 min of social media this afternoon across 4 sessions.","11 min of short-form video this afternoon.","9 min of notes & writing this afternoon."],"answerMeta":{"__unknown__":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"Help me plan tomorrow.":{"action":null,"basedOn":["Your routines","Calendar"],"followUps":["What should I focus on this week?"]},"How could I make the switch after school easier?":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"basedOn":["15 school days","Hypothesis · medium confidence"],"followUps":["Help me plan tomorrow."]},"How much have I been on social media?":{"action":null,"basedOn":["Today's app categories"],"followUps":["What habits have changed?"]},"Tell me about my clothing project":{"action":{"label":"Start Focus","minutes":25,"title":"Clothing","type":"focus"},"basedOn":["Notes","Research sessions"],"followUps":["What should I focus on this week?"]},"What could I cook tonight?":{"action":{"label":"Start Focus","minutes":45,"title":"Cooking","type":"focus"},"basedOn":["Something you told me","Calendar"],"followUps":["Help me plan tomorrow."]},"What do you know and store about me?":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"What habits have changed?":{"action":null,"basedOn":["4 weeks of app categories","Focus sessions"],"followUps":["How could I make the switch after school easier?","When am I most productive?"]},"What have I said I wanted to do but haven't done?":{"action":{"label":"Start Focus","minutes":15,"title":"Email suppliers","type":"focus"},"basedOn":["3 things you told me","Notes"],"followUps":["What should I focus on this week?"]},"What have you learned about me?":{"action":null,"basedOn":["5 weeks of tasks","4 projects","Things you've told me"],"followUps":["What should I focus on this week?","What have I said I wanted to do but haven't done?"]},"What should I focus on this week?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["4 projects","How you follow through"],"followUps":["Help me plan tomorrow."]},"When am I most productive?":{"action":null,"basedOn":["18 focus sessions","7 training days"],"followUps":["Help me plan tomorrow.","What habits have changed?"]},"When is training?":{"action":null,"basedOn":["Calendar","App categories"],"followUps":["When am I most productive?"]}},"answers":{"__unknown__":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","Help me plan tomorrow.":"Here's a shape for tomorrow:\n\n• 15:30 · School finishes. Take 20 minutes off. You will anyway, so plan for it.\n• 15:50 · Study, 40 minutes. Short and defined is when you follow through.\n• 17:15 · Able: finish the proactive nudge flow. 45 minutes.\n• 18:30 · Training.\n• 21:40 · Wind down.\n\nTwo focus blocks and nothing else scheduled. Want me to protect them?","How could I make the switch after school easier?":"This is a guess, so tell me if it's wrong: the scrolling after school looks less like something you're choosing and more like filling the gap until the next thing starts. It usually stops within 5 minutes of something with a set start time.\n\nSo the fix might not be less phone. It might be a clearer next thing. Try deciding what you'll do at 15:50 before you leave school. Even 20 minutes of study counts.","How much have I been on social media?":"Today so far: 22 minutes of social media and video. The biggest share was 11 min of social media this afternoon across 4 sessions.\n\nI'm not keeping score. I only mention it when it gets in the way of something you said you wanted to do.","Tell me about my clothing project":"Here's what you've built up on Clothing:\n\n• You've compared 9 suppliers. 3 offer minimum orders under 100 pieces.\n• Heavyweight cotton (400+ gsm) comes up in almost every note you've saved.\n• Two suppliers you bookmarked are in Portugal. Both list 3–4 week lead times.\n• You keep returning to muted colours: washed black, stone, olive.\n• You haven't contacted a supplier yet. That's the step that keeps getting skipped.\n\nIt doesn't have a next step yet. That's usually the thing that unlocks progress for you.","What could I cook tonight?":"Your next free evening is Friday, so this is a good one to actually do. You wrote it down 4 days ago, in your note “Things to try”.\n\nSomething with a clear finish suits you better than something open-ended. Pick one recipe that takes under 45 minutes, like a one-pan pasta, a stir-fry or smash burgers, and give yourself a time to be eating by.\n\nI'll stay quiet until then.","What do you know and store about me?":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","What habits have changed?":"A few things have shifted over the last month:\n\n• Phone use is down 11% on last week, mostly less short-form video.\n• 8 focus sessions this week, 6h 10m in total. Able got most of it.\n• Training days keep pulling social media down: 41 min average on training days, against 74 min average on other days.\n• The hour after school hasn't moved. It's still your heaviest stretch of scrolling.\n\nI'd count the first two as real changes. The after-school one is a pattern, not a problem, unless you want it to be.","What have I said I wanted to do but haven't done?":"Here's what you've told me you want to do that hasn't happened yet:\n\n• Record the first video for the content project, mentioned 2 weeks ago.\n• Contact a clothing supplier about a first run of 50 pieces, mentioned last week. The research is done (7 sessions this month) but nothing has gone out.\n• Try cooking something new this week, mentioned 4 days ago. Friday evening looks free.\n\nThe supplier email is the smallest step with the biggest unlock. It's one message.","What have you learned about me?":"You seem to work best when you have a clear objective and a short time window. 18 of 23 tasks with a time block were done (78%).\n\nI've also noticed you tend to start several projects at once. Your strongest follow-through happens when a project has a concrete next step. Right now only Able has one.\n\nYou've mentioned building a product, learning to cook and exploring clothing design recently.\n\nIf you want, I can help you decide what deserves your attention this week.","What should I focus on this week?":"If I had to choose: Able first, Clothing second.\n\nAble has momentum: 11 sessions this month and a clear next step: finish the proactive nudge flow. Clothing has the research done and needs one decision. Content and Business ideas can wait a week without losing anything.\n\nA shape for the week: three 45-minute blocks on Able before training, and one 20-minute block for clothing.","When am I most productive?":"Your strongest window is 9:00 to 12:00. Morning sessions averaged 48 min. Afternoon sessions averaged 26 min. Most of that comes from weekends and holidays, since you're at school then on weekdays.\n\nOn school days your best window is the hour before training. 5 of 7 sessions before training ran 40 minutes or more.","When is training?":"Training is Tue & Thu · 18:30.\n\nYou also tend to be more intentional with your phone on training days. 41 min average on training days., 74 min average on other days.."},"foreground":"Using Instagram","hour":15,"id":"afterSchool","next":{"kind":"Home","mins":188,"time":"19:00","title":"Dinner"},"noticed":{"action":{"label":"Open project","name":"Clothing","type":"project"},"description":"7 sessions, 9 suppliers compared, and a clear favourite emerging.","level":"observed","title":"You've been researching clothing suppliers for 3 weeks."},"presence":{"level":"nudge","reason":"Based on 15 school days over the last 3 weeks."},"primary":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"detail":"A short, defined block is when you follow through best. Dinner isn't until 19:00.","eyebrow":"Focus","id":"focus","title":"Study, then Able","value":"20 min"},"progress":[{"label":"Focus","value":"38m"},{"label":"Training","value":"Rest day"},{"label":"Phone use","value":"↑ 6%"}],"rawCount":9,"school":true,"secondary":[{"action":{"label":"Pick up where I left off","name":"Clothing","type":"project"},"detail":"Continue where you left off","eyebrow":"Project","id":"project","title":"Clothing ideas","value":null}],"subtitle":"Wed 15:52 · Instagram, 8th open today","suggestion":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"headline":"You normally start losing focus around now.","id":"after-school-drift","message":"After school you usually drift between apps for about 45 minutes. A short, defined block tends to go well for you. Even 20 minutes counts.","reason":"Based on 15 school days over the last 3 weeks."},"time":"15:52","title":"Just finished school","training":false},{"activity":["25 min of music this morning.","18 min of social media this afternoon across 5 sessions.","12 min of browsing & research this morning.","11 min of short-form video this afternoon.","9 min of notes & writing this afternoon."],"answerMeta":{"__unknown__":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"Help me plan tomorrow.":{"action":null,"basedOn":["Your routines","Calendar"],"followUps":["What should I focus on this week?"]},"How could I make the switch after school easier?":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"basedOn":["15 school days","Hypothesis · medium confidence"],"followUps":["Help me plan tomorrow."]},"How much have I been on social media?":{"action":null,"basedOn":["Today's app categories"],"followUps":["What habits have changed?"]},"Tell me about my clothing project":{"action":{"label":"Start Focus","minutes":25,"title":"Clothing","type":"focus"},"basedOn":["Notes","Research sessions"],"followUps":["What should I focus on this week?"]},"What could I cook tonight?":{"action":{"label":"Start Focus","minutes":45,"title":"Cooking","type":"focus"},"basedOn":["Something you told me","Calendar"],"followUps":["Help me plan tomorrow."]},"What do you know and store about me?":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"What habits have changed?":{"action":null,"basedOn":["4 weeks of app categories","Focus sessions"],"followUps":["How could I make the switch after school easier?","When am I most productive?"]},"What have I said I wanted to do but haven't done?":{"action":{"label":"Start Focus","minutes":15,"title":"Email suppliers","type":"focus"},"basedOn":["3 things you told me","Notes"],"followUps":["What should I focus on this week?"]},"What have you learned about me?":{"action":null,"basedOn":["5 weeks of tasks","4 projects","Things you've told me"],"followUps":["What should I focus on this week?","What have I said I wanted to do but haven't done?"]},"What should I focus on this week?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["4 projects","How you follow through"],"followUps":["Help me plan tomorrow."]},"When am I most productive?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["18 focus sessions","7 training days"],"followUps":["Help me plan tomorrow.","What habits have changed?"]},"When is training?":{"action":null,"basedOn":["Calendar","App categories"],"followUps":["When am I most productive?"]}},"answers":{"__unknown__":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","Help me plan tomorrow.":"Here's a shape for tomorrow:\n\n• 15:30 · School finishes. Take 20 minutes off. You will anyway, so plan for it.\n• 15:50 · Study, 40 minutes. Short and defined is when you follow through.\n• 17:15 · Able: finish the proactive nudge flow. 45 minutes.\n• 18:30 · Training.\n• 21:40 · Wind down.\n\nTwo focus blocks and nothing else scheduled. Want me to protect them?","How could I make the switch after school easier?":"This is a guess, so tell me if it's wrong: the scrolling after school looks less like something you're choosing and more like filling the gap until the next thing starts. It usually stops within 5 minutes of something with a set start time.\n\nSo the fix might not be less phone. It might be a clearer next thing. Try deciding what you'll do at 15:50 before you leave school. Even 20 minutes of study counts.","How much have I been on social media?":"Today so far: 30 minutes of social media and video. The biggest share was 18 min of social media this afternoon across 5 sessions.\n\nTraining days are usually lighter for you: 41 min average on training days.\n\nI'm not keeping score. I only mention it when it gets in the way of something you said you wanted to do.","Tell me about my clothing project":"Here's what you've built up on Clothing:\n\n• You've compared 9 suppliers. 3 offer minimum orders under 100 pieces.\n• Heavyweight cotton (400+ gsm) comes up in almost every note you've saved.\n• Two suppliers you bookmarked are in Portugal. Both list 3–4 week lead times.\n• You keep returning to muted colours: washed black, stone, olive.\n• You haven't contacted a supplier yet. That's the step that keeps getting skipped.\n\nIt doesn't have a next step yet. That's usually the thing that unlocks progress for you.","What could I cook tonight?":"Your next free evening is Friday, so this is a good one to actually do. You wrote it down 4 days ago, in your note “Things to try”.\n\nSomething with a clear finish suits you better than something open-ended. Pick one recipe that takes under 45 minutes, like a one-pan pasta, a stir-fry or smash burgers, and give yourself a time to be eating by.\n\nI'll stay quiet until then.","What do you know and store about me?":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","What habits have changed?":"A few things have shifted over the last month:\n\n• Phone use is down 11% on last week, mostly less short-form video.\n• 8 focus sessions this week, 6h 10m in total. Able got most of it.\n• Training days keep pulling social media down: 41 min average on training days, against 74 min average on other days.\n• The hour after school hasn't moved. It's still your heaviest stretch of scrolling.\n\nI'd count the first two as real changes. The after-school one is a pattern, not a problem, unless you want it to be.","What have I said I wanted to do but haven't done?":"Here's what you've told me you want to do that hasn't happened yet:\n\n• Record the first video for the content project, mentioned 2 weeks ago.\n• Contact a clothing supplier about a first run of 50 pieces, mentioned last week. The research is done (7 sessions this month) but nothing has gone out.\n• Try cooking something new this week, mentioned 4 days ago. Friday evening looks free.\n\nThe supplier email is the smallest step with the biggest unlock. It's one message.","What have you learned about me?":"You seem to work best when you have a clear objective and a short time window. 18 of 23 tasks with a time block were done (78%).\n\nI've also noticed you tend to start several projects at once. Your strongest follow-through happens when a project has a concrete next step. Right now only Able has one.\n\nYou've mentioned building a product, learning to cook and exploring clothing design recently.\n\nIf you want, I can help you decide what deserves your attention this week.","What should I focus on this week?":"If I had to choose: Able first, Clothing second.\n\nAble has momentum: 11 sessions this month and a clear next step: finish the proactive nudge flow. Clothing has the research done and needs one decision. Content and Business ideas can wait a week without losing anything.\n\nA shape for the week: three 45-minute blocks on Able before training, and one 20-minute block for clothing.","When am I most productive?":"Your strongest window is 9:00 to 12:00. Morning sessions averaged 48 min. Afternoon sessions averaged 26 min. Most of that comes from weekends and holidays, since you're at school then on weekdays.\n\nOn school days your best window is the hour before training. 5 of 7 sessions before training ran 40 minutes or more.\n\nThat window is open right now. You have 65 minutes.","When is training?":"Training is Tue & Thu · 18:30. Tonight's starts at 18:30, in 65 minutes.\n\nYou also tend to be more intentional with your phone on training days. 41 min average on training days., 74 min average on other days.."},"foreground":"Home screen","hour":17,"id":"creativeWindow","next":{"kind":"Training","mins":65,"time":"18:30","title":"Basketball"},"noticed":{"action":{"label":"Open project","name":"Clothing","type":"project"},"description":"7 sessions, 9 suppliers compared, and a clear favourite emerging.","level":"observed","title":"You've been researching clothing suppliers for 3 weeks."},"presence":{"level":"nudge","reason":"5 of 7 sessions before training ran 40 minutes or more."},"primary":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"detail":"You've got 65 minutes before training. You usually have your best creative sessions around this time.","eyebrow":"Focus","id":"focus","title":"Work on your app","value":"45 min"},"progress":[{"label":"Focus","value":"1h 42m"},{"label":"Training","value":"18:30"},{"label":"Phone use","value":"↓ 18%"}],"rawCount":13,"school":true,"secondary":[{"action":null,"detail":"Leave around 18:10.","eyebrow":"Training","id":"training","title":"Basketball","value":"18:30"},{"action":{"label":"Pick up where I left off","name":"Clothing","type":"project"},"detail":"Continue where you left off","eyebrow":"Project","id":"project","title":"Clothing ideas","value":null}],"subtitle":"Thu 17:25 · Nothing on screen","suggestion":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"headline":"You've got an hour before training.","id":"creative-window","message":"This is usually a good window for creative work. Your next step on Able is to finish the proactive nudge flow.","reason":"5 of 7 sessions before training ran 40 minutes or more."},"time":"17:25","title":"Free hour before training","training":true},{"activity":["30 min of music this evening.","25 min of music this morning.","18 min of social media this afternoon across 5 sessions.","18 min of notes & writing this evening.","12 min of browsing & research this morning."],"answerMeta":{"__unknown__":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"Help me plan tomorrow.":{"action":null,"basedOn":["Your routines","Calendar"],"followUps":["What should I focus on this week?"]},"How could I make the switch after school easier?":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"basedOn":["15 school days","Hypothesis · medium confidence"],"followUps":["Help me plan tomorrow."]},"How much have I been on social media?":{"action":null,"basedOn":["Today's app categories"],"followUps":["What habits have changed?"]},"Tell me about my clothing project":{"action":{"label":"Start Focus","minutes":25,"title":"Clothing","type":"focus"},"basedOn":["Notes","Research sessions"],"followUps":["What should I focus on this week?"]},"What could I cook tonight?":{"action":{"label":"Start Focus","minutes":45,"title":"Cooking","type":"focus"},"basedOn":["Something you told me","Calendar"],"followUps":["Help me plan tomorrow."]},"What do you know and store about me?":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"What habits have changed?":{"action":null,"basedOn":["4 weeks of app categories","Focus sessions"],"followUps":["How could I make the switch after school easier?","When am I most productive?"]},"What have I said I wanted to do but haven't done?":{"action":{"label":"Start Focus","minutes":15,"title":"Email suppliers","type":"focus"},"basedOn":["3 things you told me","Notes"],"followUps":["What should I focus on this week?"]},"What have you learned about me?":{"action":null,"basedOn":["5 weeks of tasks","4 projects","Things you've told me"],"followUps":["What should I focus on this week?","What have I said I wanted to do but haven't done?"]},"What should I focus on this week?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["4 projects","How you follow through"],"followUps":["Help me plan tomorrow."]},"When am I most productive?":{"action":null,"basedOn":["18 focus sessions","7 training days"],"followUps":["Help me plan tomorrow.","What habits have changed?"]},"When is training?":{"action":null,"basedOn":["Calendar","App categories"],"followUps":["When am I most productive?"]}},"answers":{"__unknown__":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","Help me plan tomorrow.":"Here's a shape for tomorrow:\n\n• 15:30 · School finishes. Take 20 minutes off. You will anyway, so plan for it.\n• 15:50 · Study, 40 minutes. Short and defined is when you follow through.\n• 17:15 · Able: finish the proactive nudge flow. 45 minutes.\n• 18:30 · Training.\n• 21:40 · Wind down.\n\nTwo focus blocks and nothing else scheduled. Want me to protect them?","How could I make the switch after school easier?":"This is a guess, so tell me if it's wrong: the scrolling after school looks less like something you're choosing and more like filling the gap until the next thing starts. It usually stops within 5 minutes of something with a set start time.\n\nSo the fix might not be less phone. It might be a clearer next thing. Try deciding what you'll do at 15:50 before you leave school. Even 20 minutes of study counts.","How much have I been on social media?":"Today so far: 29 minutes of social media and video. The biggest share was 18 min of social media this afternoon across 5 sessions.\n\nI'm not keeping score. I only mention it when it gets in the way of something you said you wanted to do.","Tell me about my clothing project":"Here's what you've built up on Clothing:\n\n• You've compared 9 suppliers. 3 offer minimum orders under 100 pieces.\n• Heavyweight cotton (400+ gsm) comes up in almost every note you've saved.\n• Two suppliers you bookmarked are in Portugal. Both list 3–4 week lead times.\n• You keep returning to muted colours: washed black, stone, olive.\n• You haven't contacted a supplier yet. That's the step that keeps getting skipped.\n\nIt doesn't have a next step yet. That's usually the thing that unlocks progress for you.","What could I cook tonight?":"You're free from now, so this is a good one to actually do. You wrote it down 4 days ago, in your note “Things to try”.\n\nSomething with a clear finish suits you better than something open-ended. Pick one recipe that takes under 45 minutes, like a one-pan pasta, a stir-fry or smash burgers, and give yourself a time to be eating by.\n\nI'll stay quiet until then.","What do you know and store about me?":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","What habits have changed?":"A few things have shifted over the last month:\n\n• Phone use is down 11% on last week, mostly less short-form video.\n• 8 focus sessions this week, 6h 10m in total. Able got most of it.\n• Training days keep pulling social media down: 41 min average on training days, against 74 min average on other days.\n• The hour after school hasn't moved. It's still your heaviest stretch of scrolling.\n\nI'd count the first two as real changes. The after-school one is a pattern, not a problem, unless you want it to be.","What have I said I wanted to do but haven't done?":"Here's what you've told me you want to do that hasn't happened yet:\n\n• Record the first video for the content project, mentioned 2 weeks ago.\n• Contact a clothing supplier about a first run of 50 pieces, mentioned last week. The research is done (7 sessions this month) but nothing has gone out.\n• Try cooking something new this week, mentioned 4 days ago. Tonight is free.\n\nThe supplier email is the smallest step with the biggest unlock. It's one message.","What have you learned about me?":"You seem to work best when you have a clear objective and a short time window. 18 of 23 tasks with a time block were done (78%).\n\nI've also noticed you tend to start several projects at once. Your strongest follow-through happens when a project has a concrete next step. Right now only Able has one.\n\nYou've mentioned building a product, learning to cook and exploring clothing design recently.\n\nIf you want, I can help you decide what deserves your attention this week.","What should I focus on this week?":"If I had to choose: Able first, Clothing second.\n\nAble has momentum: 11 sessions this month and a clear next step: finish the proactive nudge flow. Clothing has the research done and needs one decision. Content and Business ideas can wait a week without losing anything.\n\nA shape for the week: three 45-minute blocks on Able before training, and one 20-minute block for clothing.","When am I most productive?":"Your strongest window is 9:00 to 12:00. Morning sessions averaged 48 min. Afternoon sessions averaged 26 min. Most of that comes from weekends and holidays, since you're at school then on weekdays.\n\nOn school days your best window is the hour before training. 5 of 7 sessions before training ran 40 minutes or more.","When is training?":"Training is Tue & Thu · 18:30.\n\nYou also tend to be more intentional with your phone on training days. 41 min average on training days., 74 min average on other days.."},"foreground":"Home screen","hour":18,"id":"freeEvening","next":null,"noticed":{"action":{"label":"Open project","name":"Clothing","type":"project"},"description":"7 sessions, 9 suppliers compared, and a clear favourite emerging.","level":"observed","title":"You've been researching clothing suppliers for 3 weeks."},"presence":{"level":"nudge","reason":"Mentioned 4 days ago in your note “Things to try”. Nothing is in your calendar after 18:00."},"primary":{"action":{"label":"Find something to cook","title":"Find something to cook","type":"evening"},"detail":"Nothing planned after 18:00. You mentioned wanting to cook this week, and tonight is the first free evening.","eyebrow":"Tonight","id":"evening","title":"Try cooking something new","value":"Free"},"progress":[{"label":"Focus","value":"2h"},{"label":"Training","value":"Rest day"},{"label":"Phone use","value":"↓ 22%"}],"rawCount":14,"school":true,"secondary":[{"action":{"label":"Pick up where I left off","name":"Clothing","type":"project"},"detail":"Continue where you left off","eyebrow":"Project","id":"project","title":"Clothing ideas","value":null}],"subtitle":"Fri 18:10 · No plans tonight","suggestion":{"action":{"label":"Find something to cook","title":"Find something to cook","type":"evening"},"headline":"You have a free evening tonight.","id":"free-evening-cooking","message":"You said you'd like to try cooking this week. You have a free evening tonight.","reason":"Mentioned 4 days ago in your note “Things to try”. Nothing is in your calendar after 18:00."},"time":"18:10","title":"Free evening","training":false},{"activity":["31 min of short-form video this evening across 3 sessions.","25 min of music this morning.","22 min of video this evening.","18 min of social media this afternoon across 5 sessions.","14 min of social media this evening."],"answerMeta":{"__unknown__":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"Help me plan tomorrow.":{"action":null,"basedOn":["Your routines","Calendar"],"followUps":["What should I focus on this week?"]},"How could I make the switch after school easier?":{"action":{"label":"Start Focus","minutes":20,"title":"Study","type":"focus"},"basedOn":["15 school days","Hypothesis · medium confidence"],"followUps":["Help me plan tomorrow."]},"How much have I been on social media?":{"action":null,"basedOn":["Today's app categories"],"followUps":["What habits have changed?"]},"Tell me about my clothing project":{"action":{"label":"Start Focus","minutes":25,"title":"Clothing","type":"focus"},"basedOn":["Notes","Research sessions"],"followUps":["What should I focus on this week?"]},"What could I cook tonight?":{"action":{"label":"Start Focus","minutes":45,"title":"Cooking","type":"focus"},"basedOn":["Something you told me","Calendar"],"followUps":["Help me plan tomorrow."]},"What do you know and store about me?":{"action":null,"basedOn":[],"followUps":["What have you learned about me?","When am I most productive?"]},"What habits have changed?":{"action":null,"basedOn":["4 weeks of app categories","Focus sessions"],"followUps":["How could I make the switch after school easier?","When am I most productive?"]},"What have I said I wanted to do but haven't done?":{"action":{"label":"Start Focus","minutes":15,"title":"Email suppliers","type":"focus"},"basedOn":["3 things you told me","Notes"],"followUps":["What should I focus on this week?"]},"What have you learned about me?":{"action":null,"basedOn":["5 weeks of tasks","4 projects","Things you've told me"],"followUps":["What should I focus on this week?","What have I said I wanted to do but haven't done?"]},"What should I focus on this week?":{"action":{"label":"Start Focus","minutes":45,"title":"Able","type":"focus"},"basedOn":["4 projects","How you follow through"],"followUps":["Help me plan tomorrow."]},"When am I most productive?":{"action":null,"basedOn":["18 focus sessions","7 training days"],"followUps":["Help me plan tomorrow.","What habits have changed?"]},"When is training?":{"action":null,"basedOn":["Calendar","App categories"],"followUps":["When am I most productive?"]}},"answers":{"__unknown__":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","Help me plan tomorrow.":"Here's a shape for tomorrow:\n\n• 15:30 · School finishes. Take 20 minutes off. You will anyway, so plan for it.\n• 15:50 · Study, 40 minutes. Short and defined is when you follow through.\n• 17:15 · Able: finish the proactive nudge flow. 45 minutes.\n• 18:30 · Training.\n• 21:40 · Wind down.\n\nTwo focus blocks and nothing else scheduled. Want me to protect them?","How could I make the switch after school easier?":"This is a guess, so tell me if it's wrong: the scrolling after school looks less like something you're choosing and more like filling the gap until the next thing starts. It usually stops within 5 minutes of something with a set start time.\n\nSo the fix might not be less phone. It might be a clearer next thing. Try deciding what you'll do at 15:50 before you leave school. Even 20 minutes of study counts.","How much have I been on social media?":"Today so far: 96 minutes of social media and video. The biggest share was 31 min of short-form video this evening across 3 sessions.\n\nTraining days are usually lighter for you: 41 min average on training days.\n\nI'm not keeping score. I only mention it when it gets in the way of something you said you wanted to do.","Tell me about my clothing project":"Here's what you've built up on Clothing:\n\n• You've compared 9 suppliers. 3 offer minimum orders under 100 pieces.\n• Heavyweight cotton (400+ gsm) comes up in almost every note you've saved.\n• Two suppliers you bookmarked are in Portugal. Both list 3–4 week lead times.\n• You keep returning to muted colours: washed black, stone, olive.\n• You haven't contacted a supplier yet. That's the step that keeps getting skipped.\n\nIt doesn't have a next step yet. That's usually the thing that unlocks progress for you.","What could I cook tonight?":"You're free from now, so this is a good one to actually do. You wrote it down 4 days ago, in your note “Things to try”.\n\nSomething with a clear finish suits you better than something open-ended. Pick one recipe that takes under 45 minutes, like a one-pan pasta, a stir-fry or smash burgers, and give yourself a time to be eating by.\n\nI'll stay quiet until then.","What do you know and store about me?":"I don't know enough to answer that well, and I'd rather not guess.\n\nWhat I can speak to: your routines, your projects, when you focus best, how you use your phone, and the things you've told me you want to do.","What habits have changed?":"A few things have shifted over the last month:\n\n• Phone use is down 11% on last week, mostly less short-form video.\n• 8 focus sessions this week, 6h 10m in total. Able got most of it.\n• Training days keep pulling social media down: 41 min average on training days, against 74 min average on other days.\n• The hour after school hasn't moved. It's still your heaviest stretch of scrolling.\n\nI'd count the first two as real changes. The after-school one is a pattern, not a problem, unless you want it to be.","What have I said I wanted to do but haven't done?":"Here's what you've told me you want to do that hasn't happened yet:\n\n• Record the first video for the content project, mentioned 2 weeks ago.\n• Contact a clothing supplier about a first run of 50 pieces, mentioned last week. The research is done (7 sessions this month) but nothing has gone out.\n• Try cooking something new this week, mentioned 4 days ago. Friday evening looks free.\n\nThe supplier email is the smallest step with the biggest unlock. It's one message.","What have you learned about me?":"You seem to work best when you have a clear objective and a short time window. 18 of 23 tasks with a time block were done (78%).\n\nI've also noticed you tend to start several projects at once. Your strongest follow-through happens when a project has a concrete next step. Right now only Able has one.\n\nYou've mentioned building a product, learning to cook and exploring clothing design recently.\n\nIf you want, I can help you decide what deserves your attention this week.","What should I focus on this week?":"If I had to choose: Able first, Clothing second.\n\nAble has momentum: 11 sessions this month and a clear next step: finish the proactive nudge flow. Clothing has the research done and needs one decision. Content and Business ideas can wait a week without losing anything.\n\nA shape for the week: three 45-minute blocks on Able before training, and one 20-minute block for clothing.","When am I most productive?":"Your strongest window is 9:00 to 12:00. Morning sessions averaged 48 min. Afternoon sessions averaged 26 min. Most of that comes from weekends and holidays, since you're at school then on weekdays.\n\nOn school days your best window is the hour before training. 5 of 7 sessions before training ran 40 minutes or more.","When is training?":"Training is Tue & Thu · 18:30.\n\nYou also tend to be more intentional with your phone on training days. 41 min average on training days., 74 min average on other days.."},"foreground":"Watching YouTube, full screen","hour":20,"id":"watchingMedia","next":null,"noticed":{"action":{"label":"Open project","name":"Clothing","type":"project"},"description":"7 sessions, 9 suppliers compared, and a clear favourite emerging.","level":"observed","title":"You've been researching clothing suppliers for 3 weeks."},"presence":{"level":"hidden","reason":"Watching YouTube, full screen. Able stays out of the way."},"primary":{"action":null,"detail":"You usually start winding down around 21:40. Nothing else needs you tonight.","eyebrow":"Tonight","id":"evening","title":"An easy evening","value":"21:40"},"progress":[{"label":"Focus","value":"2h 27m"},{"label":"Training","value":"Completed"},{"label":"Phone use","value":"↓ 9%"}],"rawCount":17,"school":true,"secondary":[{"action":{"label":"Pick up where I left off","name":"Clothing","type":"project"},"detail":"Continue where you left off","eyebrow":"Project","id":"project","title":"Clothing ideas","value":null}],"subtitle":"Tue 20:40 · YouTube, full screen","suggestion":null,"time":"20:40","title":"Watching a video","training":true}],"sources":[{"detail":"How long you spend in each kind of app. Never what's on screen.","id":"screentime","name":"App categories","on":true},{"detail":"Times and titles of events, to know when you're free.","id":"calendar","name":"Calendar","on":true},{"detail":"Only notes you've put in folders you've shared with Able.","id":"notes","name":"Notes","on":true},{"detail":"Topics from Safari, summarised on device. Never full history.","id":"browsing","name":"Research topics","on":true},{"detail":"When you play music, not what you play.","id":"music","name":"Listening times","on":true},{"detail":"Off by default. Able would only see when you message, never what's said.","id":"messages","name":"Messages","on":false}]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const S = {
+  sc: 0, tab: 'today', explored: false, filter: 'all', why: new Set(),
+  nudge: null, dismissed: new Set(), surface: false, focus: null, done: null,
+  chat: [], thinking: false, hf: false, paused: false, deleted: false,
+  memories: D.memories.map((m, i) => ({...m, id: i, fixed: false})),
+  insights: D.insights.slice(), sources: D.sources.map(s => ({...s})),
+  sheet: null, toast: null, intro: true, dialog: null, offer: null, presence: 'hidden'
+};
+const sc = () => D.scenarios[S.sc];
+let nudgeTimer = null, focusTimer = null, toastTimer = null;
+let tts = null, dict = null;
+
+function vt(fn) {
+  if (document.startViewTransition && !reduce) document.startViewTransition(fn); else fn();
+}
+function orb(size, state = 'idle', named = false) {
+  return `<span class="ow ${state}${named ? ' able-orb' : ''}" style="--s:${size}px" aria-hidden="true"><span class="orb"><i></i><b></b><em></em></span></span>`;
+}
+const headerOrbState = () => S.paused ? 'paused' : S.thinking ? 'thinking' : (sc().presence.level === 'nudge' && !S.nudge && !S.dismissed.has(sc().suggestion?.id)) ? 'insight' : 'idle';
+function header(title, sub, eyebrow) {
+  return `<div class="hdr"><div>${eyebrow ? `<div class="eyebrow">${esc(eyebrow)}</div>` : ''}<h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
+  <button class="orbbtn" data-a="surface" aria-label="Open Able">${orb(32, headerOrbState())}</button></div>`;
+}
+const icons = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke-linecap="round"/></svg>',
+  insights: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="17" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="18" cy="15" r="2.2"/><path d="M7.2 15.2l3.7-6.4M13.6 8.6l3.2 4.6"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h16v10H9l-5 4z" stroke-linejoin="round"/></svg>',
+  you: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.3c1.4-2.1 3.6-3.1 6-3.1s4.6 1 6 3.1"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- screens ---------- */
+function actBtn(a, cls = 'btn pri') { return a ? `<button class="${cls}" data-a="act" data-j='${esc(JSON.stringify(a))}'>${esc(a.label)}</button>` : ''; }
+
+function today() {
+  const s = sc();
+  const eyebrow = `${s.time} · ${s.training ? 'Training day' : s.school ? 'School day' : ''}`;
+  const greet = s.hour < 12 ? 'Good morning' : s.hour < 18 ? 'Good afternoon' : 'Good evening';
+  let h = header(S.deleted ? greet : `${greet}, ${D.profile.name}`, 'Here’s what matters right now.', eyebrow);
+  if (S.paused) h += `<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div style="flex:1"><b>Able is paused</b><div class="sub">Not learning, and won’t interrupt you.</div></div><button class="btn gl mini" data-a="resume">Resume</button></div>`;
+  if (S.deleted) return h + `<div class="card"><h3>A clean slate.</h3><p class="sub">Your personal model was deleted. Able will start learning again, slowly, from only what you allow.</p><button class="btn gl" data-a="restore">Restore demo data</button></div>`;
+  const p = s.primary;
+  if (p) h += `<div class="card"><div class="ct"><span class="eyebrow">${esc(p.eyebrow)}</span></div><h2>${esc(p.title)}</h2>${p.value ? `<div class="big">${esc(p.value)}</div>` : ''}
+    <div class="note">${orb(16)}<span class="sub">${esc(p.detail)}</span></div>${actBtn(p.action)}</div>`;
+  if (s.secondary.length) h += `<div class="row2" style="margin-top:12px">${s.secondary.map(c => `<button class="card cc" ${s.secondary.length === 1 ? 'style="grid-column:1/-1"' : ''} ${c.action ? `data-a="act" data-j='${esc(JSON.stringify(c.action))}'` : ''}><span class="eyebrow">${esc(c.eyebrow)}</span><b style="font-size:17px">${esc(c.title)}</b>${c.value ? `<span class="v">${esc(c.value)}</span>` : ''}<span class="sub" style="font-size:13px">${esc(c.detail)}${c.action ? ' ›' : ''}</span></button>`).join('')}</div>`;
+  if (!S.paused) {
+    const n = s.noticed;
+    h += `<div class="card" style="margin-top:12px"><div class="ct"><span style="display:flex;gap:8px;align-items:center">${orb(18, 'insight')}<span class="eyebrow" style="color:var(--accent)">Able noticed</span></span>${badge(n.level)}</div>
+      <h3>${esc(n.title)}</h3><p class="sub" style="margin:6px 0 0">${esc(n.description)}</p>
+      <div class="btns"><button class="btn gl" data-a="act" data-j='${esc(JSON.stringify(n.action))}'>Show me what I’ve learned</button></div></div>`;
+  }
+  h += `<div class="sec"><span class="eyebrow">Today’s progress</span><div class="card prog">${s.progress.map(x => `<div><span class="sub" style="font-size:13px">${esc(x.label)}</span><b>${esc(x.value)}</b></div>`).join('')}</div></div>`;
+  return h;
+}
+
+const levelLabel = {observed: 'Observed', pattern: 'Pattern', hypothesis: 'Hypothesis'};
+const levelText = {observed: 'Something that happened. Measured directly.', pattern: 'Something that keeps happening, across many days.', hypothesis: 'A guess about why. Able could be wrong, and you can correct it.'};
+const badge = l => `<span class="badge ${l}">${levelLabel[l]}</span>`;
+function chart(c) {
+  if (!c) return '';
+  if (c.type === 'hourly') return `<div class="bars">${c.values.map((v, i) => `<i class="${c.start + i >= c.lo && c.start + i <= c.hi ? 'on' : ''}" style="height:${Math.max(6, v * 100)}%"></i>`).join('')}</div><div class="axis"><span>${String(c.start).padStart(2, '0')}:00</span><span>12:00</span><span>${c.start + c.values.length - 1}:00</span></div>`;
+  if (c.type === 'comparison') { const m = Math.max(...c.bars.map(b => b.value)); return `<div class="hb">${c.bars.map(b => `<div><span>${esc(b.label)}<b>${esc(b.display)}</b></span><em><i class="${b.em ? 'on' : ''}" style="width:${b.value / m * 100}%"></i></em></div>`).join('')}</div>`; }
+  const m = Math.max(...c.values);
+  return `<div class="bars" style="height:52px;gap:8px">${c.values.map((v, i) => `<i class="${i === c.values.length - 1 ? 'on' : ''}" style="height:${Math.max(8, v / m * 100)}%"></i>`).join('')}</div><div class="axis">${c.labels.map(l => `<span style="flex:1;text-align:center">${esc(l)}</span>`).join('')}</div>`;
+}
+function insights() {
+  let h = header('What I’m learning about you.');
+  h += `<div class="card legend" style="padding:16px">${['observed', 'pattern', 'hypothesis'].map(l => `<div>${badge(l)}<span>${levelText[l]}</span></div>`).join('')}</div>`;
+  h += `<div class="seg" role="group" aria-label="Filter">${[['all', 'All'], ['observed', 'Observed'], ['pattern', 'Patterns'], ['hypothesis', 'Hypotheses']].map(([k, t]) => `<button data-a="filter" data-k="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>`;
+  const list = S.insights.filter(i => S.filter === 'all' || i.level === S.filter);
+  if (!list.length) h += `<div style="text-align:center;padding:40px 0">${orb(44)}<p><b>Nothing here yet.</b></p><p class="sub">Insights appear once Able has seen something enough times to be confident about it.</p></div>`;
+  h += `<div class="stack">${list.map(i => `<div class="card"><div class="ct"><span class="eyebrow">${esc(i.type)}</span>${badge(i.level)}</div>
+    <h3>${esc(i.title)}</h3><p class="sub" style="margin:6px 0 0">${esc(i.description)}</p>${chart(i.chart)}
+    ${S.why.has(i.id) ? `<div class="why"><b>${esc(i.summary)}</b><ul>${i.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul><span class="sub">Confidence: ${i.confidence >= .95 ? 'certain' : i.confidence >= .75 ? 'high' : i.confidence >= .6 ? 'fair' : 'tentative'}</span><small>From: ${esc(i.sources.join(' · '))}</small>${i.level === 'hypothesis' ? `<small style="color:var(--violet)">${levelText.hypothesis}</small>` : ''}</div>` : ''}
+    <div class="btns"><button class="btn gl mini" data-a="why" data-k="${esc(i.id)}">${S.why.has(i.id) ? 'Hide' : 'Why?'}</button>${i.action ? `<button class="btn gl mini" data-a="act" data-j='${esc(JSON.stringify(i.action))}'>${esc(i.action.label)}</button>` : ''}${i.level === 'hypothesis' ? `<button class="btn mini" style="color:var(--sub);margin-left:auto" data-a="notright" data-k="${esc(i.id)}">Not right</button>` : ''}</div></div>`).join('')}</div>`;
+  return h + `<p class="sub" style="font-size:13px;margin:20px 4px">Able learns only from the sources you’ve allowed. You can correct or delete anything in You.</p>`;
+}
+
+const PROMPTS = ['What have you learned about me?', 'When am I most productive?', 'What habits have changed?', 'What have I said I wanted to do but haven’t done?', 'What should I focus on this week?', 'Help me plan tomorrow.'];
+function chat() {
+  if (!S.chat.length) return `<div style="padding-top:8px">${orb(52)}<h1 style="font-size:32px;margin:16px 0 8px;letter-spacing:-.02em">Ask me about you.</h1><p class="sub" style="font-size:16px;margin:0">I answer from what I’ve learned, and I’ll tell you when I don’t know.</p>
+    <div class="prompts">${PROMPTS.map(p => `<button data-a="ask" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`;
+  let h = `<div style="text-align:center;font-weight:600;margin:-6px 0 22px">Able <button class="btn mini" style="display:inline-flex;color:var(--accent)" data-a="newchat">New</button></div><div class="msgs">`;
+  S.chat.forEach((m, i) => {
+    if (m.role === 'u') h += `<div class="um">${esc(m.text)}</div>`;
+    else {
+      const last = i === S.chat.length - 1;
+      h += `<div class="am">${orb(22, m.streaming ? 'thinking' : 'idle')}<div><p id="m${i}">${esc(m.text)}</p>${!m.streaming && m.basedOn?.length ? `<small>✓ Based on ${esc(m.basedOn.join(' · '))}</small>` : ''}
+      ${!m.streaming && last && m.action ? `<div class="btns"><button class="btn pri mini" style="width:auto" data-a="act" data-j='${esc(JSON.stringify(m.action))}'>${esc(m.action.label)}${m.action.minutes ? ' · ' + m.action.minutes + ' min' : ''}</button></div>` : ''}
+      ${!m.streaming && last && m.followUps?.length ? `<div class="btns">${m.followUps.map(f => `<button class="btn gl mini" data-a="ask" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}</div></div>`;
+    }
+  });
+  if (S.thinking) h += `<div class="am">${orb(22, 'thinking')}<p class="sub pulse">Looking at what I know</p></div>`;
+  return h + '</div><div style="height:70px"></div>';
+}
+
+function you() {
+  const p = D.profile;
+  let h = header(S.deleted ? 'You' : p.name, 'Everything Able knows about you, in one place.', 'Your personal model');
+  h += `<div class="card"><span class="eyebrow" style="color:var(--accent)">🔒︎ Private by design</span><h3 style="margin-top:6px">Your life belongs to you.</h3><p class="sub" style="margin:6px 0 0">Able learns only from what you allow. Raw activity stays on your phone and is summarised before Able reasons about it. You can see, correct or delete anything.</p></div>`;
+  const rows = (items) => `<div class="card rows" style="padding:4px 16px">${items}</div>`;
+  const r = (title, sub, val = '', chev = false, a = '') => `<${a ? 'button' : 'div'} class="r${chev ? ' chev' : ''}" ${a}><span class="t">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${val ? `<span class="vv">${esc(val)}</span>` : ''}</${a ? 'button' : 'div'}>`;
+  if (!S.deleted) {
+    h += `<div class="sec"><span class="eyebrow">Goals</span>${rows(p.goals.map(g => r(g.title, g.detail)).join(''))}</div>`;
+    h += `<div class="sec"><span class="eyebrow">Routines</span>${rows(p.routines.map(g => r(g.title, g.schedule)).join(''))}</div>`;
+    h += `<div class="sec"><span class="eyebrow">Projects</span>${rows(p.projects.map(g => r(g.name, g.summary, g.status, true, `data-a="project" data-k="${esc(g.name)}"`)).join(''))}</div>`;
+    h += `<div class="sec"><span class="eyebrow">Interests</span><div class="chips">${p.preferences.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>`;
+  }
+  h += `<div class="sec"><span class="eyebrow">Memory</span>${rows(r('What Able remembers', 'See, correct or delete anything.', String(S.memories.length), true, 'data-a="memory"'))}</div>`;
+  h += `<div class="sec"><span class="eyebrow">Hands-free</span>${rows(r('Talk to Able', 'Speak, and Able answers out loud.', '', true, 'data-a="hf"') + r('Add to Control Center', 'In the iPhone app: swipe down, tap +, Add a Control, Able.') + r('Siri', '“Hey Siri, talk to Able” or “Focus with Able”.'))}</div>`;
+  h += `<div class="sec"><span class="eyebrow">Privacy</span><div class="card rows" style="padding:4px 16px">
+    <div class="r"><span class="t">Pause Able<small>Stops learning and interruptions.</small></span><button class="tog" role="switch" aria-checked="${S.paused}" aria-label="Pause Able" data-a="pause"></button></div>
+    ${r('Manage what Able can learn', `${S.sources.filter(s => s.on).length} of ${S.sources.length} sources on`, '', true, 'data-a="sources"')}
+    <button class="r red" data-a="delete" ${S.deleted ? 'disabled style="opacity:.4"' : ''}><span class="t">Delete my data</span></button></div></div>`;
+  h += `<div class="sec"><span class="eyebrow">Prototype · simulated</span>${rows(r('Simulated moment', sc().title, '', true, 'data-a="moments"') + r('Presence modes', 'How Able behaves around media', '', true, 'data-a="presence"') + r('Show the nudge now', '', '', false, 'data-a="nudgenow"') + r('Replay intro', '', '', false, 'data-a="intro"'))}
+    <p class="sub" style="font-size:13px;margin:10px 4px">Simulated behaviour for a fictional user. This web version mirrors the iPhone app. It doesn’t read anything from your phone.</p></div>`;
+  return h;
+}
+
+/* ---------- overlays ---------- */
+function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+function overlays() {
+  let h = '';
+  const s = sc();
+  if (S.nudge && s.suggestion && !S.focus && !S.hf) {
+    const g = s.suggestion;
+    h += S.nudge.expanded
+      ? `<div class="nudge"><div class="ex"><div style="display:flex;align-items:center;gap:10px">${orb(30, 'insight', true)}<span class="eyebrow">Able</span><button style="margin-left:auto;width:32px;height:32px;color:var(--sub)" data-a="collapse" aria-label="Collapse">⌃</button></div>
+        <div class="msg">${esc(g.message)}</div><button class="sub" style="font-size:14px;font-weight:550" data-a="whynow">Why now? ${S.nudge.why ? '▴' : '▾'}</button>${S.nudge.why ? `<p class="sub" style="font-size:14px;margin:8px 0 0">${esc(g.reason)}</p>` : ''}
+        <div style="display:flex;gap:10px;margin-top:16px">${actBtn(g.action)}<button class="btn gl" data-a="notnow">Not Now</button></div></div></div>`
+      : `<div class="nudge c in"><button class="line" data-a="expand">${orb(26, 'nudge', true)}<span>${esc(g.headline)}</span></button></div>`;
+  }
+  if (S.surface) {
+    const p = s.primary, nx = s.next;
+    h += `<div class="scrim fade" data-a="closesurface"></div><div class="surface in"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">${orb(64, 'listening', true)}<div><h2>I’m here.</h2><div class="sub">It’s ${esc(s.time)}. ${nx ? `${esc(nx.title)} in ${nx.mins} minutes.` : 'Nothing planned for the rest of the evening.'}</div></div></div>
+      <div class="rows">${p?.action ? `<button class="r chev" data-a="act" data-j='${esc(JSON.stringify(p.action))}'><span class="t">${p.action.type === 'focus' ? 'Focus on ' + esc(p.action.title) : esc(p.title)}</span><span class="vv">${esc(p.value || '')}</span></button>` : ''}
+      <button class="r chev" data-a="hf"><span class="t">Talk hands-free</span></button><button class="r chev" data-a="gochat"><span class="t">Ask about me</span></button><button class="r chev" data-a="goinsights"><span class="t">What you’ve learned today</span></button><button class="r chev" data-a="quiet"><span class="t">Stay quiet for now</span></button></div></div>`;
+  }
+  if (S.focus && !S.focus.min) {
+    const f = S.focus;
+    h += `<div class="dark fade"><span class="eyebrow" style="color:rgba(255,255,255,.55)">Focus</span><h2 style="margin-top:4px">${esc(f.title)}</h2>
+      <div class="ringwrap"><svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="122" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle id="ring" cx="125" cy="125" r="122" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="766.5" stroke-dashoffset="766.5" style="transition:stroke-dashoffset 1s linear"/><defs><linearGradient id="g"><stop offset="0" stop-color="#5c8fff"/><stop offset="1" stop-color="#c9b8ff"/></linearGradient></defs></svg>${orb(132, 'active', true)}</div>
+      <div class="timer" id="timer">${fmt(f.minutes * 60)}</div><div class="sub" style="font-size:14px">Able will stay quiet until it’s done</div>
+      <div style="display:flex;gap:12px;width:100%;margin-top:auto"><button class="btn gl" style="flex:1" data-a="minimize">Minimise</button><button class="btn gl" style="flex:1" data-a="endfocus">End</button></div></div>`;
+  }
+  if (S.focus && S.focus.min) h += `<button class="pill in" data-a="maximize">${orb(22, 'active', true)}${esc(S.focus.title)}<span id="timer">${fmt(S.focus.left ?? S.focus.minutes * 60)}</span></button>`;
+  if (S.done) h += `<div class="center fade" data-a="closedone"><div class="dlg in">${orb(64, 'insight')}<h2>${S.done.minutes} minute${S.done.minutes === 1 ? '' : 's'} on ${esc(S.done.title)}</h2><p class="sub" style="margin:0">${esc(S.done.msg)}</p><button class="btn pri" data-a="closedone">Done</button></div></div>`;
+  if (S.hf) h += hfView();
+  if (S.sheet) h += `<div class="scrim fade" data-a="closesheet"></div><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-a="closesheet" aria-label="Close">✕</button><div class="grab"></div>${sheetBody()}</div>`;
+  if (S.dialog) h += `<div class="center fade"><div class="dlg in"><h2>Delete your personal model?</h2><p class="sub" style="margin:0">Able will forget every memory, pattern and insight. This can’t be undone.</p><button class="btn pri" style="background:#ff3b30" data-a="confirmdelete">Delete everything</button><button class="btn gl" style="width:100%" data-a="canceldialog">Cancel</button></div></div>`;
+  if (S.toast) h += `<div class="toast fade">${orb(14, 'insight')}${esc(S.toast)}</div>`;
+  if (S.intro) h += `<div class="intro fade" data-a="skipintro"><div>${orb(88, 'insight')}<div class="t">Able</div><div class="s">A quieter, smarter layer to your life.</div></div></div>`;
+  return h;
+}
+
+function sheetBody() {
+  const k = S.sheet;
+  if (k.type === 'project') {
+    const p = D.profile.projects.find(x => x.name === k.name);
+    return `<span class="eyebrow">${esc(p.status)}</span><h1 style="font-size:32px;margin:4px 0">${esc(p.name)}</h1><p class="sub" style="font-size:17px;margin:0">${esc(p.summary)} · ${p.sessions} sessions this month</p>
+      <div class="sec"><span class="eyebrow">What you’ve learned</span><div class="card"><ol style="margin:0;padding-left:20px;display:grid;gap:10px">${p.learnings.map(l => `<li>${esc(l)}</li>`).join('')}</ol></div><p class="sub" style="font-size:13px;margin:8px 4px">Gathered from your notes and research. Able hasn’t looked anywhere you haven’t allowed.</p></div>
+      <div class="sec"><span class="eyebrow">Next step</span><div class="card"><div class="note" style="margin-top:0">${orb(18, 'insight')}<span>${p.nextStep ? esc(p.nextStep) + '.' : 'There isn’t a next step yet, and that’s usually what holds things up for you. The smallest useful one: ' + esc(p.first || 'decide on one thing you could finish in 15 minutes.')}</span></div>
+      <button class="btn pri" data-a="act" data-j='${esc(JSON.stringify({type: 'focus', minutes: p.nextStep ? 45 : 15, title: p.name, label: ''}))}'>Start a ${p.nextStep ? 45 : 15}-min focus</button></div></div>`;
+  }
+  if (k.type === 'memory') {
+    const kinds = [...new Set(S.memories.map(m => m.kindLabel))];
+    return `<h1 style="font-size:28px;margin:4px 0 8px">Memory</h1><p class="sub">If something’s wrong, correct it, because your corrections always outrank Able’s guesses.</p>
+      ${S.memories.length ? kinds.map(kd => `<div class="sec"><span class="eyebrow">${esc(kd)}</span><div class="card rows" style="padding:4px 16px">${S.memories.filter(m => m.kindLabel === kd).map(m => `<div class="r" style="flex-wrap:wrap">${S.sheet.edit === m.id
+        ? `<input id="memedit" value="${esc(m.text)}" style="flex:1 1 100%;min-height:44px;border-radius:12px;border:.5px solid var(--line);background:var(--fill);padding:0 12px;font-size:16px"><div class="btns" style="margin-top:4px"><button class="btn pri mini" style="width:auto" data-a="savemem" data-k="${m.id}">Save</button><button class="btn gl mini" data-a="canceledit">Cancel</button></div>`
+        : `<span class="t">${esc(m.text)}<small>${esc(m.source)}${m.fixed ? ' · <span style="color:var(--accent)">Corrected by you</span>' : ''}</small></span><button class="btn gl mini" data-a="editmem" data-k="${m.id}">Correct</button><button class="btn mini red" data-a="forget" data-k="${m.id}">Forget</button>`}</div>`).join('')}</div></div>`).join('')
+        : `<div style="text-align:center;padding:40px 0"><b>Nothing remembered</b><p class="sub">Able will only remember what you allow.</p></div>`}`;
+  }
+  if (k.type === 'sources') {
+    const s = sc();
+    return `<h1 style="font-size:28px;margin:4px 0 8px">What Able can learn</h1>
+      <div class="sec"><span class="eyebrow">Able can learn from</span><div class="card rows" style="padding:4px 16px">${S.sources.map(x => `<div class="r"><span class="t">${esc(x.name)}<small>${esc(x.detail)}</small></span><button class="tog" role="switch" aria-checked="${x.on}" aria-label="${esc(x.name)}" data-a="source" data-k="${esc(x.id)}"></button></div>`).join('')}</div></div>
+      <div class="sec"><span class="eyebrow">What Able actually sees</span><div class="card rows" style="padding:4px 16px">${s.activity.map(a => `<div class="r"><span class="t" style="font-size:15px">${esc(a)}</span></div>`).join('')}</div>
+      <p class="sub" style="font-size:13px;margin:8px 4px">Today, ${s.rawCount} individual app events stayed on the phone. Able only reasons over summaries like these, never a timeline of what you did.</p></div>
+      <div class="sec"><span class="eyebrow">Never</span><div class="card rows sub" style="padding:4px 16px">${['What’s on your screen', 'The contents of your messages', 'Passwords, payments or health records', 'Anything, while Able is paused'].map(t => `<div class="r">${t}</div>`).join('')}</div></div>`;
+  }
+  if (k.type === 'moments') return `<h1 style="font-size:28px;margin:4px 0 8px">Simulated moment</h1><p class="sub">Each moment produces simulated phone activity. What matters, whether Able speaks, and what it says are worked out by the same logic as the iPhone app.</p>
+    <div class="card rows" style="padding:4px 16px">${D.scenarios.map((x, i) => `<button class="r" data-a="moment" data-k="${i}"><span class="t">${esc(x.title)}<small>${esc(x.subtitle)}</small></span>${i === S.sc ? '<span style="color:var(--accent)">✓</span>' : ''}</button>`).join('')}</div>`;
+  if (k.type === 'presence') {
+    const s = sc(), g = s.suggestion || {headline: 'You’ve got an hour before training.', message: 'This is usually a good window for creative work.', action: {label: 'Start Focus'}};
+    const lv = S.presence;
+    const lay = lv === 'ambient' ? `<div class="lay" style="text-align:right">${orb(10)}</div>`
+      : lv === 'nudge' ? `<div class="lay"><div style="display:flex;gap:6px;align-items:center;padding:7px 9px;border-radius:16px;background:var(--glass);backdrop-filter:blur(10px)">${orb(14, 'nudge')}<b style="font-weight:550">${esc(g.headline)}</b></div></div>`
+      : lv === 'expanded' ? `<div class="lay"><div style="padding:10px;border-radius:16px;background:var(--glass);backdrop-filter:blur(12px)"><div style="display:flex;gap:5px;align-items:center">${orb(14, 'insight')}<span class="eyebrow" style="font-size:10px">Able</span></div><p style="margin:6px 0;white-space:pre-line">${esc(g.message)}</p><div style="display:flex;gap:4px"><span style="flex:1;text-align:center;padding:5px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600">${esc(g.action?.label || 'OK')}</span><span style="padding:5px 8px;border-radius:10px;background:var(--fill)">Not now</span></div></div></div>` : '';
+    const info = {hidden: 'You’re watching something full screen. Able is gone, with no orb and no interruptions.', ambient: 'A barely-there orb. Able is aware, but has nothing worth saying.', nudge: 'Able has something genuinely useful, tied to this moment. One line, easy to ignore.', expanded: 'You tapped. Able explains itself and offers one clear action.'};
+    return `<div style="text-align:center"><span class="dashed">PROTOTYPE BEHAVIOUR</span><p class="sub" style="font-size:13px">Simulated. Apps can’t draw over other apps on iPhone. A real version would use notifications, Live Activities and widgets you enable, with the same rules.</p></div>
+      <div class="mini-phone ${lv === 'expanded' ? 'dim' : ''}"><div class="isl"></div>${lv === 'hidden' ? '<div class="vid"></div>' : '<div class="feed"><i></i><i></i><i></i></div>'}${lay}</div>
+      <div class="seg">${[['hidden', 'Media'], ['ambient', 'Ambient'], ['nudge', 'Nudge'], ['expanded', 'Expanded']].map(([v, t]) => `<button data-a="plevel" data-k="${v}" aria-pressed="${lv === v}">${t}</button>`).join('')}</div>
+      <div class="card"><span class="eyebrow">${{hidden: 'Media', ambient: 'Ambient', nudge: 'Nudge', expanded: 'Expanded'}[lv]} mode</span><p style="margin:6px 0 0">${info[lv]}</p></div>
+      <div class="sec"><span class="eyebrow">Right now, Able’s context engine says</span><div class="card"><b>${esc({hidden: 'Media', ambient: 'Ambient', nudge: 'Nudge', expanded: 'Expanded'}[s.presence.level])}</b> <span class="sub">· ${esc(s.title)}</span><p class="sub" style="margin:6px 0 0">${esc(s.presence.reason)}</p></div></div>`;
+  }
+  return '';
+}
+
+/* ---------- hands-free ---------- */
+const HF = {phase: 'ready', heard: '', said: '', listening: false};
+const EXAMPLES = ['What’s next?', 'Start a 25-minute focus', 'What have you learned about me?', 'Pause Able'];
+function hfView() {
+  const st = {ready: 'Ready', listening: HF.heard ? 'Hearing you' : 'Listening', thinking: 'Thinking', speaking: 'Able'}[HF.phase];
+  const os = {ready: 'idle', listening: 'listening', thinking: 'thinking', speaking: 'insight'}[HF.phase];
+  return `<div class="dark fade" style="padding-top:calc(40px + env(safe-area-inset-top,0px))"><div style="display:flex;width:100%;justify-content:space-between;align-items:center"><span style="font-weight:600;color:rgba(255,255,255,.7)">Hands-free</span><button class="btn gl mini" data-a="closehf" aria-label="End hands-free">✕</button></div>
+    <div style="margin-top:auto">${orb(140, os, true)}</div>
+    <div class="eyebrow" style="color:rgba(255,255,255,.5);margin-top:30px;letter-spacing:.08em">${st.toUpperCase()}</div>
+    <div style="min-height:120px;margin-top:14px;display:grid;gap:14px;align-content:start">${HF.heard ? `<div style="font-size:20px;font-weight:500">“${esc(HF.heard)}”</div>` : ''}${HF.said ? `<div style="color:rgba(255,255,255,.75)">${esc(HF.said)}</div>` : ''}</div>
+    ${dict ? `<button class="mic ${HF.listening ? 'on' : ''}" data-a="mic" aria-label="${HF.listening ? 'Stop listening' : 'Speak'}">${icons.mic}</button>` : ''}
+    <div style="margin-top:auto;width:100%;text-align:left"><div class="sub" style="font-size:13px;font-weight:600;margin-bottom:8px">${dict ? 'Try saying, or tap' : 'Tap, or type a command'}</div>
+    <div class="btns" style="margin-top:0">${EXAMPLES.map(e => `<button class="btn gl mini" data-a="say" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+    ${dict ? '' : `<form id="hfform" style="display:flex;gap:8px;margin-top:10px"><input id="hfin" placeholder="Say something to Able" autocomplete="off" style="flex:1;min-height:44px;border-radius:22px;border:.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);padding:0 16px;font-size:16px;color:#fff"><button class="btn gl mini" style="min-height:44px">Send</button></form>`}
+    <p class="sub" style="font-size:12px;margin:12px 0 0">Able acts on its own things: focus, what’s next, pausing, its screens. iPhone doesn’t let apps operate other apps. For full hands-free control, use Voice Control in Settings › Accessibility.</p></div></div>`;
+}
+function classify(q) {
+  q = q.toLowerCase().replace(/’/g, "'");
+  const has = (...w) => w.some(x => q.includes(x));
+  if (has('learned about me', 'know about me', 'learnt about me', 'what have you learned', 'who am i')) return 'What have you learned about me?';
+  if (has('said i wanted', "haven't done", 'havent done', 'not done', 'follow through', 'promised')) return 'What have I said I wanted to do but haven\'t done?';
+  if (has('this week', 'priorit', 'what should i focus')) return 'What should I focus on this week?';
+  if (has('cook', 'recipe', 'dinner')) return 'What could I cook tonight?';
+  if (has('tomorrow', 'plan my', 'plan the day')) return 'Help me plan tomorrow.';
+  if (has('habit', 'changed', 'different lately', 'trend')) return 'What habits have changed?';
+  if (has('switch after school', 'transition', 'after school')) return 'How could I make the switch after school easier?';
+  if (has('productive', 'best time', 'focus best', 'when do i work')) return 'When am I most productive?';
+  if (has('instagram', 'tiktok', 'social', 'scroll', 'screen time', 'phone use')) return 'How much have I been on social media?';
+  if (has('clothing', 'supplier', 'project', 'business idea', 'content')) return 'Tell me about my clothing project';
+  if (has('training', 'basketball')) return 'When is training?';
+  if (has('privacy', 'my data', 'delete', 'what do you store', 'watching me')) return 'What do you know and store about me?';
+  return '__unknown__';
+}
+function voice(u) {
+  const t = u.toLowerCase().replace(/’/g, "'").replace(/[.?!,]/g, '').trim();
+  const has = (...w) => w.some(x => t.includes(x));
+  const offer = S.offer; S.offer = null;
+  const s = sc(), pa = s.primary?.action;
+  const focus = (m, title) => { startFocus(m, title); return {text: `Starting ${m} minutes on ${title}. I'll stay quiet until it's done.`, end: true}; };
+  if (['stop', "that's all", 'goodbye', 'bye', 'thanks', 'thank you', 'never mind', 'done'].includes(t)) return {text: "Okay. I'll be here.", end: true};
+  if (['yes', 'yeah', 'yep', 'sure', 'ok', 'okay', 'do it', 'go ahead', 'yes please', 'sounds good', "let's do it"].includes(t)) return offer ? focus(offer.minutes, offer.title) : {text: "Sorry, yes to what? Try asking me what's next."};
+  if (['no', 'nope', 'not now', 'no thanks', 'later', 'maybe later'].includes(t)) return {text: offer ? "No problem. I'll leave it." : 'Okay.'};
+  if (has('end focus', 'stop focus', 'end session')) { if (!S.focus) return {text: "You're not in a focus session right now."}; endFocus(); return {text: 'Session ended. Nice work.', end: true}; }
+  if (has('focus', 'deep work') && has('start', 'begin', "let's", 'want to', 'give me', 'for') && !/^(what|when|how|why|should)/.test(t)) {
+    const n = t.includes('half an hour') ? 30 : t.includes('an hour') ? 60 : (t.match(/\b(\d{1,3})\b/) || [])[1];
+    return focus(Number(n) || pa?.minutes || 45, pa?.type === 'focus' ? pa.title : 'Deep work');
+  }
+  if (has('pause able', 'stop learning', 'go quiet', 'be quiet')) { S.paused = true; return {text: "Paused. I won't learn anything or interrupt you until you turn me back on.", end: true}; }
+  if (has('resume able', 'start learning', 'unpause', 'wake up')) { S.paused = false; return {text: "I'm back."}; }
+  if (has("what's next", 'whats next', 'what matters', 'what should i do now', 'what now')) {
+    if (!s.primary) return {text: 'Nothing needs you right now.'};
+    let x = s.primary.detail;
+    if (pa?.type === 'focus') { x += ` Want me to start a ${pa.minutes}-minute focus?`; S.offer = pa; }
+    return {text: x};
+  }
+  if (has('open', 'show', 'go to')) for (const [w, tab] of [['insight', 'insights'], ['chat', 'chat'], ['today', 'today'], ['memory', 'you'], ['profile', 'you']]) if (t.includes(w)) { S.tab = tab; return {text: `Opening ${tab === 'you' ? 'your personal model' : tab[0].toUpperCase() + tab.slice(1)}.`, end: true}; }
+  if (S.deleted) return {text: "I don't have a personal model for you right now, so I can't answer that honestly."};
+  const a = s.answers[classify(u)];
+  return {text: a.split('\n\n').slice(0, 2).map(p => p.split('\n').map(l => l.replace(/^• /, '')).map(l => /[.?:]$/.test(l) ? l : l + '.').join(' ')).join(' ')};
+}
+async function hfSubmit(text) {
+  if (!text.trim() || HF.phase === 'thinking' || HF.phase === 'speaking') return;
+  HF.heard = text; HF.said = ''; HF.phase = 'thinking'; paint();
+  await new Promise(r => setTimeout(r, 700));
+  const r = voice(text);
+  HF.said = r.text; HF.phase = 'speaking'; paint();
+  if (tts) { try { await tts.speak(r.text, {voice: 'glassy'}); } catch (e) { await new Promise(r2 => setTimeout(r2, 1800)); } }
+  else await new Promise(r2 => setTimeout(r2, Math.min(6000, 1400 + r.text.length * 28)));
+  HF.phase = 'ready';
+  if (r.end) { S.hf = false; HF.heard = HF.said = ''; vt(render); } else paint();
+}
+
+/* ---------- actions ---------- */
+function startFocus(minutes, title) {
+  S.focus = {minutes, title, start: Date.now(), min: false};
+  S.nudge = null; S.surface = false;
+  if (sc().suggestion) S.dismissed.add(sc().suggestion.id);
+  clearInterval(focusTimer);
+  focusTimer = setInterval(tickFocus, 1000);
+  setTimeout(tickFocus, 60);
+}
+function tickFocus() {
+  if (!S.focus) return;
+  const left = S.focus.minutes * 60 - (Date.now() - S.focus.start) / 1000;
+  S.focus.left = left;
+  const t = $('#timer'); if (t) t.textContent = fmt(left);
+  const r = $('#ring'); if (r) r.style.strokeDashoffset = String(766.5 * Math.max(0, left) / (S.focus.minutes * 60));
+  if (left <= 0) { endFocus(); vt(render); }
+}
+function endFocus() {
+  const f = S.focus; if (!f) return;
+  clearInterval(focusTimer);
+  const m = Math.min(f.minutes, Math.max(1, Math.round((Date.now() - f.start) / 60000)));
+  S.done = {title: f.title, minutes: m, msg: m >= f.minutes ? 'That’s focus session 9 this week. Training days really are good for you.' : `Shorter than planned, and that’s fine. ${m} focused minute${m === 1 ? '' : 's'} still count.`};
+  S.focus = null;
+}
+function doAction(a) {
+  if (!a) return;
+  if (a.type === 'focus') { S.sheet = null; startFocus(a.minutes, a.title); }
+  else if (a.type === 'project') { S.nudge = null; S.surface = false; S.sheet = {type: 'project', name: a.name}; }
+  else if (a.type === 'evening') { S.nudge = null; S.surface = false; go('chat'); ask('What could I cook tonight?'); }
+  else if (a.type === 'ask') { go('chat'); ask(a.question); }
+}
+function go(tab) {
+  if (S.tab === tab) return;
+  S.tab = tab;
+  if (tab !== 'today') { S.explored = true; if (S.nudge && !S.nudge.expanded) S.nudge = null; }
+  $('#scr').scrollTop = 0;
+  if (tab === 'today') scheduleNudge();
+}
+function scheduleNudge(ms) {
+  clearTimeout(nudgeTimer);
+  const s = sc();
+  if (S.paused || S.deleted || s.presence.level !== 'nudge' || !s.suggestion || S.dismissed.has(s.suggestion.id)) return;
+  nudgeTimer = setTimeout(() => {
+    if (S.tab !== 'today' || S.focus || S.surface || S.hf || S.sheet || S.intro || S.nudge) return;
+    S.nudge = {expanded: false, why: false};
+    vt(render);
+  }, ms ?? (S.explored ? 1100 : 20000));
+}
+async function ask(q) {
+  if (S.thinking) return;
+  S.chat.push({role: 'u', text: q}); S.thinking = true; render();
+  const sc_ = $('#scr'); sc_.scrollTop = sc_.scrollHeight;
+  await new Promise(r => setTimeout(r, 900));
+  const key = classify(q), s = sc();
+  const text = S.deleted ? 'I don’t have a personal model for you right now, so I can’t answer that honestly.' : s.answers[key];
+  const meta = S.deleted ? {} : s.answerMeta[key];
+  S.thinking = false;
+  const m = {role: 'a', text: '', streaming: true, basedOn: meta.basedOn, followUps: meta.followUps, action: meta.action};
+  S.chat.push(m); render();
+  const el = $('#m' + (S.chat.length - 1));
+  const words = text.split(' ');
+  for (let i = 0; i < words.length; i++) {
+    m.text += (i ? ' ' : '') + words[i];
+    if (el) el.textContent = m.text;
+    sc_.scrollTop = sc_.scrollHeight;
+    await new Promise(r => setTimeout(r, reduce ? 0 : words[i].includes('\n') ? 80 : 22));
+  }
+  m.streaming = false; render(); sc_.scrollTop = sc_.scrollHeight;
+}
+function toast(t) { S.toast = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; paint(); }, 1800); }
+
+/* ---------- render ---------- */
+const TABS = [['today', 'Today'], ['insights', 'Insights'], ['chat', 'Chat'], ['you', 'You']];
+let lastTab = null;
+function render() {
+  const scr = $('#scr'), keep = lastTab === S.tab ? scr.scrollTop : 0;
+  scr.innerHTML = {today, insights, chat, you}[S.tab]();
+  scr.scrollTop = keep; lastTab = S.tab;
+  $('#tabs').innerHTML = TABS.map(([k, t]) => `<button data-a="tab" data-k="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${icons[k]}${t}</button>`).join('');
+  $('#clock').textContent = sc().time;
+  const comp = document.querySelector('.composer');
+  if (S.tab === 'chat' && !comp) {
+    $('#phone').insertAdjacentHTML('beforeend', `<form class="composer" id="composer"><input id="q" placeholder="Ask about yourself" autocomplete="off" aria-label="Ask Able"><button aria-label="Send">↑</button></form>`);
+  } else if (S.tab !== 'chat' && comp) comp.remove();
+  paint();
+}
+function paint() { $('#ov').innerHTML = overlays(); }
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'composer') { const i = $('#q'); const v = i.value.trim(); if (v) { i.value = ''; ask(v); } }
+  if (e.target.id === 'hfform') { const i = $('#hfin'); const v = i.value.trim(); if (v) hfSubmit(v); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, k = b.dataset.k;
+  switch (a) {
+    case 'tab': vt(() => { go(k); render(); }); break;
+    case 'act': vt(() => { doAction(JSON.parse(b.dataset.j)); render(); }); break;
+    case 'surface': vt(() => { S.nudge = null; S.surface = true; render(); }); break;
+    case 'closesurface': vt(() => { S.surface = false; render(); }); break;
+    case 'expand': vt(() => { S.nudge.expanded = true; paint(); }); break;
+    case 'collapse': vt(() => { S.nudge.expanded = false; paint(); }); break;
+    case 'whynow': S.nudge.why = !S.nudge.why; paint(); break;
+    case 'notnow': vt(() => { S.dismissed.add(sc().suggestion.id); S.nudge = null; render(); }); break;
+    case 'minimize': vt(() => { S.focus.min = true; paint(); }); break;
+    case 'maximize': vt(() => { S.focus.min = false; paint(); tickFocus(); }); break;
+    case 'endfocus': vt(() => { endFocus(); paint(); }); break;
+    case 'closedone': vt(() => { S.done = null; paint(); }); break;
+    case 'ask': ask(b.dataset.q); break;
+    case 'newchat': S.chat = []; render(); break;
+    case 'filter': S.filter = k; render(); break;
+    case 'why': S.why.has(k) ? S.why.delete(k) : S.why.add(k); render(); break;
+    case 'notright': S.insights = S.insights.filter(i => i.id !== k); toast('Able won’t use this again'); render(); break;
+    case 'gochat': vt(() => { S.surface = false; go('chat'); render(); }); break;
+    case 'goinsights': vt(() => { S.surface = false; go('insights'); render(); }); break;
+    case 'quiet': vt(() => { S.surface = false; if (sc().suggestion) S.dismissed.add(sc().suggestion.id); toast('Able will stay quiet'); render(); }); break;
+    case 'hf': vt(() => { S.surface = false; S.nudge = null; S.hf = true; HF.heard = HF.said = ''; HF.phase = 'ready'; render(); }); break;
+    case 'closehf': if (dict && HF.listening) dict.stop().catch(() => {}); tts?.stop?.(); vt(() => { S.hf = false; render(); }); break;
+    case 'say': hfSubmit(b.dataset.q); break;
+    case 'mic':
+      if (HF.listening) { dict.stop().catch(() => {}); }
+      else { HF.heard = ''; HF.said = ''; dict.start().catch(err => { HF.listening = false; HF.said = err?.code === 'not_granted' || err === 'not_granted' ? 'Microphone access was declined. You can tap or type instead.' : 'The microphone didn’t start. Try again, or tap a command.'; paint(); }); }
+      break;
+    case 'pause': S.paused = !S.paused; if (S.paused) { S.nudge = null; } render(); break;
+    case 'resume': S.paused = false; render(); break;
+    case 'sources': S.sheet = {type: 'sources'}; paint(); break;
+    case 'source': { const x = S.sources.find(s => s.id === k); x.on = !x.on; paint(); render(); break; }
+    case 'memory': S.sheet = {type: 'memory'}; paint(); break;
+    case 'forget': S.memories = S.memories.filter(m => m.id !== Number(k)); toast('Forgotten'); render(); break;
+    case 'editmem': S.sheet.edit = Number(k); paint(); $('#memedit')?.focus(); break;
+    case 'canceledit': S.sheet.edit = null; paint(); break;
+    case 'savemem': { const m = S.memories.find(x => x.id === Number(k)); const v = $('#memedit').value.trim(); if (v && v !== m.text) { m.text = v; m.fixed = true; toast('Updated'); } S.sheet.edit = null; paint(); break; }
+    case 'project': S.sheet = {type: 'project', name: k}; paint(); break;
+    case 'closesheet': S.sheet = null; paint(); break;
+    case 'delete': S.dialog = 'delete'; paint(); break;
+    case 'canceldialog': S.dialog = null; paint(); break;
+    case 'confirmdelete': S.dialog = null; S.deleted = true; S.memories = []; S.insights = []; S.chat = []; S.nudge = null; toast('Your personal model was deleted'); render(); break;
+    case 'restore': S.deleted = false; S.memories = D.memories.map((m, i) => ({...m, id: i, fixed: false})); S.insights = D.insights.slice(); render(); break;
+    case 'moments': S.sheet = {type: 'moments'}; paint(); break;
+    case 'moment': vt(() => { S.sc = Number(k); S.sheet = null; S.nudge = null; S.dismissed.clear(); S.tab = 'today'; render(); scheduleNudge(600); }); break;
+    case 'presence': S.presence = 'hidden'; S.sheet = {type: 'presence'}; paint(); break;
+    case 'plevel': vt(() => { S.presence = k; paint(); }); break;
+    case 'nudgenow': S.dismissed.clear(); vt(() => { go('today'); render(); scheduleNudge(500); }); break;
+    case 'intro': S.intro = true; paint(); setTimeout(() => { vt(() => { S.intro = false; paint(); }); }, 2800); break;
+    case 'skipintro': vt(() => { S.intro = false; paint(); }); scheduleNudge(); break;
+  }
+});
+
+render();
+setTimeout(() => { if (S.intro) vt(() => { S.intro = false; paint(); scheduleNudge(); }); }, 2900);
+
+(async () => {
+  try { tts = await window.claude?.use?.('tts') ?? null; } catch (e) { tts = null; }
+  try { dict = await window.claude?.use?.('dictation') ?? null; } catch (e) { dict = null; }
+  if (dict) {
+    dict.onPartial(({text}) => { if (S.hf) { HF.heard = text; HF.phase = 'listening'; paint(); } });
+    dict.onFinal(({text}) => { if (S.hf && text.trim()) { HF.listening = false; dict.stop().catch(() => {}); hfSubmit(text); } });
+    dict.onState(({state}) => { HF.listening = state === 'listening'; if (S.hf) { if (HF.listening) HF.phase = 'listening'; else if (HF.phase === 'listening') HF.phase = 'ready'; paint(); } });
+  }
+  if (S.hf) paint();
+})();
+}
+</script>
+</body>
+</html>

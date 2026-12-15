@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "able/**"
+      - "!able/web/**"
       - ".github/workflows/able-ios.yml"
   workflow_dispatch:
 
