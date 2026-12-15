@@ -84,7 +84,7 @@ Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`. C
 
 ## Credits
 
-Land outline from Natural Earth via world-atlas. Font: Inter.
+Land outline from Natural Earth via world-atlas. Fonts: Inter, plus Instrument Serif and JetBrains Mono (both SIL Open Font License, latin subset bundled in `assets/fonts/` so they work offline).
 
 ## Licence
 

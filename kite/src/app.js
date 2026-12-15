@@ -407,7 +407,9 @@ function suggestPeople() {
 function viewExplore(r) {
   const q = r.q.get('q') || '', W = ui.exploreW;
   const chips = `<div class="chips">${[['all', 'All'], ...WORLDS.map(w => [w.id, w.name])].map(([k, l]) => `<button class="chip ${W === k ? 'on' : ''}" data-act="xw" data-w="${k}">${esc(l)}</button>`).join('')}</div>`;
+  const me = api.me(), hr = new Date().getHours(), tod = hr < 5 ? 'Up late' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   const html = `<div class="page">${topTabs('explore')}
+    ${q ? '' : `<div class="greet"><div class="kick">${tod}</div><h1>Where shall we <em>wander</em>, ${esc(first(me))}?</h1><div class="loc">${icon('nav', 13, 2.2)}${esc(me.city)}</div></div>`}
     <form class="search" data-form="search">${icon('search', 19, 2)}<input id="xq" name="q" value="${esc(q)}" placeholder="Search people, worlds, Afters" autocomplete="off" enterkeyhint="search"></form>
     ${chips}<div id="xres">${exploreBody(q, W)}</div></div>`;
   return {html, after: () => { if (r.q.get('focus')) $('#xq')?.focus(); }};
@@ -589,6 +591,9 @@ function lcard(e) {
     <div class="going" style="margin-top:8px"><div class="avs">${e.going.slice(0, 3).map(x => av(api.user(x), 22)).join('')}</div>${api.goingCount(e)} going${k.length ? ` · ${k.length} you know` : ''}</div></div>
     ${past ? '' : going ? `<span style="color:var(--green)">${icon('check', 22, 2.4)}</span>` : ''}</div>`;
 }
+function tline(title, es) {
+  return `<div class="sec"><h2>${title}</h2><span class="cnt">${es.length} After${es.length > 1 ? 's' : ''}</span></div><div class="tl">${es.map((e, i) => `<div class="tli"><span class="num">${i + 1}</span>${lcard(e)}</div>`).join('')}</div>`;
+}
 function afterFilter() {
   const F = ui.afterF, conns = new Set(api.connectsOf(db.me));
   let es = api.upcoming();
@@ -608,8 +613,8 @@ function viewAfters() {
     const wk = es.filter(e => e.start - Date.now() < 7 * DAY), later = es.filter(e => e.start - Date.now() >= 7 * DAY);
     const mine = api.hosted(db.me).filter(e => e.end > Date.now());
     return {html: `<div class="page">${aftersHeader()}
-      ${mine.length && ui.afterF === 'everyone' ? `<div class="lbl">Hosting</div>${mine.map(lcard).join('')}` : ''}
-      ${wk.length ? `<div class="lbl">This week</div>${wk.map(lcard).join('')}` : ''}${later.length ? `<div class="lbl">Coming up</div>${later.map(lcard).join('')}` : ''}
+      ${mine.length && ui.afterF === 'everyone' ? tline('You’re hosting', mine) : ''}
+      ${wk.length ? tline('This week', wk) : ''}${later.length ? tline('Coming up', later) : ''}
       ${es.length ? '' : empty('cal', 'Nothing here yet', 'Try another filter, or host something yourself.', '<button class="btn w lg" data-act="host">Host an After</button>')}</div>`};
   }
   const cards = es.map(e => {
@@ -633,7 +638,7 @@ function setupGlobe(es) {
   const pins = [];
   for (const e of es) {
     const el = document.createElement('button'); el.className = 'ev'; el.dataset.eid = e.id;
-    el.innerHTML = `<span class="ic">${icon('cal', 14, 2.3)}</span>${api.goingCount(e)}`;
+    el.innerHTML = `<span class="ic">${icon('cal', 14, 2.3)}</span>${api.goingCount(e)}`; el.dataset.t = e.title;
     el.style.zIndex = 3;
     el.onclick = ev => { ev.stopPropagation(); if (el.dataset.cl > 1 && !el.classList.contains('sel')) return clusterTap(el, e.lat, e.lon); selectEvent(e.id, true); };
     pins.push({id: e.id, lat: e.lat, lon: e.lon, el, z: 2});
@@ -691,13 +696,16 @@ function viewAfter(id) {
   const html = `<div class="page" style="padding-bottom:180px">${bar('', {over: true, right: `<button class="ib" data-act="shareev" data-id="${id}">${icon('share', 21)}</button>`})}
     <div class="hero"><img src="${src(e.cover)}" alt=""><div class="on"><div class="when">${past ? 'Ended' : soon(e.start)} · ${w.time}</div><h1>${esc(e.title)}</h1>
       <div style="display:flex;align-items:center;gap:10px;margin-top:12px">${uLink(h, av(h, 32))}<span style="font-size:14px">Hosted by ${uLink(h, `<b>${esc(h.name)}</b>`)}${vf(h, 14)}</span></div></div></div>
+    <div class="kv"><span>Status</span><b>${past ? '<i class="sd off"></i>Ended' : e.start < Date.now() ? '<i class="sd live"></i>Happening now' : `<i class="sd"></i>${going ? 'You’re going' : 'Open'}`}</b></div>
+    <div class="kv"><span>When</span><b>${past ? 'Ended' : esc(soon(e.start))}</b></div>
+    <div class="kv"><span>Host</span><b>${esc(h.name)}</b></div>
     <div class="facts">
       <div><span class="ic">${icon('cal', 20)}</span><div style="flex:1"><b>${esc(w.long)}</b><span>${w.time} – ${when(e.end).time}</span></div><button class="ib s" data-act="ics" data-id="${id}" aria-label="Add to calendar">${icon('calplus', 19)}</button></div>
       <div><span class="ic">${icon('pin', 20)}</span><div style="flex:1"><b>${esc(e.place)}</b><span>${esc(e.city)}${distKm(cityLL(api.me().city), [e.lat, e.lon]) < 5000 ? ` · ${Math.round(distKm(cityLL(api.me().city), [e.lat, e.lon]))} km away` : ''}</span></div><a class="ib s" href="https://maps.google.com/?q=${encodeURIComponent(e.place + ', ' + e.city)}" target="_blank" rel="noopener noreferrer" aria-label="Open in maps">${icon('ext', 18)}</a></div>
       <div data-act="goinglist" data-id="${id}" style="cursor:pointer"><span class="ic">${icon('users', 20)}</span><div style="flex:1"><b>${api.goingCount(e)} going</b><span>${k.length ? k.slice(0, 2).map(x => esc(first(api.user(x)))).join(', ') + (k.length > 2 ? ` and ${k.length - 2} more` : '') + ' you know' : 'Be one of the first'}</span></div><div class="avs">${goingUsers.slice(0, 4).map(u => av(u, 28)).join('')}</div></div>
       ${e.world ? `<div><span class="ic" style="color:${world(e.world).color}">${icon('globe', 20)}</span><div style="flex:1"><b>${esc(world(e.world).name)}</b><span>World</span></div>${icon('chev', 18)}</div>`.replace('<div>', `<div data-href="#/w/${e.world}" style="cursor:pointer">`) : ''}
     </div>
-    ${e.desc ? `<div class="sec" style="padding-bottom:6px"><h2>About</h2></div><p style="margin:0 18px;line-height:1.5;white-space:pre-wrap;color:rgba(255,255,255,.86)">${linkify(e.desc)}</p>` : ''}
+    ${e.desc ? `<div class="tip"><div class="k">Host note</div>${linkify(e.desc)}</div>` : ''}
     ${posts.length ? `<div class="sec"><h2>From this After</h2></div><div class="masonry">${posts.map(tile).join('')}</div>` : ''}
     ${mine ? `<div style="padding:24px 14px 0"><button class="btn g block" style="color:#ff7b72" data-act="delevent" data-id="${id}">${icon('trash', 17)} Cancel this After</button></div>` : ''}
     </div>
@@ -919,8 +927,18 @@ function render() {
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus({preventScroll: true}); if (sel) try { el.setSelectionRange(...sel); } catch {} } }
   $$('textarea[data-draft]').forEach(grow);
   const m = $('#msgs'); if (m) m.scrollTop = !same || atBottom ? m.scrollHeight : mTop;
+  accent(app);
   v.after?.();
   updateBadges();
+}
+// Serif headings with the last word set in italic accent, e.g. "Afters near *you*".
+function accent(root) {
+  for (const h of root.querySelectorAll('.hdr h1, .sec h2, .sheet h3')) {
+    if (h.children.length || h.dataset.acc) continue;
+    const t = h.textContent.trim(), i = t.lastIndexOf(' ');
+    h.dataset.acc = 1; if (i < 0) continue;
+    h.innerHTML = esc(t.slice(0, i + 1)) + '<em>' + esc(t.slice(i + 1)) + '</em>';
+  }
 }
 // Background changes (bots, timers): re-render gently, never under the user's feet.
 function refresh() {
@@ -1050,7 +1068,7 @@ function openPlus() {
     <button data-act="newpost"><span class="i" style="background:rgba(90,169,255,.16);color:var(--blue)">${icon('image', 22)}</span><span><b>Post</b><span>Share a photo</span></span></button>
     <button data-act="newthread"><span class="i" style="background:rgba(167,139,250,.16);color:#a78bfa">${icon('threads', 22)}</span><span><b>Thread</b><span>Start a conversation</span></span></button>
     <button data-act="newstory"><span class="i" style="background:rgba(255,95,162,.16);color:#ff5fa2">${icon('story', 22)}</span><span><b>Story</b><span>Gone in 24 hours</span></span></button>
-    <button data-act="host"><span class="i" style="background:rgba(255,196,77,.16);color:var(--gold)">${icon('cal', 22)}</span><span><b>Host an After</b><span>Get people together</span></span></button></div>`);
+    <button data-act="host"><span class="i" style="background:rgba(106,146,255,.16);color:var(--gold)">${icon('cal', 22)}</span><span><b>Host an After</b><span>Get people together</span></span></button></div>`);
 }
 const comp = {};
 function worldPicker(sel) {

@@ -12,6 +12,11 @@ assets = {p.stem: "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).d
           for p in sorted((root / "assets").glob("*.jpg"))}
 dots = (root / "assets/dots.json").read_text().strip()
 css = (S / "style.css").read_text()
+# Display serif + mono are bundled (latin subset, SIL OFL) so the look holds offline.
+FONTS = [("Instrument Serif", "InstrumentSerif-400", "normal", "400"), ("Instrument Serif", "InstrumentSerif-400i", "italic", "400"),
+         ("JetBrains Mono", "JetBrainsMono", "normal", "100 800")]
+fontcss = "".join(f"@font-face{{font-family:'{f}';font-style:{st};font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,"
+                  f"{base64.b64encode((root / 'assets/fonts' / (n + '.woff2')).read_bytes()).decode()}) format('woff2')}}\n" for f, n, st, w in FONTS)
 scripts = "".join(f"<script>\n{(S / n).read_text()}\n</script>\n" for n in ["qr.js", "globe.js", "data.js", "app.js"])
 
 html = f"""<!doctype html>
@@ -34,7 +39,7 @@ html = f"""<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-{css}
+{fontcss}{css}
 </style>
 </head>
 <body>
