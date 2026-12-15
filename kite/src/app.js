@@ -809,7 +809,7 @@ function viewSettings(r) {
     <div class="setgrp"><button class="setrow" data-act="export">${icon('download', 20)}<span class="tx">Export my data</span></button>
       <label class="setrow" style="cursor:pointer">${icon('upload', 20)}<span class="tx">Import a backup</span><input type="file" accept="application/json" class="sr" data-import></label>
       <button class="setrow" data-act="reset" style="color:#ff7b72">${icon('trash', 20)}<span class="tx">Reset demo</span></button></div>
-    <div class="setgrp"><button class="setrow" data-act="logout">${icon('logout', 20)}<span class="tx">Log out</span></button></div>
+    ${SIGNUP_ENABLED ? `<div class="setgrp"><button class="setrow" data-act="logout">${icon('logout', 20)}<span class="tx">Log out</span></button></div>` : ''}
     <p class="mute" style="padding:6px 22px;font-size:13px;line-height:1.5">Kite is a front-end demo. Everyone else here is a friendly bot that reacts to what you do. Everything stays on this device. Photos from Unsplash.</p></div>`};
 }
 
@@ -858,8 +858,17 @@ function obCollect() {
 }
 
 // ---------- render ----------
+// Sign-up is switched off for now: open straight into a demo account.
+// Set SIGNUP_ENABLED = true to bring back the welcome + onboarding screens.
+const SIGNUP_ENABLED = false;
+function autoUser() {
+  const a = api.localAccounts()[0];
+  if (a) return api.logIn(a.id);
+  api.signUp({name: 'Alex Morgan', handle: 'alex', role: 'Founder', org: 'Kite', city: 'Hemel Hempstead', bio: 'Trying every run club in Herts.', interests: ['run-clubs', 'founders', 'fashion', 'internet-money']});
+}
 let rr = 0;
 function render() {
+  if (!SIGNUP_ENABLED && !api.me()) autoUser();
   const r = route(), app = $('#app');
   if (r.key !== ui.lastRoute) { fyLeave(); }
   const same = r.key === ui.lastRoute;

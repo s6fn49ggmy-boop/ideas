@@ -42,6 +42,10 @@ It runs in any browser and can be added to your iPhone Home Screen, where it ope
 - Several accounts can live on one device
 - Phone-first layout. On a desktop it sits in a centred column over a blurred version of whatever you're looking at.
 
+## Sign-up
+
+Sign-up is switched off for now: the app opens straight into a demo account (Alex Morgan). To bring back the welcome and onboarding screens, set `SIGNUP_ENABLED = true` in `src/app.js` and rebuild.
+
 ## Files
 
 | File | What it is |
