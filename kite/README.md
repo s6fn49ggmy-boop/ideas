@@ -51,8 +51,18 @@ It runs in any browser and can be added to your iPhone Home Screen, where it ope
 | `src/app.js` | All the screens, routing and interactions |
 | `src/globe.js` | The dotted globe (canvas, pins, clustering, gestures) |
 | `src/qr.js` | A small QR code encoder that outputs styled SVG |
-| `assets/` | Photos (from Unsplash) and the globe's land dots |
+| `assets/` | The globe's land dots, plus any photos you add |
 | `build.py` | Builds everything into one `index.html` |
+
+## Adding your own photos
+
+The app ships with no photos. Posts, Afters and people cards show generated gradient artwork, and people show their initials. To use real photos, put JPGs in `assets/` named after the keys in `src/data.js` and run `python3 build.py`:
+
+- `av-maya.jpg`: Maya's avatar (same pattern for kai, ade, jess, leon, nia, theo, zara)
+- `pp-maya.jpg`: Maya's tall portrait for people cards and her profile
+- `p1018.jpg`, `p669.jpg` and so on: post and After photos (search `a:p` in `src/data.js`)
+
+Photos people upload inside the app always show as real photos.
 
 ## Connecting a real backend
 
@@ -70,7 +80,7 @@ Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`. C
 
 ## Credits
 
-Photos from [Unsplash](https://unsplash.com) (Unsplash licence). Land outline from Natural Earth via world-atlas. Font: Inter.
+Land outline from Natural Earth via world-atlas. Font: Inter.
 
 ## Licence
 

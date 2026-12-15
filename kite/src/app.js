@@ -319,7 +319,7 @@ function acard(e) {
 }
 function pcard(u) {
   const m = api.mutuals(u.id).length;
-  return `<div class="pcard" data-href="#/u/${u.handle}"><img src="${src(u.portrait) || src(u.avatar)}" alt="" loading="lazy"><div class="bd">
+  return `<div class="pcard" data-href="#/u/${u.handle}"><img src="${src(u.portrait) || src(u.avatar) || art('u-' + u.handle)}" alt="" loading="lazy"><div class="bd">
     <b>${esc(first(u))}${vf(u, 16)}</b><div class="r">${icon('pin', 13, 2)}${esc(u.city)}${m ? ` · ${m} mutual${m > 1 ? 's' : ''}` : ''}</div>
     <div class="btns">${connectBtn(u, 'card')}${api.isConnected(u.id) ? '' : `<button class="btn gl" data-act="dm" data-uid="${u.id}">${icon('send', 15)}</button>`}</div></div></div>`;
 }

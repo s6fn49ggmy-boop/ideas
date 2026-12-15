@@ -10,12 +10,25 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
-// Photos are referenced as "a:<name>" and resolved to embedded assets at render time,
-// so localStorage only holds short keys. Uploaded photos are stored as resized data URLs.
+// Images are referenced as "a:<name>". If a matching photo is in assets/ (embedded by build.py)
+// it's used; otherwise a generated gradient artwork stands in, and avatars fall back to initials.
+// Uploaded photos are stored as resized data URLs.
 const ASSET = window.ASSETS || {};
+const ART = {};
+const PALETTES = [['#ff8a3d', '#7c2d92', '#ffc44d'], ['#2563eb', '#0f172a', '#5aa9ff'], ['#10b981', '#064e3b', '#a3e635'], ['#f472b6', '#4c1d95', '#fda4af'],
+  ['#f59e0b', '#7c2d12', '#fde68a'], ['#06b6d4', '#1e1b4b', '#a78bfa'], ['#ef4444', '#1c1917', '#fb923c'], ['#8b5cf6', '#0c0a09', '#f0abfc']];
+function art(key) {
+  if (ART[key]) return ART[key];
+  let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const r = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0, h / 4294967296);
+  const [a, b, c] = PALETTES[h % PALETTES.length];
+  const blob = (col, rad) => `<circle cx="${(r() * 600) | 0}" cy="${(r() * 750) | 0}" r="${rad}" fill="${col}" opacity="${(.55 + r() * .4).toFixed(2)}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="${r().toFixed(2)}" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="#050507"/></linearGradient><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="80"/></filter></defs><rect width="600" height="750" fill="url(#g)"/><g filter="url(#f)">${blob(a, 230)}${blob(c, 170)}${blob(a, 140)}${blob(b, 200)}</g></svg>`;
+  return ART[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 const src = v => {
   if (!v || typeof v !== 'string') return '';
-  if (v.startsWith('a:')) return ASSET[v.slice(2)] || `assets/${v.slice(2)}.jpg`;
+  if (v.startsWith('a:')) { const k = v.slice(2); return ASSET[k] || (/^(av|pp)-/.test(k) ? '' : art(k)); }
   if (/^data:(image\/(png|jpe?g|webp|gif)|audio\/[\w.+-]+(;codecs=[\w.]+)?);base64,/.test(v)) return v;
   return '';
 };
