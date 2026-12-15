@@ -70,7 +70,13 @@ final class AbleStore {
     // MARK: Interface state
 
     var selectedTab: AppTab = .today {
-        didSet { if selectedTab != .today { hasExploredBeyondToday = true } }
+        didSet {
+            guard selectedTab != .today else { return }
+            hasExploredBeyondToday = true
+            // A one-line nudge belongs to the moment it was offered in. If the
+            // person moves on without engaging, Able steps back rather than following.
+            if isNudgeVisible && !isNudgeExpanded { hideNudge() }
+        }
     }
     private(set) var hasExploredBeyondToday = false
     var isNudgeVisible = false
@@ -141,6 +147,7 @@ final class AbleStore {
         }
         await refresh()
         isLoaded = true
+        if selectedTab == .today { todayDidAppear() }
     }
 
     /// Re-runs the whole pipeline for the current moment.
@@ -188,7 +195,9 @@ final class AbleStore {
     /// Called when Today becomes visible. Able waits before speaking, and waits
     /// less once the person has been exploring (they're clearly engaged).
     func todayDidAppear() {
-        scheduleNudge(after: hasExploredBeyondToday ? .milliseconds(1100) : .seconds(7))
+        // First look at Today: let the person take it in. Once they've explored
+        // and come back, Able has earned a moment to speak.
+        scheduleNudge(after: hasExploredBeyondToday ? .milliseconds(1100) : .seconds(20))
     }
 
     func scheduleNudge(after delay: Duration) {
