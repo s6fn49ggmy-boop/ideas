@@ -773,6 +773,29 @@ em{font-style:italic}
 .when{letter-spacing:.05em}
 .lbl,.kick{letter-spacing:.14em}
 
+/* ===== gestures ===== */
+#ptr{position:fixed;left:50%;top:calc(var(--sat) + 8px);z-index:60;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(22,22,28,.85);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translate(-50%,-20px);pointer-events:none}
+#ptr i{width:18px;height:18px;border-radius:50%;border:2.2px solid rgba(255,255,255,.25);border-top-color:#fff;transition:border-color .2s}
+#ptr.ready i,#ptr.spin i{border-color:rgba(91,134,255,.3);border-top-color:var(--acc)}
+#ptr.ready{box-shadow:inset 0 0 0 1px rgba(91,134,255,.5),0 0 22px rgba(91,134,255,.45)}
+#ptr.spin i{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sheet{touch-action:pan-y;will-change:transform}
+.sheet .grab{cursor:grab;padding:0;position:relative}
+.sheet .grab::before{content:"";position:absolute;inset:-14px -60px}
+/* exits */
+.scrim.leaving{animation:fadeout .24s ease forwards}
+.scrim.leaving .sheet{animation:sheetdown .24s cubic-bezier(.4,0,1,1) forwards}
+.full.leaving{animation:fulldown .24s cubic-bezier(.4,0,1,1) forwards}
+.sv.leaving,.lightbox.leaving{animation:fadeout .22s ease forwards}
+@keyframes fadeout{to{opacity:0}}
+@keyframes sheetdown{to{transform:translateY(100%)}}
+@keyframes fulldown{to{transform:translateY(40px);opacity:0}}
+.pg-back{animation:pgback .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgback{from{opacity:.4;transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){.pg-back,#ptr.spin i{animation:none}}
+#app{overflow-x:clip}
+
 </style>
 </head>
 <body>
@@ -2500,7 +2523,8 @@ function render() {
   const prevTab = TABS.indexOf((ui.lastRoute.split('?')[0].split('/')[1]) || ''), nextTab = TABS.indexOf(r.p[0]);
   app.innerHTML = v.html + (v.nonav || !api.me() ? '' : nav(r));
   if (prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab) { const el = swTarget(); el?.classList.add(nextTab > prevTab ? 'in-r' : 'in-l'); }
-  else if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) $('#app > .page, #app > .chat')?.classList.add('pg-in');
+  else if (r.key.split('?')[0] !== ui.lastRoute.split('?')[0]) $('#app > .page, #app > .chat, #app > .fy')?.classList.add(ui.goingBack ? 'pg-back' : 'pg-in');
+  ui.goingBack = false;
   if (r.p[0] !== (ui.lastRoute.split('?')[0].split('/')[1] || '')) $('.nav a.on')?.classList.add('bump');
   ui.live = !!v.live; ui.chat = !!v.chat;
   if (!v.live) setAmb(v.amb || '');
@@ -2569,6 +2593,93 @@ addEventListener('touchend', () => {
 });
 addEventListener('touchcancel', () => { sw = null; const el = swTarget(); if (el) { el.style.transform = ''; el.style.opacity = ''; } });
 
+// ---------- touch gestures: pull to refresh, swipe down to close, edge swipe back ----------
+const ptr = document.createElement('div'); ptr.id = 'ptr'; ptr.innerHTML = '<i></i>'; document.body.appendChild(ptr);
+const rubber = (d, max) => max * (1 - Math.exp(-d / (max * 1.6)));  // feels like iOS: easy at first, heavier the further you pull
+const springBack = (el, extra = '') => { if (!el) return; el.style.transition = 'transform .38s cubic-bezier(.2,.9,.25,1.15)' + extra; el.style.transform = ''; setTimeout(() => { el.style.transition = ''; }, 400); };
+let g = null;
+const ROOT_PAGES = ['foryou', 'connects', 'explore', 'threads', 'afters', 'inbox'];
+addEventListener('touchstart', e => {
+  g = null;
+  if (e.touches.length > 1 || $('.lightbox') || $('.sv')) return;
+  const t = e.touches[0], x = t.clientX, y = t.clientY, tgt = e.target;
+  const layer = $('#layer').firstElementChild;
+  if (layer) {
+    // Sheets: drag down from the handle, or anywhere once the sheet is scrolled to its top.
+    const sh = tgt.closest('.sheet'), fh = tgt.closest('.full .fh');
+    if (sh && (tgt.closest('.grab') || sh.scrollTop <= 0) && !tgt.closest('input,textarea,.hscroll,.chips')) g = {k: 'sheet', el: sh, scrim: sh.parentElement, x, y, t: performance.now()};
+    else if (fh) g = {k: 'sheet', el: fh.parentElement, x, y, t: performance.now()};
+    return;
+  }
+  if (tgt.closest('input,textarea,.globe-wrap,.gtools,.acarousel')) return;
+  const p = route().p[0];
+  // Edge swipe back on pages you got to from somewhere (there's no browser back gesture in the installed app).
+  if (x < 28 && !ROOT_PAGES.includes(p) && !TABS.includes(p)) { g = {k: 'back', el: $('#app > .page, #app > .chat, #app > .fy'), x, y, t: performance.now()}; return; }
+  if (tgt.closest('.hscroll,.rail,.nav,#msgs') || p === 'chat') return;
+  const sc = $('#app > .fy');
+  if ((sc ? sc.scrollTop : scrollY) > 0) return;
+  g = {k: 'pull', el: swTarget(), sc, x, y, t: performance.now()};
+}, {passive: true});
+addEventListener('touchmove', e => {
+  if (!g) return;
+  const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+  if (!g.lock) {
+    if (Math.hypot(dx, dy) < 8) return;
+    g.lock = g.k === 'back' ? (dx > Math.abs(dy) ? 1 : -1) : (dy > Math.abs(dx) * 1.2 ? 1 : -1);
+    if (g.lock < 0 || !g.el) { g = null; return; }
+    if (g.k === 'pull' && (g.sc ? g.sc.scrollTop : scrollY) > 0) { g = null; return; }
+    g.el.style.transition = 'none'; if (g.scrim) g.scrim.style.transition = 'none';
+  }
+  if (e.cancelable) e.preventDefault();
+  if (g.k === 'pull') {
+    g.d = rubber(Math.max(0, dy), 120);
+    g.el.style.transform = `translateY(${g.d}px)`;
+    const k = Math.min(1, g.d / 70);
+    ptr.style.opacity = k; ptr.style.transform = `translate(-50%, ${g.d * .55 - 20}px) rotate(${g.d * 3}deg) scale(${.6 + k * .4})`;
+    ptr.classList.toggle('ready', g.d >= 70);
+  } else if (g.k === 'sheet') {
+    g.d = Math.max(0, dy) || -rubber(Math.max(0, -dy), 20);
+    g.el.style.transform = `translateY(${g.d}px)`;
+    if (g.scrim) g.scrim.style.backgroundColor = `rgba(0,0,0,${.55 * Math.max(0, 1 - g.d / 500)})`;
+  } else {
+    g.d = Math.max(0, dx);
+    g.el.style.transform = `translateX(${g.d}px)`; g.el.style.boxShadow = '-20px 0 40px rgba(0,0,0,.5)';
+  }
+}, {passive: false});
+addEventListener('touchend', () => {
+  if (!g) return;
+  const G = g; g = null; if (!G.lock || G.lock < 0 || !G.el) return;
+  const v = (G.d || 0) / (performance.now() - G.t);
+  if (G.k === 'pull') {
+    if (G.d >= 70) {
+      ptr.classList.add('spin'); ptr.style.transition = 'transform .3s, opacity .3s'; ptr.style.transform = 'translate(-50%, 22px)';
+      G.el.style.transition = 'transform .3s cubic-bezier(.2,.9,.3,1)'; G.el.style.transform = 'translateY(56px)';
+      setTimeout(() => { pullRefresh(); hidePtr(); springBack(swTarget()); }, 750);
+    } else { hidePtr(); springBack(G.el); }
+  } else if (G.k === 'sheet') {
+    if (G.d > 120 || (v > .5 && G.d > 40)) {
+      G.el.style.transition = 'transform .24s cubic-bezier(.4,0,1,1)'; G.el.style.transform = 'translateY(110%)';
+      if (G.scrim) { G.scrim.style.transition = 'background-color .24s'; G.scrim.style.backgroundColor = 'rgba(0,0,0,0)'; }
+      setTimeout(() => closeLayer(true), 230);
+    } else { springBack(G.el); if (G.scrim) { G.scrim.style.transition = 'background-color .3s'; G.scrim.style.backgroundColor = ''; } }
+  } else {
+    if (G.d > 110 || (v > .5 && G.d > 40)) {
+      G.el.style.transition = 'transform .22s cubic-bezier(.4,0,1,1)'; G.el.style.transform = 'translateX(100%)';
+      ui.goingBack = true; setTimeout(() => A.back(), 200);
+    } else { springBack(G.el); setTimeout(() => { if (G.el) G.el.style.boxShadow = ''; }, 400); }
+  }
+});
+addEventListener('touchcancel', () => { if (g?.el) springBack(g.el); hidePtr(); g = null; });
+function hidePtr() { ptr.classList.remove('ready', 'spin'); ptr.style.transition = 'transform .3s, opacity .25s'; ptr.style.opacity = 0; ptr.style.transform = 'translate(-50%, -20px)'; setTimeout(() => { ptr.style.transition = ''; }, 320); }
+// Nothing comes from a server yet, so a refresh re-reads local data: new bot activity, fresh times, re-ranked feed.
+function pullRefresh() {
+  const before = api.unreadTotal() + api.unreadNotifs() + api.incoming().length;
+  if (route().p[0] === 'foryou') ui.scroll.fy = 0;
+  render();
+  const after = api.unreadTotal() + api.unreadNotifs() + api.incoming().length;
+  toast(after > before ? `${after - before} new` : 'You’re up to date', 'check');
+}
+
 // ---------- layers: sheets, full screens, toast, lightbox ----------
 function sheet(html, {data = ''} = {}) {
   const l = $('#layer');
@@ -2584,10 +2695,25 @@ function full(html) {
   setTimeout(() => $('[autofocus]', l)?.focus(), 60);
   return $('.full', l);
 }
-function closeLayer() { const l = $('#layer'); if (!l.innerHTML) return; l.innerHTML = ''; document.body.style.overflow = ''; stopScan?.(); }
+function closeLayer(instant = false) {
+  const l = $('#layer'); if (!l.innerHTML) return;
+  const node = l.firstElementChild; l.innerHTML = ''; document.body.style.overflow = ''; stopScan?.();
+  if (instant || !node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Play the exit on a detached copy so the layer is free for whatever opens next.
+  node.classList.add('leaving'); node.style.pointerEvents = 'none'; document.body.appendChild(node);
+  setTimeout(() => node.remove(), 260);
+}
 let toastT = 0;
 function toast(msg, ic = '') { const t = $('#toast'); t.innerHTML = (ic ? icon(ic, 17, 2.2) : '') + `<span>${esc(msg)}</span>`; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2300); }
-function lightbox(s) { const el = document.createElement('div'); el.className = 'lightbox'; el.innerHTML = `<img src="${s}" alt="">`; el.onclick = () => el.remove(); document.body.appendChild(el); }
+function lightbox(s) {
+  const el = document.createElement('div'); el.className = 'lightbox'; el.innerHTML = `<img src="${s}" alt="">`; document.body.appendChild(el);
+  const img = el.firstElementChild, shut = () => { el.classList.add('leaving'); setTimeout(() => el.remove(), 200); };
+  let y0 = null, d = 0;
+  el.onclick = () => { if (!d) shut(); };
+  el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; d = 0; img.style.transition = 'none'; }, {passive: true});
+  el.addEventListener('touchmove', e => { if (y0 === null) return; d = e.touches[0].clientY - y0; e.preventDefault(); img.style.transform = `translateY(${d}px) scale(${1 - Math.min(.2, Math.abs(d) / 1200)})`; el.style.backgroundColor = `rgba(0,0,0,${.94 * Math.max(.2, 1 - Math.abs(d) / 400)})`; }, {passive: false});
+  el.addEventListener('touchend', () => { y0 = null; if (Math.abs(d) > 110) { img.style.transition = 'transform .2s ease-in'; img.style.transform = `translateY(${Math.sign(d) * 60}vh)`; shut(); } else { img.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1.15)'; img.style.transform = ''; el.style.backgroundColor = ''; setTimeout(() => { d = 0; }, 50); } });
+}
 function resizeImage(file, max = 1280, q = .82) {
   return new Promise((res, rej) => {
     if (!file?.type.startsWith('image/')) return rej(new Error('Pick an image file.'));
@@ -2753,7 +2879,24 @@ function openStories(startUid) {
   const next = () => { if (si < by[order[ui_]].length - 1) si++; else if (ui_ < order.length - 1) { ui_++; si = 0; } else return close(); show(); };
   const prev = () => { if (si > 0) si--; else if (ui_ > 0) { ui_--; si = by[order[ui_]].length - 1; } show(); };
   const tick = t => { const typingNow = document.activeElement?.closest?.('.sv'); if (!paused && !typingNow) { el_ = t - t0; const b = $('#svb'); if (b) b.style.width = Math.min(100, el_ / 50) + '%'; if (el_ >= 5000) next(); } else t0 = t - el_; if (sv) raf = requestAnimationFrame(tick); };
-  const close = () => { cancelAnimationFrame(raf); el.remove(); document.body.style.overflow = ''; sv = null; render(); };
+  const close = () => { cancelAnimationFrame(raf); sv = null; document.body.style.overflow = ''; el.classList.add('leaving'); setTimeout(() => el.remove(), 220); render(); };
+  let sd = null, dragged = false;
+  el.addEventListener('touchstart', e => { if (e.target.closest('form,input')) return; sd = {y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now()}; dragged = false; }, {passive: true});
+  el.addEventListener('touchmove', e => {
+    if (!sd) return; const dy = e.touches[0].clientY - sd.y, dx = e.touches[0].clientX - sd.x;
+    if (!dragged && (dy < 10 || Math.abs(dx) > dy)) return;
+    dragged = true; paused = true; e.preventDefault();
+    const c = $('.card2', el); c.style.transition = 'none'; c.style.transform = `translateY(${dy}px) scale(${1 - Math.min(.15, dy / 1500)})`; c.style.borderRadius = Math.min(30, dy / 4) + 'px';
+    el.style.backgroundColor = `rgba(0,0,0,${Math.max(0, 1 - dy / 450)})`;
+  }, {passive: false});
+  el.addEventListener('touchend', e => {
+    if (!sd) return; const dy = e.changedTouches[0].clientY - sd.y, v = dy / (performance.now() - sd.t); sd = null;
+    if (!dragged) return; paused = false;
+    const c = $('.card2', el);
+    if (dy > 130 || (v > .5 && dy > 50)) { c.style.transition = 'transform .22s ease-in, opacity .22s'; c.style.transform = 'translateY(70%) scale(.8)'; c.style.opacity = 0; close(); }
+    else { c.style.transition = 'transform .35s cubic-bezier(.2,.9,.25,1.15), border-radius .35s'; c.style.transform = ''; c.style.borderRadius = ''; el.style.backgroundColor = ''; }
+  });
+  el.addEventListener('click', e => { if (dragged) { e.stopPropagation(); dragged = false; } }, true);
   const sendReply = text => {
     const s = by[order[ui_]][si], o = s.author;
     if (!api.isConnected(o)) return toast(`Connect with ${first(api.user(o))} to reply`);
