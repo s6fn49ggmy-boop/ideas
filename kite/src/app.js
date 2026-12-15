@@ -368,8 +368,8 @@ function viewConnects() {
     if ((i === 1 || i === 5 || i === 10) && evs[ei]) {
       const e = evs[ei++], k = api.knownGoing(e), hu = api.user(k[0]);
       html += `<article class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="avs">${k.slice(0, 3).map(x => av(api.user(x), 26)).join('')}</div>
-        <span style="font-size:14px"><b>${esc(first(hu))}</b>${k.length > 1 ? ` and ${k.length - 1} other${k.length > 2 ? 's' : ''}` : ''} ${k.length > 1 ? 'are' : 'is'} going</span></div>
-        <div class="media" data-href="#/a/${e.id}" style="margin:0"><img src="${src(e.cover)}" alt="" style="aspect-ratio:16/10" loading="lazy"><div class="cap"><span class="when">${whenLabel(e.start)}</span><b style="display:block;font-size:20px;letter-spacing:-.02em;margin-top:2px">${esc(e.title)}</b><span class="mute">${esc(e.place)}</span></div></div>
+        <span style="font-size:15px"><b>${esc(first(hu))}</b>${k.length > 1 ? ` and ${k.length - 1} other${k.length > 2 ? 's' : ''}` : ''} ${k.length > 1 ? 'are' : 'is'} going</span></div>
+        <div class="media" data-href="#/a/${e.id}" style="margin:0"><img src="${src(e.cover)}" alt="" style="aspect-ratio:16/10" loading="lazy"><div class="cap"><span class="when">${whenLabel(e.start)}</span><b style="display:block;font-size:20px;letter-spacing:-.01em;margin-top:2px">${esc(e.title)}</b><span class="mute">${esc(e.place)}</span></div></div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn w" style="flex:1" data-act="going" data-id="${e.id}">I'm going</button><a class="btn g" style="flex:1" href="#/a/${e.id}">Details</a></div></article>`;
     }
   });
@@ -513,7 +513,7 @@ function viewPost(id) {
   const reps = api.replies(id);
   const html = `<div class="page" style="padding-bottom:110px">${img ? '' : bar(p.kind === 'thread' ? 'Thread' : 'Post', {right: `<button class="ib" data-act="why" data-id="${p.id}">${icon('more', 22)}</button>`})}
     ${img ? `${bar('', {over: true, right: `<button class="ib" data-act="why" data-id="${p.id}">${icon('more', 22)}</button>`})}<div class="pd-media" data-dbl="${p.id}"><img src="${img}" alt="" data-act="lightbox"><div class="ov">${p.world ? worldChip(p.world) : ''} ${p.eventId ? eventChip(p.eventId) : ''}</div></div>` : ''}
-    ${parent ? `<a class="rowu" href="#/p/${parent.id}" style="padding-top:12px;color:var(--mute)">${icon('back', 16)}<span style="font-size:13.5px">Replying to ${esc(api.user(parent.author)?.name)}</span></a>` : ''}
+    ${parent ? `<a class="rowu" href="#/p/${parent.id}" style="padding-top:12px;color:var(--mute)">${icon('back', 16)}<span style="font-size:13px">Replying to ${esc(api.user(parent.author)?.name)}</span></a>` : ''}
     <div class="pd-body"><div class="who">${uLink(u, av(u, 44))}<div class="tx"><b>${uLink(u, esc(u.name))}${vf(u)}</b><span>${esc([headline(u), rel(p.created)].filter(Boolean).join(' · '))}</span></div>${connectBtn(u, 'pill')}</div>
       ${p.text ? `<div class="ptxt ${img ? '' : 'big'}">${linkify(p.text)}</div>` : ''}
       ${!img && (p.world || p.eventId) ? `<div style="display:flex;gap:8px;margin-top:12px">${p.world ? worldChip(p.world, '') : ''}${p.eventId ? eventChip(p.eventId) : ''}</div>` : ''}</div>
@@ -652,7 +652,7 @@ function setupGlobe(es) {
   const me = api.me(), ll = cityLL(me.city) || CITIES.London;
   globe = new Globe(wrap, window.LAND_DOTS || [], {lat: ll[0] - 8, lon: ll[1], zoom: ui.gz || 1.1, cy: .5,
     onTap: () => { ui.sel = null; markSel(); },
-    onCluster: (p, n) => { let b = p.el.querySelector('.cb'); if (n > 1) { if (!b) { b = document.createElement('span'); b.className = 'cb'; b.style.cssText = 'position:absolute;top:-8px;right:-10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;background:#fff;color:#000;font-size:11.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4)'; p.el.appendChild(b); } b.textContent = '+' + (n - 1); p.el.dataset.cl = n; } else { b?.remove(); delete p.el.dataset.cl; } }});
+    onCluster: (p, n) => { let b = p.el.querySelector('.cb'); if (n > 1) { if (!b) { b = document.createElement('span'); b.className = 'cb'; b.style.cssText = 'position:absolute;top:-8px;right:-10px;min-width:22px;height:22px;border-radius:11px;padding:0 6px;background:#fff;color:#000;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4)'; p.el.appendChild(b); } b.textContent = '+' + (n - 1); p.el.dataset.cl = n; } else { b?.remove(); delete p.el.dataset.cl; } }});
   if (ui.gview) { globe.lat = ui.gview[0]; globe.lon = ui.gview[1]; globe.zoom = ui.gview[2]; }
   const pins = [];
   for (const e of es) {
@@ -714,7 +714,7 @@ function viewAfter(id) {
   const posts = api.topLevel().filter(p => p.eventId === id);
   const html = `<div class="page" style="padding-bottom:180px">${bar('', {over: true, right: `<button class="ib" data-act="shareev" data-id="${id}">${icon('share', 21)}</button>`})}
     <div class="hero"><img src="${src(e.cover)}" alt=""><div class="on"><div class="when">${past ? 'Ended' : soon(e.start)} · ${w.time}</div><h1>${esc(e.title)}</h1>
-      <div style="display:flex;align-items:center;gap:10px;margin-top:12px">${uLink(h, av(h, 32))}<span style="font-size:14px">Hosted by ${uLink(h, `<b>${esc(h.name)}</b>`)}${vf(h, 14)}</span></div></div></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px">${uLink(h, av(h, 32))}<span style="font-size:15px">Hosted by ${uLink(h, `<b>${esc(h.name)}</b>`)}${vf(h, 14)}</span></div></div></div>
     <div class="kv"><span>Status</span><b>${past ? '<i class="sd off"></i>Ended' : e.start < Date.now() ? '<i class="sd live"></i>Happening now' : `<i class="sd"></i>${going ? 'You’re going' : 'Open'}`}</b></div>
     <div class="kv"><span>When</span><b>${past ? 'Ended' : esc(soon(e.start))}</b></div>
     <div class="kv"><span>Host</span><b>${esc(h.name)}</b></div>
@@ -815,7 +815,7 @@ function viewChat(cid) {
   });
   if (typing[cid]) html += `<div class="typing"><i></i><i></i><i></i></div>`;
   if (!c.messages.length && o) html = `<div class="empty" style="margin:auto">${av(o, 72)}<h2 style="margin-top:14px">${esc(o.name)}</h2><p>${esc(headline(o))}</p></div>`;
-  const head = ev ? `<div class="evtile" style="width:42px;height:42px;border-radius:14px"><small style="font-size:8.5px">${when(ev.start).dow}</small><b style="font-size:16px">${when(ev.start).day}</b></div><div class="tx" data-href="#/a/${ev.id}"><b>${esc(ev.title)}</b><span>${api.goingCount(ev)} going · ${when(ev.start).time} · ${esc(ev.place)}</span></div>`
+  const head = ev ? `<div class="evtile" style="width:42px;height:42px;border-radius:14px"><small style="font-size:11px">${when(ev.start).dow}</small><b style="font-size:15px">${when(ev.start).day}</b></div><div class="tx" data-href="#/a/${ev.id}"><b>${esc(ev.title)}</b><span>${api.goingCount(ev)} going · ${when(ev.start).time} · ${esc(ev.place)}</span></div>`
     : `${uLink(o, av(o, 40))}<div class="tx" data-href="#/u/${o.handle}"><b>${esc(o.name)}${vf(o, 15)}</b><span>${typing[cid] ? 'typing…' : esc(headline(o) || o.city)}</span></div>`;
   const can = api.canMessage(c), key = 'chat-' + cid, img = ui.drafts[key + '-img'];
   const composer = can ? `${img ? `<div class="preview-img"><img src="${img}" alt=""><button data-act="rmchatimg" data-key="${key}">${icon('x', 14, 2.4)}</button></div>` : ''}
@@ -835,7 +835,7 @@ function viewSettings(r) {
     return {html: `<div class="page">${bar('Hidden people')}${muted.length ? muted.map(u => `<div class="rowu">${av(u, 44)}<div class="b"><b>${esc(u.name)}</b><span>${esc(headline(u))}</span></div><button class="btn g sm" data-act="unmute" data-uid="${u.id}">Show again</button></div>`).join('') : empty('eyeoff', 'No one hidden', 'People you hide from For You show up here.')}</div>`};
   }
   return {html: `<div class="page">${bar('Settings')}
-    <div style="display:flex;align-items:center;gap:14px;padding:8px 18px 18px">${av(me, 56)}<div><b style="font-size:18px">${esc(me.name)}</b><div class="mute">@${esc(me.handle)}</div></div></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:8px 18px 18px">${av(me, 56)}<div><b style="font-size:17px">${esc(me.name)}</b><div class="mute">@${esc(me.handle)}</div></div></div>
     <div class="setgrp"><button class="setrow" data-act="editcard">${icon('pen', 20)}<span class="tx">Edit card<small>Name, photo, role, city, bio</small></span>${icon('chev', 18)}</button>
       <button class="setrow" data-act="interests">${icon('spark', 20)}<span class="tx">Manage your interests<small>${me.interests.length} worlds · shapes For You</small></span>${icon('chev', 18)}</button>
       <a class="setrow" href="#/settings/muted">${icon('eyeoff', 20)}<span class="tx">Hidden people<small>${Object.keys(api.prefs().muted).length} hidden</small></span>${icon('chev', 18)}</a>
@@ -861,7 +861,7 @@ function viewWelcome() {
     <p>Connect with people you actually meet, find Afters near you, and see what your worlds are up to.</p>
     ${accts.length ? `<div class="accts">${accts.map(u => `<button class="acct glass" data-act="login" data-uid="${u.id}">${av(u, 40)}<span style="flex:1"><b style="display:block">Continue as ${esc(first(u))}</b><span class="mute" style="font-size:13px">@${esc(u.handle)}</span></span>${icon('chev', 18)}</button>`).join('')}</div>` : ''}
     <button class="btn w lg block" data-act="start">Create your card</button>
-    <p style="font-size:12.5px;margin:14px 0 0;text-align:center;color:rgba(255,255,255,.5)">No email or password. Your account lives on this device.</p></div></div>`, nonav: true, amb: imgs[4]};
+    <p style="font-size:12px;margin:14px 0 0;text-align:center;color:rgba(255,255,255,.5)">No email or password. Your account lives on this device.</p></div></div>`, nonav: true, amb: imgs[4]};
 }
 function viewOnboarding() {
   const o = ui.ob, d = o.d, step = o.step;
@@ -947,7 +947,6 @@ function render() {
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus({preventScroll: true}); if (sel) try { el.setSelectionRange(...sel); } catch {} } }
   $$('textarea[data-draft]').forEach(grow);
   const m = $('#msgs'); if (m) m.scrollTop = !same || atBottom ? m.scrollHeight : mTop;
-  accent(app);
   v.after?.();
   updateBadges();
 }
@@ -1164,7 +1163,7 @@ function openWhy(pid) {
 function openQR() {
   const me = api.me(), url = baseURL() + '#/u/' + me.handle.toLowerCase() + '?c=1';
   sheet(`<div style="padding-top:44px"><div class="qrcard">${av(me, 72)}<b>${esc(me.name)}</b><span>@${esc(me.handle)}${headline(me) ? ' · ' + esc(headline(me)) : ''}</span>${QR.svg(url)}</div></div>
-    <p class="mute" style="text-align:center;margin:0 0 16px;font-size:14px">Let people you meet scan this to connect with you.</p>
+    <p class="mute" style="text-align:center;margin:0 0 16px;font-size:15px">Let people you meet scan this to connect with you.</p>
     <div style="display:flex;gap:8px"><button class="btn w lg" style="flex:1" data-act="shareqr">${icon('share', 18)} Share</button><button class="btn g lg" style="flex:1" data-act="copyqr">${icon('copy', 18)} Copy link</button></div>
     ${'BarcodeDetector' in window ? `<button class="btn g lg block" style="margin-top:8px" data-act="scan">${icon('camera', 18)} Scan someone's code</button>` : ''}`);
 }
@@ -1214,7 +1213,7 @@ function openStoryComposer() {
   full(`<div class="fh"><button class="ib s" data-act="close">${icon('x', 20)}</button><div class="t">New story</div><button class="btn w sm" data-act="poststory">Share</button></div>
     <div class="fb"><div style="aspect-ratio:9/15;max-height:60dvh;margin:0 auto;border-radius:26px;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(160deg,${s.bg[0]},${s.bg[1]})">
       ${s.image ? `<img src="${s.image}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}
-      <textarea id="s-text" maxlength="140" rows="3" placeholder="Type something…" style="position:relative;width:86%;background:none;border:0;outline:none;resize:none;text-align:center;color:#fff;font-size:26px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)">${esc(s.text)}</textarea></div>
+      <textarea id="s-text" maxlength="140" rows="3" placeholder="Type something…" style="position:relative;width:86%;background:none;border:0;outline:none;resize:none;text-align:center;color:#fff;font-size:28px;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.35)">${esc(s.text)}</textarea></div>
       <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap">${BG.map((g, i) => `<button data-act="sbg" data-i="${i}" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,${g[0]},${g[1]});${g[0] === s.bg[0] ? 'box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff' : ''}"></button>`).join('')}
       <label class="btn g sm" style="cursor:pointer">${icon('image', 16)} Photo<input type="file" accept="image/*" class="sr" data-simg></label>${s.image ? '<button class="btn g sm" data-act="srm">Remove</button>' : ''}</div></div>`);
   comp.BG = BG;
@@ -1246,7 +1245,7 @@ function openEditCard() {
 }
 function openInterests() {
   const me = api.me();
-  sheet(`<h3>Your interests</h3><p class="mute" style="margin:-6px 6px 14px;font-size:14px">Worlds you pick show up more in For You. Kite also learns from what you watch and spark.</p>
+  sheet(`<h3>Your interests</h3><p class="mute" style="margin:-6px 6px 14px;font-size:15px">Worlds you pick show up more in For You. Kite also learns from what you watch and spark.</p>
     <div class="ipick" style="padding:0 4px 16px">${WORLDS.map(w => { const s = api.score(w.id); return `<button class="chip ${me.interests.includes(w.id) ? 'on' : ''}" data-act="togint" data-w="${w.id}"><span class="dot" style="background:${w.color}"></span>${esc(w.name)}${s > 3 ? ` <span style="opacity:.6">${icon('sparkf', 12)}</span>` : ''}</button>`; }).join('')}</div>
     <button class="btn w lg block" data-act="close">Done</button>`);
 }
