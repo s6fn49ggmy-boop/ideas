@@ -28,6 +28,24 @@ jobs:
             build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
 
+      - name: Device build (unsigned .ipa for sideloading)
+        run: |
+          set -o pipefail
+          cd able
+          xcodebuild -project Able.xcodeproj -target Able -configuration Release \
+            -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee device.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" device.log
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R build/Release-iphoneos/Able.app ipa/Payload/
+          (cd ipa && zip -qry ../Able.ipa Payload)
+          ls -la Able.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Able-ipa
+          path: able/Able.ipa
+
       - name: Screenshots
         run: |
           set -e
