@@ -6,6 +6,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AbleStore.self) private var store
     @Namespace private var orbNamespace
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var store = store
@@ -44,6 +45,8 @@ struct RootView: View {
                 .presentationDragIndicator(.visible)
         }
         .task {
+            store.notificationService = LocalNotificationService.shared
+            NotificationRouter.shouldHold = { store.shouldHoldNotification(timeSensitive: $0) }
             await store.load()
             #if DEBUG
             await store.applyLaunchOptions()
@@ -56,6 +59,17 @@ struct RootView: View {
                     case .focus(let minutes): store.handle(.focus(minutes: minutes))
                     }
                 }
+            }
+            // Taps on Able's notifications, including ones that launched the app.
+            NotificationRouter.handler = { response in
+                withAnimation(.ableSurface) { store.handle(response) }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: store.appDidEnterBackground()
+            case .active: store.appDidBecomeActive()
+            default: break
             }
         }
         .animation(.ableSurface, value: store.isNudgeVisible)
@@ -83,7 +97,8 @@ struct RootView: View {
             ProactiveNudge(suggestion: suggestion,
                            isExpanded: $store.isNudgeExpanded,
                            onAction: { action in withAnimation(.ableSurface) { store.perform(action) } },
-                           onDismiss: { withAnimation(.ableSurface) { store.dismissNudge() } })
+                           onDismiss: { withAnimation(.ableSurface) { store.dismissNudge() } },
+                           onRemindLater: { withAnimation(.ableSurface) { store.remindLaterFromNudge() } })
                 .padding(.horizontal, 12)
                 .padding(.top, 6)
                 .transition(.ableDrop)

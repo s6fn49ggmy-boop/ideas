@@ -13,6 +13,7 @@ enum VoiceCommand: Equatable, Sendable {
     case stop
     case confirm
     case decline
+    case remind(String)
     case question(String)
 }
 
@@ -28,6 +29,7 @@ struct VoiceCommandParser: Sendable {
         if ["yes", "yeah", "yep", "sure", "ok", "okay", "do it", "go ahead", "yes please", "please", "sounds good", "let's do it", "lets do it"].contains(text) {
             return .confirm
         }
+        if ReminderParser().parse(utterance, now: Date()) != nil { return .remind(utterance) }
         if ["no", "nope", "not now", "no thanks", "later", "maybe later"].contains(text) { return .decline }
         if has("end focus", "stop focus", "end the focus", "stop the focus", "end session", "end my session") { return .endFocus }
         if has("focus", "deep work", "time block") && has("start", "begin", "let's", "lets", "want to", "i want", "give me", "for") && !has("when am i", "when do i") && !["what", "when", "how", "why", "should"].contains(where: { text.hasPrefix($0) }) {

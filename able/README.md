@@ -70,6 +70,38 @@ change system settings, so Able only acts on its own things. For full
 hands-free control of the phone, iOS has Voice Control (Settings ›
 Accessibility), and the app says so.
 
+## Notifications, interruptions and reminders
+
+Outside the app, Able reaches you the only way an iPhone app can: ordinary
+notifications that you allow.
+
+- **When you leave Able**, it decides whether anything is worth interrupting
+  you for. If the current moment calls for a nudge, it sends that as a
+  notification after a few seconds, with **Start focus**, **Remind me in 15
+  minutes** and **Not now** buttons. Before training it also sends a
+  **Time Sensitive** "time to get ready" alert. Come back before then, and
+  nothing is sent. To try it, open Today, then lock the phone or switch apps.
+- **Three levels.** Quiet (Notification Center only), Banner, and Time
+  Sensitive (breaks through a Focus, only for leaving on time). There's a
+  limit of three interruptions a day; after that, Able delivers quietly.
+- **Reminders.** Say or type them the way you'd say them: "Remind me to email
+  the suppliers at 7pm", "remind me to stretch in 10 minutes", "call Grandma
+  tomorrow". They work in Chat, hands-free, in You → Reminders and
+  interruptions, and from a nudge ("Remind me in 30 minutes"). Parsing is
+  local and deterministic.
+- **Focus stays focused.** Notifications that arrive during a focus session
+  wait in Notification Center. Time-sensitive alerts still come through.
+- **Demo timing** (on by default) delivers reminders after about 10 seconds,
+  so you can see them without waiting. Turn it off in You → Reminders and
+  interruptions to use real times.
+
+Honest limits: Able can't draw over other apps, and it doesn't know what
+you're doing in other apps. Noticing a long scrolling session would use
+Screen Time thresholds that you set up and approve (the DeviceActivity
+framework); this prototype simulates that moment. Time-sensitive alerts need
+the Time Sensitive Notifications capability to break through a Focus; without
+it, iOS delivers them as normal notifications.
+
 ### Prototype controls (You → Prototype)
 
 - **Simulated moment** switches between five moments in Tom's day: scrolling

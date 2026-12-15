@@ -41,6 +41,14 @@ struct TodayView: View {
                             .transition(.ableBlur)
                         }
 
+                        if !store.reminders.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                SectionHeader(title: "Reminders")
+                                RemindersCard()
+                            }
+                            .transition(.ableBlur)
+                        }
+
                         ProgressSection(items: briefing.progress)
                     } else if store.isLoaded {
                         EmptyModelNotice()
@@ -50,6 +58,7 @@ struct TodayView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 48)
                 .animation(.able, value: store.briefing)
+                .animation(.able, value: store.reminders)
             }
             .scrollIndicators(.hidden)
             .background(AbleBackground())

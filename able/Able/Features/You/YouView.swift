@@ -25,6 +25,7 @@ struct YouView: View {
                     }
 
                     memorySection
+                    notificationsSection
                     controlsSection
                     privacySection
                     prototypeSection
@@ -121,6 +122,26 @@ struct YouView: View {
                     ModelRow(symbol: "brain", title: "What Able remembers",
                              detail: "See, correct or delete anything.",
                              value: "\(store.memories.count)", showsChevron: true)
+                        .padding(.horizontal, 14)
+                        .foregroundStyle(.primary)
+                }
+                .buttonStyle(PressableStyle(scale: 0.99))
+            }
+        }
+    }
+
+    private var notificationsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(title: "Notifications and reminders")
+            GlassCard(padding: 6) {
+                NavigationLink {
+                    NotificationsView()
+                } label: {
+                    ModelRow(symbol: "bell.badge", title: "Reminders and interruptions",
+                             detail: store.reminders.isEmpty
+                                ? "\(store.interruptionsToday) of \(AbleStore.maxInterruptionsPerDay) interruptions used today"
+                                : "\(store.reminders.count) reminder\(store.reminders.count == 1 ? "" : "s") coming up",
+                             showsChevron: true)
                         .padding(.horizontal, 14)
                         .foregroundStyle(.primary)
                 }

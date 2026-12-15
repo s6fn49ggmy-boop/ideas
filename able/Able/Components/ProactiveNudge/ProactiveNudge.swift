@@ -10,6 +10,7 @@ struct ProactiveNudge: View {
     @Binding var isExpanded: Bool
     var onAction: (SuggestionAction) -> Void
     var onDismiss: () -> Void
+    var onRemindLater: (() -> Void)? = nil
 
     @Environment(\.orbNamespace) private var orbNamespace
     @State private var showsReason = false
@@ -142,6 +143,19 @@ struct ProactiveNudge: View {
                 }
                 .buttonStyle(.glass)
                 .controlSize(.large)
+            }
+
+            if let onRemindLater {
+                Button {
+                    onRemindLater()
+                } label: {
+                    Label("Remind me in 30 minutes", systemImage: "clock")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, -6)
             }
         }
         .padding(20)

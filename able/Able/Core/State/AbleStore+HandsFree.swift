@@ -97,6 +97,14 @@ extension AbleStore {
             }
             return VoiceReply(text: "Opening \(name).", endsSession: true)
 
+        case .remind(let utterance):
+            guard let parsed = ReminderParser().parse(utterance, now: now) else {
+                return VoiceReply(text: "What should I remind you about?")
+            }
+            addReminder(parsed)
+            if parsed.task == "Your reminder" { return VoiceReply(text: "Okay. Reminder set \(parsed.label).") }
+            return VoiceReply(text: "Okay. I'll remind you \(parsed.label) to \(parsed.task.prefix(1).lowercased() + parsed.task.dropFirst()).")
+
         case .question(let question):
             guard !question.isEmpty else { return VoiceReply(text: "I didn't catch that.") }
             guard let context, !isModelDeleted else {

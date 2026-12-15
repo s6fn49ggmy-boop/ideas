@@ -11,7 +11,7 @@ struct HandsFreeView: View {
     /// Off for screenshots and previews, so no permission prompt appears.
     var startsListening = true
 
-    private let examples = ["What's next?", "Start a 25-minute focus", "What have you learned about me?", "Pause Able"]
+    private let examples = ["What's next?", "Start a 25-minute focus", "Remind me to stretch in 10 minutes", "What have you learned about me?", "Pause Able"]
 
     var body: some View {
         ZStack {

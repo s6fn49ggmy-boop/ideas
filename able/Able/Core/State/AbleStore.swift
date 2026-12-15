@@ -95,6 +95,16 @@ final class AbleStore {
 
     // MARK: Chat
 
+    // Notifications and reminders
+    var reminders: [Reminder] = []
+    var notificationPrefs = NotificationPreferences()
+    var notificationsAllowed: Bool?
+    var interruptionsToday = 0
+    var heldDuringFocus = 0
+    @ObservationIgnored var pendingInterruptions = 0
+    @ObservationIgnored var backgroundNotificationIDs: [String] = []
+    @ObservationIgnored var notificationService: any NotificationService = NoopNotificationService()
+
     private(set) var chat: [ChatMessage] = []
     private(set) var isThinking = false
     let suggestedPrompts = [
@@ -104,6 +114,7 @@ final class AbleStore {
         "What have I said I wanted to do but haven't done?",
         "What should I focus on this week?",
         "Help me plan tomorrow.",
+        "Remind me to message the suppliers at 7pm",
     ]
 
     init(modelService: any PersonalModelService = MockPersonalModelService(),
@@ -231,6 +242,7 @@ final class AbleStore {
     func setScenario(_ scenario: DemoScenario) async {
         self.scenario = scenario
         dismissedSuggestions.removeAll()
+        interruptionsToday = 0
         hideNudge()
         await refresh()
     }
@@ -287,6 +299,10 @@ final class AbleStore {
             : "Shorter than planned, and that's fine. \(minutes) focused minutes still count."
         completedFocus = CompletedFocus(title: focus.title, minutes: minutes, message: message)
         self.focus = nil
+        if heldDuringFocus > 0 {
+            toast = "\(heldDuringFocus) notification\(heldDuringFocus == 1 ? "" : "s") held while you focused"
+            heldDuringFocus = 0
+        }
         evaluatePresence()
     }
 
@@ -296,6 +312,13 @@ final class AbleStore {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isThinking else { return }
         chat.append(ChatMessage(role: .user, text: trimmed))
+
+        // Reminders don't need the personal model, or an AI.
+        if let parsed = ReminderParser().parse(trimmed, now: now) {
+            addReminder(parsed)
+            chat.append(ChatMessage(role: .able, text: confirmation(for: parsed), basedOn: ["Your request"]))
+            return
+        }
 
         guard let context, !isModelDeleted else {
             chat.append(ChatMessage(role: .able, text: "I don't have a personal model for you right now, so I can't answer that honestly. Turn learning back on in You, and I'll start again from scratch."))

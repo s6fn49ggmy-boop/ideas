@@ -4,6 +4,10 @@ import SwiftUI
 struct AbleApp: App {
     @State private var store = AbleStore()
 
+    init() {
+        LocalNotificationService.shared.activate()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
